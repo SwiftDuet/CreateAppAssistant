@@ -1,0 +1,72 @@
+/* The counter: the count, large, and the buttons that change it, in the system's colours, light or dark. */
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  background: Canvas;
+  color: CanvasText;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+main {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.count {
+  font-size: 88px;
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+}
+
+button {
+  width: 56px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, CanvasText 20%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, CanvasText 6%, Canvas);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: color-mix(in srgb, CanvasText 12%, Canvas);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+.note {
+  max-width: 40ch;
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 11px;
+}

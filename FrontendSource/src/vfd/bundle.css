@@ -1,0 +1,400 @@
+/* Create App Assistant: the import of the fonts from Google Fonts is left out; fonts/fonts.css has them, so that the page needs no network. */
+
+/* Fósforo VFD — component styles. Reads tokens.css custom properties. */
+:root {
+  --vfd-ink: var(--phosphor);
+  --vfd-ghost: var(--phosphor-ghost);
+  --vfd-halo: var(--phosphor-halo);
+}
+[ink="phosphor"] { --vfd-ink: var(--phosphor); --vfd-ghost: var(--phosphor-ghost); --vfd-halo: var(--phosphor-halo); }
+[ink="amber"] { --vfd-ink: var(--amber); --vfd-ghost: var(--amber-ghost); --vfd-halo: var(--amber-halo); }
+[ink="red"] { --vfd-ink: var(--red); --vfd-ghost: var(--red-ghost); --vfd-halo: var(--red-halo); }
+[ink="blue"] { --vfd-ink: var(--blue); --vfd-ghost: var(--blue-ghost); --vfd-halo: var(--blue-halo); }
+[dim] { --vfd-ink: var(--phosphor-dim); --vfd-halo: transparent; }
+
+/* ---------- segments (shared by seg7, seg14, meter, spectrum) ---------- */
+.vfd-svg { display: block; overflow: visible; }
+.vfd-svg .s { fill: var(--vfd-ghost); transition: fill var(--timing-decay, 90ms) linear; }
+.vfd-svg .s.on { fill: var(--vfd-ink); transition: none; }
+.vfd-svg .hot { --vfd-ink: var(--amber); --vfd-ghost: var(--amber-ghost); }
+.vfd-svg .clip { --vfd-ink: var(--red); --vfd-ghost: var(--red-ghost); }
+
+vfd-seg7, vfd-seg14 { display: inline-block; vertical-align: middle; --seg-h: 48px; height: var(--seg-h); }
+vfd-seg14 { --seg-h: 32px; }
+vfd-seg7 .vfd-svg, vfd-seg14 .vfd-svg { height: 100%; width: auto; }
+[size="sm"] { --seg-h: 24px; }
+[size="md"] { --seg-h: 40px; }
+[size="lg"] { --seg-h: 64px; }
+[size="xl"] { --seg-h: 104px; }
+
+/* ---------- annunciator ---------- */
+vfd-ann {
+  display: inline-flex; align-items: center; gap: var(--space-1, 4px);
+  font-family: var(--font-label); font-size: 9px; line-height: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+  padding: 2px 5px; border: 1.5px solid transparent; border-radius: var(--radius-ann, 2px);
+  color: var(--vfd-ghost); white-space: nowrap; user-select: none;
+  transition: color var(--timing-decay) linear, border-color var(--timing-decay) linear, box-shadow var(--timing-decay) linear;
+}
+vfd-ann[boxed] { border-color: var(--vfd-ghost); }
+vfd-ann .vfd-ico { width: 11px; height: 11px; fill: currentColor; flex: none; }
+vfd-ann[on] { color: var(--vfd-ink); text-shadow: 0 0 1px var(--vfd-ink), 0 0 7px var(--vfd-halo); transition: none; }
+vfd-ann[on] .vfd-ico { filter: drop-shadow(0 0 3px var(--vfd-halo)); }
+vfd-ann[on][boxed] { border-color: var(--vfd-ink); box-shadow: 0 0 6px var(--vfd-halo), inset 0 0 5px var(--vfd-halo); }
+vfd-ann[on][blink] { animation: vfd-blink calc(var(--timing-blink, 500ms) * 2) step-end infinite; }
+vfd-ann[on][blink][boxed] { animation-name: vfd-blink-boxed; }
+@keyframes vfd-blink { 50% { color: var(--vfd-ghost); text-shadow: none; } }
+@keyframes vfd-blink-boxed { 50% { color: var(--vfd-ghost); text-shadow: none; border-color: var(--vfd-ghost); box-shadow: none; } }
+vfd-seg7[blink] .s.on, vfd-seg14[blink] .s.on { animation: vfd-blink-fill calc(var(--timing-blink, 500ms) * 2) step-end infinite; }
+@keyframes vfd-blink-fill { 50% { fill: var(--vfd-ghost); } }
+
+/* ---------- level meter ---------- */
+vfd-meter { display: grid; grid-template-columns: 14px 1fr; align-items: center; column-gap: var(--space-2, 8px); width: 100%; }
+vfd-meter .vfd-meter-label { font-family: var(--font-label); font-size: 10px; color: var(--vfd-ink); text-shadow: 0 0 6px var(--vfd-halo); }
+vfd-meter .vfd-meter-track { position: relative; }
+vfd-meter .vfd-svg { width: 100%; height: 10px; }
+vfd-meter .vfd-meter-scale { position: relative; height: 14px; margin-top: 4px; font-family: var(--font-label); font-size: 8px; letter-spacing: 0.08em; color: var(--silk); }
+vfd-meter .vfd-meter-scale span { position: absolute; top: 0; transform: translateX(-50%); }
+vfd-meter .vfd-meter-scale span:first-child { transform: none; }
+vfd-meter .vfd-meter-scale span:last-child { transform: translateX(-100%); }
+
+/* ---------- spectrum ---------- */
+vfd-spectrum { display: block; }
+vfd-spectrum .vfd-svg { width: 100%; height: auto; }
+
+/* ---------- panel: the glass and the fixed zone map ---------- */
+vfd-panel {
+  position: relative; display: grid; box-sizing: border-box;
+  grid-template-columns: minmax(120px, auto) 1fr auto;
+  grid-template-rows: minmax(20px, auto) 1fr auto;
+  grid-template-areas: "status status status" "source main unit" "meter meter meter";
+  gap: var(--space-3, 12px) var(--space-6, 24px);
+  padding: var(--space-4, 16px) var(--space-6, 24px);
+  background-color: var(--glass-000);
+  background-image:
+    linear-gradient(to bottom, transparent calc(30% - 0.5px), var(--grid-line) 30%, transparent calc(30% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(72% - 0.5px), var(--grid-line) 72%, transparent calc(72% + 0.5px)),
+    radial-gradient(circle, var(--grid-line) 0.6px, transparent 0.9px);
+  background-size: 100% 100%, 100% 100%, 4px 4px;
+  border: 10px solid var(--glass-200);
+  border-radius: var(--radius-window, 14px);
+  box-shadow: var(--glass-inset), 0 0 0 1px #000;
+  color: var(--silk);
+  font-family: var(--font-mono);
+}
+vfd-panel::after {
+  content: ""; position: absolute; inset: 0; border-radius: var(--radius-glass, 6px); pointer-events: none;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.045), transparent 38%);
+}
+vfd-panel > [data-zone="status"] { grid-area: status; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2, 8px); }
+vfd-panel > [data-zone="source"] { grid-area: source; display: flex; flex-direction: column; justify-content: center; gap: var(--space-2, 8px); }
+vfd-panel > [data-zone="main"] { grid-area: main; display: flex; justify-content: flex-end; align-items: center; }
+vfd-panel > [data-zone="unit"] { grid-area: unit; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; }
+vfd-panel > [data-zone="meter"] { grid-area: meter; display: flex; flex-direction: column; gap: 6px; }
+
+/* free grid: every element at fixed coordinates (data-at="col row width height") */
+vfd-panel[layout="grid"] {
+  grid-template-areas: none;
+  grid-template-columns: repeat(var(--cols, 24), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 6), auto);
+  gap: var(--space-2, 8px) var(--space-2, 8px);
+  align-items: center;
+}
+vfd-panel > hr { border: 0; margin: 0; align-self: center; border-top: 1px solid var(--silk); opacity: 0.55; }
+vfd-panel > hr[data-vertical] { border-top: 0; border-left: 1px solid var(--silk); height: 100%; width: 0; justify-self: center; align-self: stretch; }
+.vfd-silk { font-family: var(--font-label); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--silk); }
+
+/* ---------- annunciator, inverse: lit block, text cut out ---------- */
+vfd-ann[inverse] { background: var(--vfd-ghost); color: var(--glass-000); border-color: transparent; }
+vfd-ann[inverse][on] { background: var(--vfd-ink); color: var(--glass-000); text-shadow: none; box-shadow: 0 0 7px var(--vfd-halo); border-color: transparent; }
+vfd-ann[inverse][on][blink] { animation-name: vfd-blink-bg; }
+@keyframes vfd-blink-bg { 50% { background: var(--vfd-ghost); box-shadow: none; } }
+
+/* ---------- lamp ---------- */
+vfd-lamp {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box;
+  min-width: 34px; height: 26px; padding: 0 6px; border-radius: var(--radius-ann, 2px);
+  background: var(--vfd-ghost); color: var(--glass-000);
+  font-family: var(--font-label); font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase;
+  transition: background-color var(--timing-decay, 90ms) linear, box-shadow var(--timing-decay, 90ms) linear;
+  --vfd-ink: var(--amber); --vfd-ghost: var(--amber-ghost); --vfd-halo: var(--amber-halo);
+}
+vfd-lamp[ink="phosphor"] { --vfd-ink: var(--phosphor); --vfd-ghost: var(--phosphor-ghost); --vfd-halo: var(--phosphor-halo); }
+vfd-lamp[ink="red"] { --vfd-ink: var(--red); --vfd-ghost: var(--red-ghost); --vfd-halo: var(--red-halo); }
+vfd-lamp[ink="blue"] { --vfd-ink: var(--blue); --vfd-ghost: var(--blue-ghost); --vfd-halo: var(--blue-halo); }
+vfd-lamp .vfd-lamp-ico { width: 16px; height: 16px; fill: currentColor; flex: none; }
+vfd-lamp[size="xs"] { min-width: 18px; height: 13px; padding: 0 3px; }
+vfd-lamp[size="xs"] .vfd-lamp-ico { width: 10px; height: 10px; }
+vfd-lamp[size="lg"] { min-width: 48px; height: 36px; }
+vfd-lamp[size="lg"] .vfd-lamp-ico { width: 22px; height: 22px; }
+vfd-lamp[on] { background: var(--vfd-ink); box-shadow: 0 0 8px var(--vfd-halo); transition: none; }
+vfd-lamp[on][blink] { animation: vfd-blink-bg calc(var(--timing-blink, 500ms) * 2) step-end infinite; }
+
+/* ---------- glyph: fixed parts, switched per frame ---------- */
+vfd-glyph { display: inline-block; vertical-align: middle; height: var(--glyph-h, 32px); }
+vfd-glyph .vfd-svg { height: 100%; width: auto; }
+vfd-glyph[size="sm"] { --glyph-h: 20px; }
+vfd-glyph[size="md"] { --glyph-h: 32px; }
+vfd-glyph[size="lg"] { --glyph-h: 48px; }
+vfd-glyph[size="xl"] { --glyph-h: 72px; }
+
+/* ---------- wedge: pointer at a fixed target ---------- */
+vfd-wedge { display: inline-block; vertical-align: middle; height: var(--wedge-h, 14px); width: var(--wedge-h, 14px); }
+vfd-wedge .vfd-svg { width: 100%; height: 100%; }
+vfd-wedge[size="sm"] { --wedge-h: 9px; }
+vfd-wedge[size="lg"] { --wedge-h: 20px; }
+vfd-glyph[blink] .s.on, vfd-wedge[blink] .s.on { animation: vfd-blink-fill calc(var(--timing-blink, 500ms) * 2) step-end infinite; }
+.vfd-pointer { display: inline-flex; align-items: center; gap: var(--space-1, 4px); }
+
+/* ---------- dot matrix ---------- */
+vfd-dots { display: inline-block; vertical-align: middle; line-height: 0; width: fit-content; align-self: flex-start; }
+vfd-phosphor { width: fit-content; align-self: flex-start; }
+vfd-dots .vfd-canvas, vfd-phosphor .vfd-canvas { display: block; }
+
+/* ---------- phosphor screen: high persistence, monospace ---------- */
+vfd-phosphor {
+  display: inline-block; position: relative; line-height: 0; overflow: hidden;
+  border-radius: var(--radius-window, 14px); background: var(--glass-000);
+  box-shadow: var(--glass-inset), 0 0 0 1px #000;
+}
+vfd-phosphor::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 65%, rgba(0, 0, 0, 0.45) 100%);
+}
+/* on a panel, the screen is behind the panel's glass, as the segments are: no glass, frame or tube of its own */
+vfd-panel vfd-phosphor { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+vfd-panel vfd-phosphor::after { content: none; }
+
+/* ---------- bar gauge ---------- */
+vfd-bar {
+  display: inline-grid; grid-template-columns: auto auto; grid-template-rows: auto 1fr auto auto;
+  column-gap: 6px; row-gap: 5px; height: var(--bar-h, 150px); vertical-align: top;
+}
+vfd-bar .vfd-bar-up { grid-area: 1 / 1; justify-self: center; }
+vfd-bar .vfd-bar-track { grid-area: 2 / 1; width: var(--bar-thick, 22px); min-height: 0; }
+vfd-bar .vfd-bar-track .vfd-svg { width: 100%; height: 100%; }
+vfd-bar .vfd-bar-scale { grid-area: 2 / 2; position: relative; min-width: 18px; font-family: var(--font-label); font-size: 8px; color: var(--silk); }
+vfd-bar .vfd-bar-scale span { position: absolute; left: 0; transform: translateY(50%); white-space: nowrap; }
+vfd-bar .vfd-bar-down { grid-area: 3 / 1; justify-self: center; }
+vfd-bar .vfd-bar-cap { grid-area: 4 / 1 / 5 / 3; display: flex; align-items: center; gap: 4px; font-family: var(--font-label); font-size: 8px; letter-spacing: 0.1em; color: var(--silk); }
+vfd-bar .vfd-bar-ico { width: 14px; height: 14px; fill: var(--silk); }
+vfd-bar[orient="h"] { grid-template-columns: auto 1fr auto; grid-template-rows: auto auto auto; height: auto; width: var(--bar-w, 240px); align-items: center; }
+vfd-bar[orient="h"] .vfd-bar-down { grid-area: 1 / 1; }
+vfd-bar[orient="h"] .vfd-bar-track { grid-area: 1 / 2; width: auto; height: var(--bar-thick, 22px); }
+vfd-bar[orient="h"] .vfd-bar-up { grid-area: 1 / 3; }
+vfd-bar[orient="h"] .vfd-bar-scale { grid-area: 2 / 2; height: 12px; min-width: 0; }
+vfd-bar[orient="h"] .vfd-bar-scale span { top: 0; transform: translateX(-50%); }
+vfd-bar[orient="h"] .vfd-bar-scale span:first-child { transform: none; }
+vfd-bar[orient="h"] .vfd-bar-scale span:last-child { transform: translateX(-100%); }
+vfd-bar[orient="h"] .vfd-bar-cap { grid-area: 3 / 1 / 4 / 4; }
+
+/* ---------- arc gauge ---------- */
+vfd-arc { display: inline-block; position: relative; width: var(--arc-w, 220px); vertical-align: top; }
+vfd-arc .vfd-arc-svg { width: 100%; height: auto; }
+vfd-arc > :not(.vfd-arc-svg) { position: absolute; left: var(--cx, 50%); top: var(--cy, 50%); transform: translate(-50%, -50%); }
+.vfd-svg .tick { stroke: var(--silk); stroke-width: 1.2; }
+.vfd-svg .lbl { fill: var(--silk); font-family: var(--font-label); font-size: 9px; }
+
+/* ---------- state matrix ---------- */
+vfd-matrix {
+  display: inline-grid; grid-template-columns: auto repeat(var(--nc, 4), minmax(28px, 1fr));
+  gap: 5px 6px; align-items: center;
+  font-family: var(--font-label); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--silk);
+}
+vfd-matrix[data-nolabels] { grid-template-columns: 0 repeat(var(--nc, 4), minmax(28px, 1fr)); }
+vfd-matrix .vfd-mx-col { text-align: center; white-space: nowrap; }
+vfd-matrix .vfd-mx-row { text-align: right; padding-right: 4px; white-space: nowrap; }
+vfd-matrix .vfd-cell { height: 9px; background: var(--vfd-ghost); transition: background-color var(--timing-decay, 90ms) linear, box-shadow var(--timing-decay, 90ms) linear; }
+vfd-matrix .vfd-cell.on { background: var(--vfd-ink); box-shadow: 0 0 6px var(--vfd-halo); transition: none; }
+
+/* ---------- power states: only on/off of shapes ---------- */
+vfd-panel[power="off"] .s.on { fill: var(--vfd-ghost); }
+vfd-panel[power="off"] vfd-ann[on] { color: var(--vfd-ghost); text-shadow: none; box-shadow: none; animation: none; }
+vfd-panel[power="off"] vfd-ann[on][boxed] { border-color: var(--vfd-ghost); }
+vfd-panel[power="off"] vfd-ann[on][inverse] { background: var(--vfd-ghost); color: var(--glass-000); }
+vfd-panel[power="off"] vfd-lamp[on], vfd-panel[power="off"] .vfd-cell.on { background: var(--vfd-ghost); box-shadow: none; animation: none; }
+vfd-panel[power="off"] .vfd-meter-label { color: var(--vfd-ghost); text-shadow: none; }
+vfd-panel[power="lamp"] .s { fill: var(--vfd-ink); transition: none; }
+vfd-panel[power="lamp"] vfd-ann { color: var(--vfd-ink); text-shadow: 0 0 1px var(--vfd-ink), 0 0 7px var(--vfd-halo); animation: none; transition: none; }
+vfd-panel[power="lamp"] vfd-ann[boxed] { border-color: var(--vfd-ink); }
+vfd-panel[power="lamp"] vfd-ann[inverse] { background: var(--vfd-ink); color: var(--glass-000); text-shadow: none; }
+vfd-panel[power="lamp"] vfd-lamp, vfd-panel[power="lamp"] .vfd-cell { background: var(--vfd-ink); box-shadow: 0 0 8px var(--vfd-halo); animation: none; transition: none; }
+
+/* ---------- physical controls: keys, LEDs, knob, fascia ---------- */
+.vfd-fascia {
+  background: linear-gradient(180deg, #131b19, var(--glass-200) 40%, #0b1210);
+  border-radius: var(--radius-window, 14px); padding: var(--space-6, 24px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px #000;
+}
+/* keys sit on one centre line: every key reserves the same band above and below its cap */
+.vfd-keys { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-4, 16px); }
+.vfd-keys[data-pitch] { gap: 0; }
+.vfd-keys[data-pitch] > * { width: var(--key-pitch, 64px); justify-content: center; }
+
+vfd-key, vfd-knob {
+  display: inline-grid; vertical-align: top;
+  grid-template-columns: auto auto auto; grid-template-rows: var(--key-band, 12px) auto var(--key-band, 12px);
+  grid-template-areas: ". top ." "left cap right" ". bottom .";
+  align-items: center; justify-items: center; gap: 6px;
+  --key: var(--key-size, 40px);
+}
+.vfd-key-cap {
+  grid-area: cap; position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  width: var(--key); height: var(--key); padding: 0; margin: 0; border-radius: 50%;
+  border: 1px solid var(--key-edge);
+  background: radial-gradient(circle at 38% 30%, var(--key-face-hi), var(--key-face) 72%);
+  box-shadow: 0 3px 0 var(--key-edge), 0 5px 9px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--silk-strong); font-family: var(--font-label); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase;
+  cursor: pointer; transition: transform 40ms linear, box-shadow 40ms linear; -webkit-tap-highlight-color: transparent;
+}
+vfd-key[shape="square"] .vfd-key-cap { border-radius: var(--radius-key, 5px); background: linear-gradient(180deg, var(--key-face-hi), var(--key-face) 60%); }
+vfd-key[shape="rect"] .vfd-key-cap { width: calc(var(--key) * 1.6); height: calc(var(--key) * 0.7); border-radius: var(--radius-key, 5px); background: linear-gradient(180deg, var(--key-face-hi), var(--key-face) 60%); }
+vfd-key[shape="capsule"] .vfd-key-cap, vfd-key[shape="pill"] .vfd-key-cap { width: calc(var(--key) * 1.5); height: calc(var(--key) * 0.55); border-radius: 999px; background: linear-gradient(180deg, var(--key-face-hi), var(--key-face) 60%); }
+vfd-key[size="sm"] { --key: calc(var(--key-size, 40px) * 0.7); }
+vfd-key[size="lg"] { --key: calc(var(--key-size, 40px) * 1.3); }
+.vfd-key-cap:active, vfd-key[data-down] .vfd-key-cap {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--key-edge), 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.vfd-key-cap:focus-visible, .vfd-knob-cap:focus-visible { outline: 2px solid var(--phosphor); outline-offset: 4px; }
+vfd-key[disabled] .vfd-key-cap { opacity: 0.45; cursor: not-allowed; }
+.vfd-key-label {
+  font-family: var(--font-label); font-size: 8px; line-height: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--silk); white-space: nowrap; grid-area: bottom;
+}
+.vfd-key-label[data-pos="top"] { grid-area: top; }
+.vfd-key-label[data-pos="left"] { grid-area: left; }
+.vfd-key-label[data-pos="right"] { grid-area: right; }
+.vfd-key-label[hidden], .vfd-led[hidden] { display: none; }
+
+/* LED: not phosphor — hard on/off, no decay, a hot centre */
+.vfd-led {
+  --led-on: var(--led-green); --led-dim: var(--led-green-dim); --led-glow: var(--led-green-halo);
+  grid-area: top; display: block; width: var(--led-size, 6px); height: var(--led-size, 6px); border-radius: 50%;
+  background: var(--led-dim); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7);
+}
+.vfd-led[data-pos="bottom"] { grid-area: bottom; }
+.vfd-led[data-pos="left"] { grid-area: left; }
+.vfd-led[data-pos="right"] { grid-area: right; }
+.vfd-key-cap .vfd-led { position: absolute; top: 16%; left: 50%; margin-left: calc(var(--led-size, 6px) / -2); }
+vfd-key[led="amber"] .vfd-led { --led-on: var(--led-amber); --led-dim: var(--led-amber-dim); --led-glow: var(--led-amber-halo); }
+vfd-key[led="red"] .vfd-led { --led-on: var(--led-red); --led-dim: var(--led-red-dim); --led-glow: var(--led-red-halo); }
+vfd-key[lens="amber"] .vfd-led { --led-dim: var(--led-amber-dim); }
+vfd-key[lens="red"] .vfd-led { --led-dim: var(--led-red-dim); }
+vfd-key[led]:not([led="off"]) .vfd-led {
+  background: radial-gradient(circle at 40% 35%, #fff 0 18%, var(--led-on) 45%);
+  box-shadow: 0 0 3px 1px var(--led-glow), 0 0 10px 2px var(--led-glow);
+}
+vfd-key[led-blink="slow"]:not([led="off"]) .vfd-led { animation: vfd-led-blink var(--timing-led-slow, 1000ms) step-end infinite; }
+vfd-key[led-blink="fast"]:not([led="off"]) .vfd-led { animation: vfd-led-blink var(--timing-led-fast, 250ms) step-end infinite; }
+@keyframes vfd-led-blink { 50% { background: var(--led-dim); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7); } }
+
+/* knob: detented rotary — the exception, not the rule */
+.vfd-knob-cap {
+  grid-area: cap; position: relative; width: calc(var(--key) * 1.3); height: calc(var(--key) * 1.3); border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, var(--key-face-hi) 0 52%, transparent 53%),
+    repeating-conic-gradient(var(--key-face) 0 6deg, var(--key-edge) 6deg 9deg);
+  border: 1px solid var(--key-edge);
+  box-shadow: 0 4px 0 var(--key-edge), 0 6px 12px rgba(0, 0, 0, 0.7);
+  cursor: ns-resize; touch-action: none;
+}
+.vfd-knob-notch { position: absolute; left: 50%; top: 14%; width: 2px; height: 22%; margin-left: -1px; border-radius: 1px; background: var(--silk-strong); }
+
+/* hotkeys: hidden until Cmd, Alt or Ctrl is held — then every key name gives way to its hotkey, in yellow */
+.vfd-legend-key { display: none; color: var(--hotkey, #ffe14d); }
+:root[data-vfd-hotkeys] vfd-key .vfd-legend-name { display: none; }
+:root[data-vfd-hotkeys] vfd-key[hotkey] .vfd-legend-key { display: inline; }
+
+
+/* dimmer: the whole display at a lower brightness, or off (the glass stays) */
+vfd-panel[dimmer="2"] > * { filter: brightness(var(--dimmer-2, 0.7)); }
+vfd-panel[dimmer="1"] > * { filter: brightness(var(--dimmer-1, 0.45)); }
+vfd-panel[dimmer="off"] > * { filter: brightness(0); }
+
+/* a column of keys — e.g. input selectors: capsule, LED left, legend right; no bands above/below */
+.vfd-keys[data-column] { flex-direction: column; align-items: flex-start; gap: var(--space-2, 8px); }
+.vfd-keys[data-column] > vfd-key { --key-band: 0px; grid-template-columns: var(--led-size, 6px) auto auto; }
+
+/* acknowledge blink: overrides the LED for one or two quick on/off cycles */
+vfd-key[data-ack-color="green"] .vfd-led { --led-on: var(--led-green); --led-dim: var(--led-green-dim); --led-glow: var(--led-green-halo); }
+vfd-key[data-ack-color="amber"] .vfd-led { --led-on: var(--led-amber); --led-dim: var(--led-amber-dim); --led-glow: var(--led-amber-halo); }
+vfd-key[data-ack-color="red"] .vfd-led { --led-on: var(--led-red); --led-dim: var(--led-red-dim); --led-glow: var(--led-red-halo); }
+vfd-key[data-ack="on"][data-ack-color] .vfd-led { animation: none; background: radial-gradient(circle at 40% 35%, #fff 0 18%, var(--led-on) 45%); box-shadow: 0 0 3px 1px var(--led-glow), 0 0 10px 2px var(--led-glow); }
+vfd-key[data-ack="off"][data-ack-color] .vfd-led { animation: none; background: var(--led-dim); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7); }
+
+/* deck: panels on one strip behind a fixed window; changing panel slides the strip like a mechanical part */
+vfd-deck { display: block; position: relative; overflow: hidden; width: var(--deck-w, 640px); height: var(--deck-h, 240px); }
+vfd-deck .vfd-deck-track {
+  display: flex; flex-direction: row; will-change: transform;
+  transition: transform var(--timing-slide, 450ms) var(--easing-slide, cubic-bezier(0.65, 0, 0.35, 1));
+}
+vfd-deck[axis="y"] .vfd-deck-track { flex-direction: column; }
+vfd-deck .vfd-deck-track > * { flex: 0 0 auto; box-sizing: border-box; width: var(--deck-w, 640px); height: var(--deck-h, 240px); }
+
+/* glass key: a small round button sitting in a cut-out in the display glass; its legend is engraved on the glass */
+vfd-key[shape="glass"] { --key: var(--key-size-glass, 24px); }
+vfd-key[shape="glass"] .vfd-key-cap {
+  background: radial-gradient(circle at 40% 32%, var(--key-face-hi), var(--key-face) 70%);
+  border: 1px solid var(--key-edge);
+  /* the hole in the glass: a dark gap, then the cut edge of the glass catching a little light */
+  box-shadow: 0 0 0 3px #000, 0 0 0 4px rgba(140, 156, 151, 0.28), 0 1px 0 4px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+vfd-key[shape="glass"] .vfd-key-cap:active, vfd-key[shape="glass"][data-down] .vfd-key-cap {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 3px #000, 0 0 0 4px rgba(140, 156, 151, 0.28), inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+/* engraved on the glass: the legend sits closer and a little brighter than print on the fascia */
+vfd-key[shape="glass"] .vfd-key-label { color: var(--silk-strong); opacity: 0.85; }
+
+/* ---------- field: a CRT window behind the VFD glass, for typing text in any script ---------- */
+/* a native <input>/<textarea> does the typing (IME, bidi, shaping, accessibility); the tube is only its look */
+vfd-field {
+  --crt-ink: var(--crt-p1); --crt-ink-dim: var(--crt-p1-dim); --crt-halo: var(--crt-p1-halo);
+  --field-fs: 16px; --field-lh: 24px; --field-pad-x: 14px; --field-pad-y: 8px;
+  display: block; position: relative; box-sizing: border-box; overflow: hidden;
+  border-radius: var(--radius-glass, 6px); background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--crt-ink) 4%, var(--crt-glass)) 0%, var(--crt-glass) 70%, #010201 100%);
+  /* the window cut in the silkscreen: a dark lip, then a thin bezel line */
+  box-shadow: 0 0 0 4px #050706, 0 0 0 5px var(--glass-200, #0f1a17), inset 0 0 28px #000;
+  margin: 5px;
+}
+vfd-field[ink="p3"] { --crt-ink: var(--crt-p3); --crt-ink-dim: var(--crt-p3-dim); --crt-halo: var(--crt-p3-halo); }
+vfd-field .vfd-field-input {
+  display: block; position: relative; width: 100%; box-sizing: border-box; margin: 0; border: 0; outline: 0; resize: none;
+  padding: var(--field-pad-y) var(--field-pad-x); background: transparent; color: var(--crt-ink);
+  font-family: var(--font-crt, monospace); font-size: var(--field-fs); line-height: var(--field-lh); font-weight: 400;
+  /* never: uppercase breaks many languages, letter-spacing breaks joined scripts */
+  text-transform: none; letter-spacing: 0; unicode-bidi: plaintext;
+  text-shadow: 0 0 1px var(--crt-ink), 0 0 7px var(--crt-halo);
+  caret-color: var(--crt-ink); caret-shape: block; caret-animation: manual;
+  animation: vfd-caret calc(var(--timing-blink, 500ms) * 2) step-end infinite;
+}
+vfd-field .vfd-field-input::placeholder { color: var(--crt-ink-dim); opacity: 1; text-shadow: none; }
+vfd-field .vfd-field-input::selection { background: var(--crt-ink); color: var(--crt-glass); text-shadow: none; }
+/* the caret stays lit while keys go in, then blinks again */
+vfd-field[data-typing] .vfd-field-input { animation: none; }
+@keyframes vfd-caret { 50% { caret-color: transparent; } }
+vfd-field[caret="bar"] .vfd-field-input { caret-shape: auto; caret-animation: auto; animation: none; }
+vfd-field[disabled] { opacity: 0.45; }
+vfd-field[disabled] .vfd-field-input { cursor: not-allowed; }
+vfd-field:focus-within { box-shadow: 0 0 0 4px #050706, 0 0 0 5px color-mix(in srgb, var(--crt-ink) 55%, var(--glass-200, #0f1a17)), inset 0 0 28px #000; }
+
+/* scanlines: off by default; scan="static" fixed, scan="interlace" moving 1px up and down at --timing-scan */
+vfd-field .vfd-field-scan, vfd-field .vfd-field-vignette { position: absolute; pointer-events: none; }
+vfd-field .vfd-field-scan {
+  display: none; left: 0; right: 0; top: -2px; bottom: -2px;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, var(--crt-scan-alpha, 0.25)) 0 calc(var(--crt-scan-period, 2px) / 2), transparent calc(var(--crt-scan-period, 2px) / 2) var(--crt-scan-period, 2px));
+}
+vfd-field[scan="static"] .vfd-field-scan, vfd-field[scan="interlace"] .vfd-field-scan { display: block; }
+vfd-field[scan="interlace"] .vfd-field-scan { transform: translateY(var(--vfd-scan-shift, 0px)); }
+vfd-field .vfd-field-vignette { inset: 0; border-radius: inherit; box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.7); }
+@media (prefers-reduced-motion: reduce) {
+  vfd-field .vfd-field-input { animation: none; }
+  /* no movement: show what the eye averages from the interlace, an even dimming, instead of lines */
+  vfd-field[scan="interlace"] .vfd-field-scan { transform: none; background: rgba(0, 0, 0, calc(var(--crt-scan-alpha, 0.25) / 2)); }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  vfd-field .vfd-field-scan, vfd-field .vfd-field-vignette { display: none !important; }
+  vfd-field .vfd-field-input { text-shadow: none; }
+}

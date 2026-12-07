@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{{AppName}}</title>
+  </head>
+  <body>
+    <main>
+      <output id="count" class="count">0</output>
+      <div class="buttons">
+        <button id="down" type="button" aria-label="Count down">▼</button>
+        <button id="up" type="button" aria-label="Count up">▲</button>
+      </div>
+      <p id="note" class="note">The count lives in Swift, in <code>{{WindowFile}}</code>.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

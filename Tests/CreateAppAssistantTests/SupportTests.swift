@@ -1,0 +1,143 @@
+@testable import CreateAppAssistant
+import Foundation
+import Testing
+
+struct SemanticVersionTests {
+    @Test func readsVersions() {
+        #expect(SemanticVersion("1.2.3")?.description == "1.2.3")
+        #expect(SemanticVersion("v0.0.2")?.description == "0.0.2")
+        #expect(SemanticVersion("1.0.0-beta.1+build.5")?.description == "1.0.0-beta.1")
+        #expect(SemanticVersion("1.2") == nil)
+        #expect(SemanticVersion("1.2.x") == nil)
+        #expect(SemanticVersion("release") == nil)
+    }
+
+    @Test func comparesAsSemanticVersioningSays() throws {
+        let order = [
+            "0.0.1",
+            "0.0.2",
+            "0.1.0-alpha",
+            "0.1.0-alpha.1",
+            "0.1.0-alpha.beta",
+            "0.1.0-beta.2",
+            "0.1.0-beta.11",
+            "0.1.0",
+            "1.0.0",
+            "10.0.0",
+        ]
+        let versions = try order.map { try #require(SemanticVersion($0)) }
+        #expect(versions == versions.sorted())
+        #expect(versions.shuffled().sorted() == versions)
+    }
+
+    @Test func findsTheVersionThatToolsPrint() {
+        #expect(SemanticVersion
+            .firstVersion(in: "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100)") == "6.4.2")
+        #expect(SemanticVersion.firstVersion(in: "git version 2.50.1 (Apple Git-155)") == "2.50.1")
+        #expect(SemanticVersion.firstVersion(in: "v26.14.0") == "26.14.0")
+        #expect(SemanticVersion.firstVersion(in: "Python 3.13.5") == "3.13.5")
+        #expect(SemanticVersion.firstVersion(in: "0.0.2\n") == "0.0.2")
+        #expect(SemanticVersion.firstVersion(in: "no version here 42") == nil)
+        let swift = "swift-driver version: 1.168.6 Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)"
+        #expect(SystemCheck.version(of: .swift, in: swift) == "6.4.2")
+        #expect(SystemCheck.version(of: .swift, in: "Swift version 6.4.1 (swift-6.4.1-RELEASE)") == "6.4.1")
+        #expect(SystemCheck.version(of: .vsCode, in: "1.149.0\n0f1d2c3b4a\narm64") == "1.149.0")
+    }
+
+    @Test func choosesTheLatestReleaseAmongTags() {
+        let listing = """
+        06486192dac11af2da25d633b6686b69fcd789df\trefs/tags/0.0.1
+        d68465114b3c77723ee46c42d372b9c533994df3\trefs/tags/0.0.2
+        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\trefs/tags/0.1.0-beta.1
+        bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\trefs/tags/not-a-version
+        """
+        #expect(SystemCheck.latest(amongTags: listing)?.description == "0.0.2")
+        // As Command.capture gives it: each line cleaned by LineReader, with its tab turned into spaces.
+        let captured = listing.split(separator: "\n").map { LineReader.clean(String($0)) }.joined(separator: "\n")
+        #expect(SystemCheck.latest(amongTags: captured)?.description == "0.0.2")
+        #expect(SystemCheck.latest(amongTags: "x\trefs/tags/1.0.0-rc.1")?.description == "1.0.0-rc.1")
+        #expect(SystemCheck.latest(amongTags: "") == nil)
+    }
+}
+
+struct TargetInspectorTests {
+    @Test func acceptsNamesThatCanBeModules() {
+        for name in ["MyApp", "Clicker", "App2", "my_app", "A"] {
+            #expect(TargetInspector.isValidName(name), "\(name)")
+        }
+        for name in ["", "2App", "My App", "my-app", "Ação", "_App", "Frontend", "SwiftDuet", "Tests"] {
+            #expect(!TargetInspector.isValidName(name), "\(name)")
+        }
+    }
+
+    @Test func tellsWhatIsAtThePlace() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        #expect(TargetInspector.state(of: directory) == .new)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        #expect(TargetInspector.state(of: directory) == .empty)
+        try Data().write(to: directory.appendingPathComponent(".DS_Store"))
+        #expect(TargetInspector.state(of: directory) == .empty)
+        try Data().write(to: directory.appendingPathComponent("README.md"))
+        #expect(TargetInspector.state(of: directory) == .occupied)
+        #expect(TargetInspector.state(of: directory.appendingPathComponent("README.md")) == .file)
+    }
+
+    @Test func takesOnlyAbsoluteLocations() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL.path
+        let tilde = TargetInspector.inspect(choices { $0.location = "~" })
+        #expect(URL(fileURLWithPath: tilde.path).deletingLastPathComponent().standardizedFileURL.path == home)
+        #expect(generator(choices { $0.location = "~/Projects" }).root.path == home + "/Projects/MyApp")
+        #expect(TargetInspector.inspect(choices { $0.location = "Developer" }).state == .noLocation)
+        #expect(TargetInspector.inspect(choices { $0.location = "  " }).state == .noLocation)
+        #expect(TargetInspector.inspect(choices {
+            $0.location = "Developer"
+            $0.name = "2App"
+        }).state == .invalidName)
+    }
+
+    @Test func findsTheRepository() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(
+            at: directory.appendingPathComponent(".git"),
+            withIntermediateDirectories: true
+        )
+        let inside = directory.appendingPathComponent("Apps/MyApp")
+        #expect(TargetInspector.repository(containing: inside)?.path == directory.standardizedFileURL.path)
+    }
+}
+
+struct LineReaderTests {
+    @Test func removesColoursAndControls() {
+        #expect(LineReader.clean("\u{1B}[1;32mBuild complete!\u{1B}[0m") == "Build complete!")
+        #expect(LineReader.clean("\u{1B}]8;;https://example.com\u{07}link\u{1B}]8;;\u{07}") == "link")
+        #expect(LineReader.clean("a\tb") == "a    b")
+    }
+
+    @Test func cutsLinesAtEveryEnd() {
+        final class Lines: @unchecked Sendable {
+            var all: [String] = []
+        }
+        let lines = Lines()
+        let reader = LineReader { lines.all.append($0) }
+        reader.append(Data("one\r\ntwo\n[1/3]\r[2/3]\r[3".utf8))
+        reader.append(Data("/3]\n\n  \nlast".utf8))
+        reader.finish()
+        #expect(lines.all == ["one", "two", "[1/3]", "[2/3]", "[3/3]", "last"])
+    }
+}
+
+struct JSONTextTests {
+    @Test func writesJSONThatParses() throws {
+        let value = JSONText.object([
+            ("b", .string("first \"quoted\" \\ back")),
+            ("a", .array([.string("x"), .bool(true), .object([])])),
+            ("c", .array([])),
+        ])
+        let text = value.text
+        #expect(text.hasPrefix("{\n  \"b\""))
+        let parsed = try #require(try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+        #expect(parsed["b"] as? String == "first \"quoted\" \\ back")
+    }
+}

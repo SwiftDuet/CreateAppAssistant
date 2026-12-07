@@ -1,0 +1,23 @@
+{
+  "name": "create-app-assistant-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "The page of the Create App Assistant's window, in React and TypeScript, with Fósforo VFD. The application carries it in a cassette.",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}
