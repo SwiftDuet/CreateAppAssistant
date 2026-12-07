@@ -62,10 +62,22 @@ struct SemanticVersionTests {
 
 struct TargetInspectorTests {
     @Test func acceptsNamesThatCanBeModules() {
-        for name in ["MyApp", "Clicker", "App2", "my_app", "A"] {
+        for name in ["MyApp", "Clicker", "App2", "my_app", "A", "counter", "Windows"] {
             #expect(TargetInspector.isValidName(name), "\(name)")
         }
         for name in ["", "2App", "My App", "my-app", "Ação", "_App", "Frontend", "SwiftDuet", "Tests"] {
+            #expect(!TargetInspector.isValidName(name), "\(name)")
+        }
+    }
+
+    @Test func refusesTheNamesOfDirectoriesAndModulesWhateverTheCase() {
+        for name in ["frontend", "FRONTENDSOURCE", "sdbundlermailbox", "swiftduet", "sources"] {
+            #expect(!TargetInspector.isValidName(name), "\(name)")
+        }
+    }
+
+    @Test func refusesTheNamesOfTypesThatTheProjectDeclaresOrUses() {
+        for name in ["Counter", "MainWindow", "AppDelegate", "AppIdentity", "Window", "Desktop", "Page", "Test"] {
             #expect(!TargetInspector.isValidName(name), "\(name)")
         }
     }

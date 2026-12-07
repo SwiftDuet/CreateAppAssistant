@@ -2,7 +2,10 @@ import Foundation
 
 /// Looks at the place where a project would go: whether it can go there, and whether it's inside a git repository.
 enum TargetInspector {
-    /// Names that an application can't have, because a target or a directory of the project has them already.
+    /// Names that an application can't have, because a target, a module or a directory of the project has them already.
+    /// They're compared without regard to case, because the file systems of macOS and Windows don't tell
+    /// `Sources/Frontend` from `Sources/frontend`, nor the build's `SwiftDuet.swiftmodule` from
+    /// `swiftduet.swiftmodule`.
     static let reservedNames: Set<String> = [
         "Frontend",
         "FrontendCassette",
@@ -18,14 +21,45 @@ enum TargetInspector {
         "Swift",
     ]
 
+    /// Names of the types that the project's code declares or uses, which an application can't have either: its name is
+    /// also that of its `@main` structure, in the same module, which would clash with the first and hide the others
+    /// from the code that uses them, so that the project wouldn't compile.
+    static let reservedTypeNames: Set<String> = [
+        // Declared by the project, and AppIdentity, from which the application reads its identity.
+        "AppDelegate",
+        "MainWindow",
+        "Counter",
+        "AppIdentity",
+        // Used by its code, from SwiftDuet, Cassette, Foundation, the standard library and swift-testing.
+        "Desktop",
+        "DesktopDelegate",
+        "Window",
+        "Page",
+        "LocalPage",
+        "CassettePage",
+        "ExternalPage",
+        "Size",
+        "Exposed",
+        "Tell",
+        "Invocable",
+        "Bundle",
+        "URL",
+        "MainActor",
+        "Equatable",
+        "Test",
+    ]
+
     /// Whether a name can be an application's: a Swift identifier of ASCII letters, digits and `_`, starting with a
-    /// letter, that no target of the project has.
+    /// letter, that no target, module or directory of the project has, whatever the case, and that isn't the name of a
+    /// type that its code declares or uses.
     static func isValidName(_ name: String) -> Bool {
         guard let first = name.unicodeScalars.first, first.isASCII, CharacterSet.letters.contains(first),
               name.unicodeScalars.allSatisfy({ $0.isASCII && (CharacterSet.alphanumerics.contains($0) || $0 == "_") }) else {
             return false
         }
-        return name.count <= 64 && !reservedNames.contains(name)
+        let folded = name.lowercased()
+        return name.count <= 64 && !reservedNames.contains { $0.lowercased() == folded }
+            && !reservedTypeNames.contains(name)
     }
 
     /// What is at the place where a project would go, for the choices of the page.
