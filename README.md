@@ -23,6 +23,7 @@ Distribute.yaml                         the profiles of sdbundler, for macOS, Wi
 .swift-version, .swiftformat            the version of Swift and swiftformat's options
 Artwork/Icon/                           the application's icon, Icon.png
 Distributables/                         where sdbundler puts what it makes (not committed)
+.github/workflows/Release.yml           CI: adds the Mac, Windows and Linux distributables, as zips, to each published release
 Documentation/                          the model project organisation, which the projects it makes follow
 FrontendSource/                         the page's project: React, TypeScript, Vite and Fósforo VFD
 Sources/CreateAppAssistant/             the application: the window, the generator of projects, and what runs the programs

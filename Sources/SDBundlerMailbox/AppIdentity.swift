@@ -13,9 +13,9 @@ public struct AppIdentity: Sendable {
     /// The application's name, as people see it.
     public static let name = "Create App Assistant"
     /// The whole version.
-    public static let version = "1.0.0"
+    public static let version = "0.1.0"
     /// The version's three numbers, `X.Y.Z`.
-    public static let numericVersion = "1.0.0"
+    public static let numericVersion = "0.1.0"
     /// The build number, or `nil`.
     public static let buildNumber: Int? = nil
     /// The copyright notice, or `nil`.

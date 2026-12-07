@@ -11,7 +11,8 @@
 Base:
   AppID: org.swiftduet.createappassistant
   Name: Create App Assistant
-  Version: 1.0.0
+  # The latest git tag, without its v, as in 0.1.0: the release's, when the CI makes it.
+  Version: "#GitTag"
   Copyright: © 2026 SwiftDuet
   # A PNG of 1024 by 1024 pixels, from which each format makes its icon.
   Icon: Artwork/Icon/Icon.png
