@@ -1,0 +1,94 @@
+/* Fósforo VFD — generated from tokens.json */
+
+:root, [data-theme="vfd"] {
+  --glass-000: #030605;
+  --glass-100: #08100e;
+  --glass-200: #0f1a17;
+  --grid-line: #14231f;
+  --silk: #8c9c97;
+  --silk-strong: #c9d6d2;
+  --phosphor: #62f5d9;
+  --phosphor-dim: #2b9e8a;
+  --phosphor-ghost: #10302a;
+  --phosphor-halo: rgba(98, 245, 217, 0.45);
+  --amber: #ffb54a;
+  --amber-ghost: #30230e;
+  --amber-halo: rgba(255, 181, 74, 0.45);
+  --red: #ff5a6c;
+  --red-ghost: #35121a;
+  --red-halo: rgba(255, 90, 108, 0.5);
+  --blue: #7ab8ff;
+  --blue-ghost: #12223a;
+  --blue-halo: rgba(122, 184, 255, 0.45);
+  --key-face: #1d2623;
+  --key-face-hi: #2c3733;
+  --key-edge: #070b0a;
+  --hotkey: #ffe14d;
+  --led-green: #45ff7c;
+  --led-green-dim: #0f2a18;
+  --led-green-halo: rgba(69, 255, 124, 0.55);
+  --led-amber: #ffa424;
+  --led-amber-dim: #2c1c07;
+  --led-amber-halo: rgba(255, 164, 36, 0.55);
+  --led-red: #ff3b3b;
+  --led-red-dim: #2e0c0c;
+  --led-red-halo: rgba(255, 59, 59, 0.6);
+  --crt-glass: #040805;
+  --crt-p1: #4dff7c;
+  --crt-p1-dim: #2e9e4c;
+  --crt-p1-halo: rgba(77, 255, 124, 0.5);
+  --crt-p3: #ffb02e;
+  --crt-p3-dim: #b07a22;
+  --crt-p3-halo: rgba(255, 176, 46, 0.5);
+  --glow-phosphor: 0 0 2px #62f5d9, 0 0 10px rgba(98, 245, 217, 0.45);
+  --glow-amber: 0 0 2px #ffb54a, 0 0 10px rgba(255, 181, 74, 0.45);
+  --glow-red: 0 0 2px #ff5a6c, 0 0 10px rgba(255, 90, 108, 0.5);
+  --glass-inset: inset 0 0 40px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+:root {
+  --dot-pitch: 4px;
+  --key-size: 40px;
+  --key-size-glass: 24px;
+  --led-size: 6px;
+  --key-pitch: 64px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-none: 0;
+  --radius-ann: 2px;
+  --radius-key: 5px;
+  --radius-glass: 6px;
+  --radius-window: 14px;
+  --timing-decay: 90ms;
+  --timing-step: 80ms;
+  --timing-led-slow: 1000ms;
+  --timing-led-fast: 250ms;
+  --timing-overlay: 3000ms;
+  --timing-confirm: 120ms;
+  --timing-slide: 450ms;
+  --easing-slide: cubic-bezier(0.65, 0, 0.35, 1);
+  --timing-frame: 350ms;
+  --timing-persist: 80ms;
+  --timing-blink: 500ms;
+  --timing-lamp: 700ms;
+  --timing-settle: 20ms;
+  --timing-scan: 16.667ms;
+  --crt-scan-period: 2px;
+  --crt-scan-alpha: 0.25;
+  --dimmer-2: 0.7;
+  --dimmer-1: 0.45;
+  --font-label: "Michroma", "Eurostile", "Microgramma", sans-serif;
+  --font-mono: "Share Tech Mono", ui-monospace, "SF Mono", monospace;
+  --font-crt: "Share Tech Mono", "Noto Sans Mono", "Noto Sans", "Hiragino Sans", "PingFang SC", "Microsoft YaHei", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Naskh Arabic", "Geeza Pro", "Kohinoor Devanagari", "Nirmala UI", "Thonburi", "Leelawadee UI", system-ui, monospace;
+}
+
+.silk-xs { font-family: var(--font-label); font-size: 9px; line-height: 12px; font-weight: 400; letter-spacing: 0.16em; }
+.silk-sm { font-family: var(--font-label); font-size: 11px; line-height: 14px; font-weight: 400; letter-spacing: 0.14em; }
+.silk-title { font-family: var(--font-label); font-size: 20px; line-height: 24px; font-weight: 400; letter-spacing: 0.08em; }
+.matrix-lg { font-family: var(--font-mono); font-size: 24px; line-height: 28px; font-weight: 400; letter-spacing: 0.06em; }
+.matrix-md { font-family: var(--font-mono); font-size: 15px; line-height: 20px; font-weight: 400; letter-spacing: 0.04em; }
+.body { font-family: var(--font-mono); font-size: 14px; line-height: 22px; font-weight: 400; }

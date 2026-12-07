@@ -1,0 +1,2 @@
+# The cassette, Main.cassette, which Scripts/Run.py packs from Sources/Frontend. It isn't committed.
+*.cassette

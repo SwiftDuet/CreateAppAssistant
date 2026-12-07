@@ -1,0 +1,16 @@
+/* The design system's typefaces, in the application, so that the page needs no network: their Latin subsets, from
+   Google Fonts. Both are under the SIL Open Font License 1.1, whose texts are beside them. */
+@font-face {
+  font-family: 'Michroma';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(Michroma.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Share Tech Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(ShareTechMono.woff2) format('woff2');
+}

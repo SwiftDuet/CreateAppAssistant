@@ -1,0 +1,715 @@
+/* The assistant's window, 1000 by 600, drawn for that size and no other, as every Fósforo VFD front is: the display at
+   the top, the front with the keys below it. */
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 1000px;
+  height: 600px;
+  overflow: hidden;
+  background: #0b1210;
+}
+
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+  color: var(--silk);
+  font-family: var(--font-mono);
+}
+
+/* MARK: The device */
+
+.device {
+  box-sizing: border-box;
+  width: 1000px;
+  height: 600px;
+  padding: 14px 16px 8px;
+  display: grid;
+  grid-template-rows: 468px 1fr;
+  row-gap: 10px;
+  background: linear-gradient(180deg, #131b19, var(--glass-200) 40%, #0b1210);
+}
+
+vfd-panel.glass {
+  display: block;
+  box-sizing: border-box;
+  width: 968px;
+  height: 468px;
+  padding: 10px 16px;
+}
+
+.anns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.strip {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: 600px 300px;
+  column-gap: 16px;
+  height: 392px;
+  margin-top: 12px;
+}
+
+vfd-seg7.tiny,
+vfd-seg14.tiny {
+  --seg-h: 15px;
+}
+
+/* MARK: Panels */
+
+.panel {
+  box-sizing: border-box;
+  width: 600px;
+  height: 392px;
+  padding-right: 6px;
+  /* Nothing of a panel reaches into the next one on the strip. */
+  overflow: hidden;
+}
+
+/* The question of each panel, and what explains the answers: text, in the system's typefaces, printed on the glass
+   rather than lit by it. */
+.panel > .prompt {
+  margin: 2px 0 16px;
+  font-family: var(--font-label);
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.02em;
+  color: var(--phosphor);
+  text-shadow: 0 0 6px var(--phosphor-halo);
+}
+
+.prompt.warning,
+.copy .warning,
+.copy.warning {
+  color: var(--amber);
+  text-shadow: 0 0 6px var(--amber-halo);
+}
+
+.copy {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 10px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  color: var(--silk-strong);
+}
+
+.copy p {
+  margin: 0 0 10px;
+}
+
+.path {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--phosphor-dim);
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.command .vfd-silk {
+  min-width: 64px;
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Hello */
+
+.hello {
+  display: grid;
+  grid-template-columns: 272px 1fr;
+  column-gap: 18px;
+}
+
+.hello > .intro {
+  max-width: 272px;
+  padding-top: 4px;
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+}
+
+.checks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 22px;
+  margin: 2px 0 4px;
+  border-bottom: 1px solid rgba(140, 156, 151, 0.25);
+}
+
+.check {
+  display: grid;
+  grid-template-columns: 86px 54px auto auto auto;
+  align-items: center;
+  justify-content: start;
+  column-gap: 5px;
+  height: 20px;
+}
+
+.check > .vfd-silk {
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.check-note {
+  grid-column: 3 / -1;
+  font-size: 8px;
+  opacity: 0.8;
+}
+
+/* Project */
+
+.project {
+  display: grid;
+  grid-template-columns: 410px 1fr;
+  column-gap: 18px;
+  row-gap: 8px;
+  --field-fs: 14px;
+  --field-lh: 20px;
+  --field-pad-y: 6px;
+}
+
+.project .echo {
+  grid-column: 1 / -1;
+  height: 40px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: center;
+}
+
+.checks-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.target {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.target .vfd-silk {
+  width: 60px;
+}
+
+.target-state {
+  grid-column: 1 / -1;
+}
+
+/* Frontend */
+
+.frontend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.template {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+/* The icon's matrix, square, in a frame of its own on the glass. */
+.framework-icon {
+  flex: none;
+  padding: 10px;
+  border: 1px solid rgba(140, 156, 151, 0.25);
+  border-radius: 6px;
+}
+
+/* Every framework, one under the other, as a legend printed beside the matrix: only the chosen one is lit. */
+.frameworks {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 180px;
+}
+
+.template-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.frontend-notes {
+  margin-top: 4px;
+}
+
+/* Pages */
+
+.pages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.flow {
+  display: block;
+  overflow: visible;
+}
+
+.flow .wire polyline {
+  fill: none;
+  stroke: var(--phosphor-ghost);
+  stroke-width: 2;
+  transition: stroke var(--timing-decay) linear;
+}
+
+.flow .wire polygon {
+  fill: var(--phosphor-ghost);
+  transition: fill var(--timing-decay) linear;
+}
+
+.flow .wire.on polyline {
+  stroke: var(--phosphor);
+  filter: drop-shadow(0 0 3px var(--phosphor-halo));
+  transition: none;
+}
+
+.flow .wire.on polygon {
+  fill: var(--phosphor);
+  filter: drop-shadow(0 0 3px var(--phosphor-halo));
+  transition: none;
+}
+
+.flow text {
+  font-family: var(--font-label);
+  letter-spacing: 0.14em;
+}
+
+.flow .silk {
+  fill: var(--silk);
+  font-size: 6.5px;
+}
+
+.flow .node rect {
+  fill: var(--glass-000);
+  stroke: var(--phosphor-ghost);
+  stroke-width: 1.5;
+  transition: stroke var(--timing-decay) linear;
+}
+
+.flow .node text {
+  fill: var(--phosphor-ghost);
+  font-size: 7.5px;
+  text-anchor: middle;
+  transition: fill var(--timing-decay) linear;
+}
+
+.flow .node.on rect {
+  stroke: var(--phosphor);
+  filter: drop-shadow(0 0 4px var(--phosphor-halo));
+  transition: none;
+}
+
+.flow .node.on text {
+  fill: var(--phosphor);
+  filter: drop-shadow(0 0 3px var(--phosphor-halo));
+  transition: none;
+}
+
+.pages-choice {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* The longest description takes three lines: each keeps their room, so that nothing below moves. */
+.pages-choice .copy {
+  height: 48px;
+}
+
+.hot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Platforms */
+
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.platform {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 0 12px;
+}
+
+.platform:first-child {
+  padding-left: 0;
+}
+
+.platform + .platform {
+  border-left: 1px solid rgba(140, 156, 151, 0.22);
+}
+
+.platform-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+}
+
+.packaging {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+}
+
+.packagings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 42px;
+  align-content: flex-start;
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(140, 156, 151, 0.22);
+}
+
+/* Extras */
+
+.extras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 16px 26px;
+  height: 320px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(140, 156, 151, 0.25);
+}
+
+/* Review */
+
+.review {
+  display: grid;
+  grid-template-columns: 184px 1fr;
+  column-gap: 16px;
+}
+
+.icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.inks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 2px;
+}
+
+.icon-canvas {
+  width: 160px;
+  height: 160px;
+}
+
+/* Build */
+
+/* The build takes the height the prompt leaves, and its phosphor screen as much of it as the problem leaves. */
+.build-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.build {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  column-gap: 16px;
+}
+
+.steps-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+vfd-arc.progress {
+  --arc-w: 86px;
+}
+
+.lamps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: stretch;
+}
+
+.lamp-row {
+  display: grid;
+  grid-template-columns: 22px 64px 1fr;
+  align-items: center;
+  column-gap: 6px;
+}
+
+.lamp-note {
+  font-size: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.headline,
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clock {
+  gap: 12px;
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.log-screen {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* MARK: The map */
+
+.map {
+  box-sizing: border-box;
+  height: 392px;
+  display: flex;
+  flex-direction: column;
+  padding-left: 15px;
+  border-left: 1px solid rgba(140, 156, 151, 0.22);
+}
+
+.map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 20px;
+  margin-bottom: 6px;
+}
+
+.map-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 17px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+/* The branches of the tree, printed on the glass. */
+.map-branch {
+  position: absolute;
+  top: -4px;
+  width: 6px;
+  height: 12px;
+  margin-left: -10px;
+  border-left: 1px solid rgba(140, 156, 151, 0.3);
+  border-bottom: 1px solid rgba(140, 156, 151, 0.3);
+}
+
+.token {
+  color: var(--phosphor-ghost);
+  transition:
+    color var(--timing-decay) linear,
+    text-shadow var(--timing-decay) linear;
+}
+
+.token.on {
+  color: var(--phosphor-dim);
+  text-shadow: 0 0 6px rgba(43, 158, 138, 0.35);
+  transition: none;
+}
+
+.token.directory.on {
+  color: var(--phosphor);
+  text-shadow:
+    0 0 1px var(--phosphor),
+    0 0 7px var(--phosphor-halo);
+}
+
+.map-foot {
+  margin-top: auto;
+  text-align: right;
+  font-size: 8px;
+  opacity: 0.7;
+}
+
+/* The display's own power states reach what the page draws itself. */
+vfd-panel[power="off"] .token.on,
+vfd-panel[power="off"] .token.directory.on {
+  color: var(--phosphor-ghost);
+  text-shadow: none;
+}
+
+vfd-panel[power="lamp"] .token {
+  color: var(--phosphor);
+  transition: none;
+}
+
+vfd-panel[power="off"] .flow .on polyline,
+vfd-panel[power="off"] .flow .on rect {
+  stroke: var(--phosphor-ghost);
+  filter: none;
+}
+
+vfd-panel[power="off"] .flow .on polygon,
+vfd-panel[power="off"] .flow .on text {
+  fill: var(--phosphor-ghost);
+  filter: none;
+}
+
+vfd-panel[power="lamp"] .flow polyline,
+vfd-panel[power="lamp"] .flow rect {
+  stroke: var(--phosphor);
+}
+
+vfd-panel[power="lamp"] .flow polygon,
+vfd-panel[power="lamp"] .flow .node text {
+  fill: var(--phosphor);
+}
+
+vfd-panel[power="off"] .icon-canvas {
+  opacity: 0;
+}
+
+/* MARK: The front */
+
+.front {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.bank-row {
+  box-sizing: border-box;
+  height: 82px;
+  --key-pitch: 70px;
+}
+
+/* A row of keys whose legends are longer than the others' gets a wider pitch. */
+.bank-row.wide {
+  --key-pitch: 96px;
+}
+
+.fixed {
+  --key-pitch: 76px;
+}
+
+/* Platforms */
+
+/* What a platform's format or packaging does: four lines' room, whichever it is, so that the columns never change
+   height. */
+.platform-note {
+  align-self: stretch;
+  height: 64px;
+  overflow: hidden;
+}
+
+.platform-note.off {
+  opacity: 0.35;
+}
+
+/* Review */
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.summary p {
+  margin: 0;
+}
+
+.commands {
+  margin: 0;
+  padding-left: 22px;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--phosphor-dim);
+}
