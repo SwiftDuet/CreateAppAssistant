@@ -39,7 +39,7 @@ The frontend consists of the pages that the windows show: their HTML, CSS, JavaS
 |---|---|---|---|
 | As files in its resource bundle | `Sources/AppName/Frontend/` | — | Clicker, UUIDBar, DuetPaint |
 | In a cassette, a file in its resource bundle | `Sources/Frontend/` | `Sources/AppName/Frontend/` | — |
-| In a cassette linked statically into its executable | `Sources/Frontend/` | `Sources/FrontendCassette/` | CassetteApp |
+| In a cassette linked statically into its executable | `Sources/Frontend/` | `Sources/FrontendCassette/` | CassetteApp, SampleOAuthLogin |
 
 Why those places:
 
@@ -49,7 +49,7 @@ Why those places:
 
 ### A compiled frontend
 
-If you use a framework that compiles a static site, such as React, Svelte or Angular with Vite, its project lives in `FrontendSource/`, and compiles into `Sources/AppName/Frontend/` or `Sources/Frontend/`, wherever the table puts the pages. DuetPaint and CassetteApp do this. Otherwise, you write the pages straight there.
+If you use a framework that compiles a static site, such as React, Svelte or Angular with Vite, its project lives in `FrontendSource/`, and compiles into `Sources/AppName/Frontend/` or `Sources/Frontend/`, wherever the table puts the pages. DuetPaint, CassetteApp and SampleOAuthLogin do this. Otherwise, you write the pages straight there.
 
 ```text
 FrontendSource/            the frontend's project
