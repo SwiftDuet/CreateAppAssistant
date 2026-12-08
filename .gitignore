@@ -10,3 +10,4 @@ Package.resolved
 /Info.plist
 
 .DS_Store
+/Sources/SDBundlerMailbox/AppIdentity.swift
