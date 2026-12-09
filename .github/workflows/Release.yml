@@ -128,6 +128,11 @@ jobs:
         id: zip
         run: echo "name=${{ github.event.repository.name }}-${{ matrix.profile }}-${GITHUB_REF_NAME}.zip" >> "$GITHUB_OUTPUT"
 
+      # The .gitignore that keeps Distributables empty in git isn't part of the distributable, and the zips take
+      # the whole directory.
+      - name: Leave out the .gitignore
+        run: rm -f Distributables/.gitignore
+
       # ditto keeps the bundle's symbolic links, permissions and extended attributes.
       - name: Zip the distributable
         if: runner.os == 'macOS'
