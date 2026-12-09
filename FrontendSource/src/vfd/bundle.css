@@ -70,19 +70,25 @@ vfd-panel {
   gap: var(--space-3, 12px) var(--space-6, 24px);
   padding: var(--space-4, 16px) var(--space-6, 24px);
   background-color: var(--glass-000);
-  background-image:
-    linear-gradient(to bottom, transparent calc(30% - 0.5px), var(--grid-line) 30%, transparent calc(30% + 0.5px)),
-    linear-gradient(to bottom, transparent calc(72% - 0.5px), var(--grid-line) 72%, transparent calc(72% + 0.5px)),
-    radial-gradient(circle, var(--grid-line) 0.6px, transparent 0.9px);
-  background-size: 100% 100%, 100% 100%, 4px 4px;
+  /* Glass texture: a dot mesh, exactly symmetric about the centre of the glass (top/bottom and left/right). The cell is
+     4px and is never rescaled; the origin is half of what does not fit (size mod 4), so the leftover is trimmed equally
+     from opposite edges and a dot, 2px inside its cell, is never cut. No line crosses the glass: a line reads as a seam. */
+  background-image: radial-gradient(circle, var(--grid-line) 0.6px, transparent 0.9px);
+  background-size: 4px 4px;
+  background-position: 0 0; /* without mod(): the mesh starts at the top-left corner */
   border: 10px solid var(--glass-200);
   border-radius: var(--radius-window, 14px);
   box-shadow: var(--glass-inset), 0 0 0 1px #000;
   color: var(--silk);
   font-family: var(--font-mono);
 }
+/* Origin of the mesh, per axis, with r = size mod 4: r/2 puts a cell boundary at the centre of the glass (clean for r < 2.5);
+   r/2 + 2 puts a dot there (clean for r >= 2.5, where the partial cell would otherwise show a sliver of a dot). Both are symmetric. */
+@supports (width: calc(mod(5px, 2px) + round(nearest, 5px, 4px))) {
+  vfd-panel { --mesh-o: calc(mod(100%, 4px) / 2 + round(nearest, mod(100%, 4px) - 0.5px, 4px) / 2); background-position: var(--mesh-o) var(--mesh-o); }
+}
 vfd-panel::after {
-  content: ""; position: absolute; inset: 0; border-radius: var(--radius-glass, 6px); pointer-events: none;
+  content: ""; position: absolute; inset: 0; border-radius: calc(var(--radius-window, 14px) - 10px) /* the inner edge of the 10px frame */; pointer-events: none;
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.045), transparent 38%);
 }
 vfd-panel > [data-zone="status"] { grid-area: status; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2, 8px); }
