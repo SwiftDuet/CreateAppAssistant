@@ -662,9 +662,11 @@ vfd-panel[power="off"] .icon-canvas {
   padding: 0 4px;
 }
 
+/* A row has the whole height of the front, 100px, and the keys are centred in it: the lit LED of a key, in the band above
+   its cap, throws a halo some 12px around, which in a shorter row would reach up into the row above, the one on show. */
 .bank-row {
   box-sizing: border-box;
-  height: 82px;
+  height: 100px;
   --key-pitch: 70px;
 }
 

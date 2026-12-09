@@ -231,7 +231,7 @@ export function App() {
       </vfd-panel>
 
       <div className="front">
-        <Deck index={step} axis="y" width={700} height={82} className="bank">
+        <Deck index={step} axis="y" width={700} height={100} className="bank">
           <div className="vfd-keys bank-row" data-pitch="">
             <vfd-key label="Recheck" onpress={() => AssistantWindow.check()} />
           </div>
