@@ -35,12 +35,12 @@ export function installMock() {
           { id: "python", status: "ok", path: "/opt/homebrew/bin/python3", version: "3.13.5" },
           { id: "vsCode", status: "ok", path: "/usr/local/bin/code", version: "1.107.0" },
           { id: "swiftFormat", status: "ok", path: "/opt/homebrew/bin/swiftformat", version: "0.58.7" },
-          { id: "sdgen", status: "ok", path: "/Users/ana/.local/bin/sdgen", version: "0.1.0" },
+          { id: "sdgen", status: "ok", path: "/Users/ana/.local/bin/sdgen", version: "0.3.0" },
           { id: "sdcassette", status: "outdated", path: "/Users/ana/.local/bin/sdcassette", version: "0.0.1" },
           { id: "sdbundler", status: "missing" },
         ],
-        latestSwiftDuet: "0.1.0",
-        swiftDuetVersion: "0.1.0",
+        latestSwiftDuet: "0.3.0",
+        swiftDuetVersion: "0.3.0",
         suggestedLocation: "/Users/ana/Developer",
         author: "Ana Silva",
       })
@@ -122,7 +122,7 @@ export function installMock() {
         : []),
       `sdgen Sources/${name} -e ${vite && choices.typeScript ? "ts" : "js"} -r .`,
     ]
-    return { root: inspect(choices).path, files: files.sort(), commands, swiftDuetVersion: "0.1.0" }
+    return { root: inspect(choices).path, files: files.sort(), commands, swiftDuetVersion: "0.3.0" }
   }
 
   function create(choices: Choices) {
