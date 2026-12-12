@@ -189,48 +189,72 @@ vfd-seg14.tiny {
 
 /* Project */
 
+/* The fields are on top, two by two, with their legends above them; below them, hung from the bottom of the panel, the
+   place and the lamps. What is between them is room to read in. */
 .project {
   display: grid;
-  grid-template-columns: 410px 1fr;
-  column-gap: 18px;
-  row-gap: 8px;
+  grid-template-rows: auto 1fr;
+  height: 332px;
   --field-fs: 14px;
   --field-lh: 20px;
-  --field-pad-y: 6px;
-}
-
-.project .echo {
-  grid-column: 1 / -1;
-  height: 40px;
+  --field-pad-y: 7px;
 }
 
 .fields {
   display: grid;
-  grid-template-columns: 74px 1fr;
-  align-items: center;
+  grid-template-columns: 200px 1fr;
+  gap: 22px 22px;
 }
 
-.checks-side {
+.fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.below {
+  align-self: end;
+  display: grid;
+  grid-template-columns: 1fr 292px;
+  column-gap: 28px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(140, 156, 151, 0.22);
+}
+
+.where {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
-  padding-top: 8px;
+  gap: 8px;
+  min-width: 0;
 }
 
-.target {
-  grid-column: 1 / -1;
+.where .path {
+  width: 100%;
+  font-size: 13px;
+}
+
+.where .anns {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  margin-top: 6px;
+}
+
+.problems {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.target .vfd-silk {
-  width: 60px;
+.problem-lamps {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
 }
 
-.target-state {
-  grid-column: 1 / -1;
+.problem-lamps vfd-lamp {
+  justify-content: center;
 }
 
 /* Frontend */

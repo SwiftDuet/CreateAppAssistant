@@ -1,4 +1,5 @@
-// The project: its name, echoed in fourteen segments, its identifier, its author and its place, with what is there.
+// The project: its name, its identifier, its author and its place, and what is there. A set of lamps in fixed places
+// lights up for what is wrong: red for what stops the project from being made, amber for what asks for care.
 
 import type { Choices, Target } from "../bridge/AssistantWindow"
 import { Field, Path, Prompt } from "../components/vfd"
@@ -14,75 +15,89 @@ export function Project(props: {
   const { choices, target } = props
   const state = target?.state
   const nameValid = isValidName(choices.name)
+  const taken = state === "occupied" || state === "file"
   return (
     <section className="panel">
       <Prompt text={questions.project} message={props.message} />
       <div className="project">
-        <div className="echo">
-          <vfd-seg14 value={choices.name.toUpperCase()} digits={12} size="md" ink={nameValid ? undefined : "amber"} />
-        </div>
         <div className="fields">
-          <span className="vfd-silk">Name</span>
-          <Field
-            label="Name"
-            value={choices.name}
-            placeholder="MyApp"
-            onChange={(name) => props.update({ name })}
-            onEnter={props.next}
-          />
-          <span className="vfd-silk">App ID</span>
-          <Field
-            label="Application identifier"
-            value={choices.appID}
-            placeholder="com.example.myapp"
-            onChange={(appID) => props.update({ appID }, "appID")}
-            onEnter={props.next}
-          />
-          <span className="vfd-silk">Author</span>
-          <Field
-            label="Author"
-            value={choices.author}
-            placeholder="Who holds the copyright"
-            onChange={(author) => props.update({ author }, "author")}
-            onEnter={props.next}
-          />
-          <span className="vfd-silk">Location</span>
-          <Field
-            label="Location"
-            value={choices.location}
-            placeholder="The folder of the project"
-            onChange={(location) => props.update({ location }, "location")}
-            onEnter={props.next}
-          />
+          <label className="field-name">
+            <span className="vfd-silk">Name</span>
+            <Field
+              label="Name"
+              value={choices.name}
+              placeholder="MyApp"
+              onChange={(name) => props.update({ name })}
+              onEnter={props.next}
+            />
+          </label>
+          <label className="field-id">
+            <span className="vfd-silk">App ID</span>
+            <Field
+              label="Application identifier"
+              value={choices.appID}
+              placeholder="com.example.myapp"
+              onChange={(appID) => props.update({ appID }, "appID")}
+              onEnter={props.next}
+            />
+          </label>
+          <label className="field-author">
+            <span className="vfd-silk">Author</span>
+            <Field
+              label="Author"
+              value={choices.author}
+              placeholder="Who holds the copyright"
+              onChange={(author) => props.update({ author }, "author")}
+              onEnter={props.next}
+            />
+          </label>
+          <label className="field-location">
+            <span className="vfd-silk">Location</span>
+            <Field
+              label="Location"
+              value={choices.location}
+              placeholder="The folder of the project"
+              onChange={(location) => props.update({ location }, "location")}
+              onEnter={props.next}
+            />
+          </label>
         </div>
-        <div className="checks-side">
-          <vfd-ann on={nameValid} boxed>
-            IDENTIFIER
-          </vfd-ann>
-          <vfd-ann on={isValidAppID(choices.appID)} boxed>
-            REVERSE DNS
-          </vfd-ann>
-          <vfd-ann on={choices.appID.startsWith("com.example.")} ink="amber" boxed>
-            EXAMPLE ID
-          </vfd-ann>
-          <vfd-ann on={!!choices.author.trim()} boxed>
-            COPYRIGHT
-          </vfd-ann>
-        </div>
-        <div className="target">
-          <span className="vfd-silk">Into</span>
-          <Path text={target?.path ?? ""} />
-        </div>
-        <div className="anns target-state">
-          <vfd-ann on={choices.createsFolder}>NEW FOLDER</vfd-ann>
-          <vfd-ann on={state === "new" || state === "empty"}>{state === "empty" ? "EMPTY" : "FREE"}</vfd-ann>
-          <vfd-ann on={state === "occupied" || state === "file"} ink="red">
-            OCCUPIED
-          </vfd-ann>
-          <vfd-ann on={!!target?.repository} ink="blue">
-            IN A REPOSITORY
-          </vfd-ann>
-          <vfd-ann on={choices.initialisesGit && !target?.repository}>GIT INIT</vfd-ann>
+        <div className="below">
+          <div className="where">
+            <span className="vfd-silk">Into</span>
+            <Path text={target?.path ?? ""} />
+            <div className="anns">
+              <vfd-ann on={choices.createsFolder}>NEW FOLDER</vfd-ann>
+              <vfd-ann on={state === "new" || state === "empty"}>{state === "empty" ? "EMPTY" : "FREE"}</vfd-ann>
+              <vfd-ann on={!!target?.repository} ink="blue">
+                IN A REPOSITORY
+              </vfd-ann>
+              <vfd-ann on={choices.initialisesGit && !target?.repository}>GIT INIT</vfd-ann>
+            </div>
+          </div>
+          <div className="problems">
+            <div className="problem-lamps">
+              <vfd-lamp ink="red" on={!nameValid || state === "invalidName"} label="The name can't be the project's">
+                INVALID NAME
+              </vfd-lamp>
+              <vfd-lamp ink="red" on={!isValidAppID(choices.appID)} label="The app ID isn't reverse DNS">
+                INVALID APP ID
+              </vfd-lamp>
+              <vfd-lamp ink="red" on={state === "noLocation"} label="The location isn't a folder">
+                NOT A FOLDER
+              </vfd-lamp>
+              <vfd-lamp ink="red" on={taken} label="The folder already has files">
+                FOLDER NOT EMPTY
+              </vfd-lamp>
+              <vfd-lamp ink="amber" on={choices.appID.startsWith("com.example.")} label="The app ID is an example">
+                EXAMPLE APP ID
+              </vfd-lamp>
+              <vfd-lamp ink="amber" on={!choices.author.trim()} label="There is no author for the copyright">
+                NO AUTHOR
+              </vfd-lamp>
+            </div>
+            <span className="vfd-silk">Problems</span>
+          </div>
         </div>
       </div>
     </section>
