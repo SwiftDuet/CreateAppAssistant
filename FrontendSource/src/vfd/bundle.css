@@ -351,7 +351,7 @@ vfd-key[shape="glass"] .vfd-key-cap:active, vfd-key[shape="glass"][data-down] .v
   transform: translateY(1px);
   box-shadow: 0 0 0 3px #000, 0 0 0 4px rgba(140, 156, 151, 0.28), inset 0 1px 2px rgba(0, 0, 0, 0.6);
 }
-/* engraved on the glass: the legend sits closer and a little brighter than print on the fascia */
+/* engraved on the glass: the legend sits closer and a little brighter than print on the metal */
 vfd-key[shape="glass"] .vfd-key-label { color: var(--silk-strong); opacity: 0.85; }
 
 /* ---------- field: a CRT window behind the VFD glass, for typing text in any script ---------- */

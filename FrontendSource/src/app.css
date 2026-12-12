@@ -96,10 +96,17 @@ vfd-seg14.tiny {
   text-shadow: 0 0 6px var(--amber-halo);
 }
 
+/* Lit running text keeps a short halo: a wide one fills the spaces between thin letters. */
+.copy .warning,
+.copy.warning {
+  text-shadow: var(--glow-text-amber);
+}
+
+/* Running text is printed in B612, Fósforo VFD's typeface for copy, at its copy-sm size; the labels stay in Michroma. */
 .copy {
   margin: 0;
-  font-family: var(--font-label);
-  font-size: 10px;
+  font-family: var(--font-copy);
+  font-size: 11px;
   line-height: 16px;
   letter-spacing: 0.02em;
   color: var(--silk-strong);

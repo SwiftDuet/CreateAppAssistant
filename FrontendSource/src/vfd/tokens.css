@@ -43,6 +43,8 @@
   --glow-phosphor: 0 0 2px #62f5d9, 0 0 10px rgba(98, 245, 217, 0.45);
   --glow-amber: 0 0 2px #ffb54a, 0 0 10px rgba(255, 181, 74, 0.45);
   --glow-red: 0 0 2px #ff5a6c, 0 0 10px rgba(255, 90, 108, 0.5);
+  --glow-text-phosphor: 0 0 3px rgba(98, 245, 217, 0.3);
+  --glow-text-amber: 0 0 3px rgba(255, 181, 74, 0.3);
   --glass-inset: inset 0 0 40px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -84,6 +86,7 @@
   --font-label: "Michroma", "Eurostile", "Microgramma", sans-serif;
   --font-mono: "Share Tech Mono", ui-monospace, "SF Mono", monospace;
   --font-crt: "Share Tech Mono", "Noto Sans Mono", "Noto Sans", "Hiragino Sans", "PingFang SC", "Microsoft YaHei", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Naskh Arabic", "Geeza Pro", "Kohinoor Devanagari", "Nirmala UI", "Thonburi", "Leelawadee UI", system-ui, monospace;
+  --font-copy: "B612", "Frutiger", "Myriad Pro", "Segoe UI", system-ui, sans-serif;
 }
 
 .silk-xs { font-family: var(--font-label); font-size: 9px; line-height: 12px; font-weight: 400; letter-spacing: 0.16em; }
@@ -91,4 +94,7 @@
 .silk-title { font-family: var(--font-label); font-size: 20px; line-height: 24px; font-weight: 400; letter-spacing: 0.08em; }
 .matrix-lg { font-family: var(--font-mono); font-size: 24px; line-height: 28px; font-weight: 400; letter-spacing: 0.06em; }
 .matrix-md { font-family: var(--font-mono); font-size: 15px; line-height: 20px; font-weight: 400; letter-spacing: 0.04em; }
-.body { font-family: var(--font-mono); font-size: 14px; line-height: 22px; font-weight: 400; }
+.copy-sm { font-family: var(--font-copy); font-size: 11px; line-height: 16px; font-weight: 400; letter-spacing: 0.02em; color: var(--silk); }
+.copy-md { font-family: var(--font-copy); font-size: 14px; line-height: 22px; font-weight: 400; letter-spacing: 0.01em; color: var(--silk-strong); }
+.copy-lg { font-family: var(--font-copy); font-size: 17px; line-height: 26px; font-weight: 400; letter-spacing: 0; color: var(--silk-strong); }
+.body { font-family: var(--font-copy); font-size: 14px; line-height: 22px; font-weight: 400; letter-spacing: 0.01em; color: var(--silk-strong); }

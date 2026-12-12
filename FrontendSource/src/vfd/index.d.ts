@@ -51,7 +51,7 @@ export interface Seg14Props {
   busy?: boolean;
 }
 
-/** <vfd-ann> — anunciador de posição fixa; o conteúdo é o rótulo. */
+/** <vfd-ann> — indicador de posição fixa; o conteúdo é o rótulo. */
 export interface AnnunciatorProps {
   on?: boolean;
   boxed?: boolean;
@@ -78,7 +78,7 @@ export interface LevelMeterProps {
   scale?: string;
 }
 
-/** <vfd-lamp> — lâmpada de aviso: bloco cheio com o ícone recortado. */
+/** <vfd-lamp> — pictograma de aviso: bloco cheio com o ícone recortado. */
 export interface LampProps {
   on?: boolean;
   blink?: boolean;
@@ -157,7 +157,7 @@ export interface DotMatrixApi {
   flush(): this;
 }
 
-/** <vfd-phosphor> — ecrã de fósforo de alta persistência com letra monoespaçada; o que muda desvanece devagar. */
+/** <vfd-phosphor> — terminal persistente, de fósforo de alta persistência, com letra monoespaçada; o que muda desvanece devagar. */
 export interface PhosphorScreenProps {
   /** Default 40 × 12. */
   cols?: number;
@@ -260,9 +260,9 @@ export interface DeckApi {
   prev(): this;
 }
 
-/** Fósforo de uma janela CRT: P1 verde (default) ou P3 âmbar. */
+/** Fósforo de um campo CRT: P1 verde (default) ou P3 âmbar. */
 export type CrtInk = 'p1' | 'p3';
-/** <vfd-field> — caixa de texto: uma janela CRT atrás do vidro do VFD. Por dentro é um <input> (rows=1) ou <textarea> nativo, por isso aceita qualquer língua, teclados de composição (IME) e texto da direita para a esquerda. Eventos nativos 'input' e 'change'. */
+/** <vfd-field> — caixa de texto: um campo CRT atrás do vidro do VFD. Por dentro é um <input> (rows=1) ou <textarea> nativo, por isso aceita qualquer língua, teclados de composição (IME) e texto da direita para a esquerda. Eventos nativos 'input' e 'change'. */
 export interface FieldProps {
   /** Linhas visíveis. 1 (default) = <input>; mais = <textarea>. A altura é fixa: não cresce com o texto. */
   rows?: number;
@@ -325,7 +325,7 @@ export interface ClockSetProps {
   clock: HTMLElement;
   /** Seg7 para os segundos (opcional). */
   seconds?: HTMLElement;
-  /** Anunciador SET (opcional). */
+  /** Indicador SET (opcional). */
   ann?: HTMLElement;
   set: HTMLElement;
   plus: HTMLElement;
@@ -337,7 +337,7 @@ export interface ClockSetProps {
   onCommit?: (t: { h: number; m: number; s: number }) => void;
 }
 
-/** <vfd-bar> — barra segmentada vertical ou horizontal, com escala serigrafada e lâmpadas de limite. */
+/** <vfd-bar> — barra segmentada vertical ou horizontal, com escala serigrafada e pictogramas de limite. */
 export interface BarGaugeProps {
   value?: number;
   peak?: number;
