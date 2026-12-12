@@ -361,73 +361,101 @@ extension ProjectGenerator {
 
     /// `Scripts/README.md`: what each script does and when to use it.
     var scriptsReadme: String {
-        var needs = ["`sd-cli`"]
+        let language = choices.emitsTypeScript ? "TypeScript" : "JavaScript"
+        let sdCliRequirement = choices.installsTools
+            ? "built into `Binaries/` by `InstallTools.py` (scripts check `Binaries/` first, then `PATH`)."
+            : "must be on your `PATH`."
+
+        var requirements = [
+            "- **Python 3**",
+            "- **`sd-cli`** — \(sdCliRequirement)",
+        ]
         if choices.usesVite {
-            needs.append("Node.js with `npm`")
+            requirements.append("- **Node.js and `npm`** — for building and serving the frontend.")
         }
-        needs.append("Python 3")
-        let tools = choices.installsTools
-            ? " `InstallTools.py` builds SwiftDuet's tool into `Binaries`, where the scripts look for it first, and then on the `PATH`."
-            : " `sd-cli` must be on the `PATH`."
-        var rows: [(String, String)] = []
-        if choices.usesVite {
-            rows.append((
-                "BuildFrontend.py",
-                "Compiles the frontend: generates the \(choices.emitsTypeScript ? "TypeScript" : "JavaScript") of the "
-                    + "window with `sd-cli generate`, installs the dependencies if they're missing, and builds the pages with Vite "
-                    + "from `FrontendSource` into `\(pagesDirectory)`. Use it after changing the frontend."
-            ))
-            rows.append((
-                "HotRunFrontend.py",
-                "Runs Vite's development server, with hot module replacement, and opens the page in the browser. Use it "
-                    + "to work on the frontend alone."
-            ))
+        if choices.swiftFormat {
+            requirements.append("- **`swiftformat`** — for `Format.py`.")
         }
+
+        let runPrep = (choices.usesVite ? "Builds the frontend" : "Generates the JavaScript window bindings")
+            + (choices.usesCassette ? ", packs `Sources/Frontend/` into the cassette, and " : " and ")
+            + "launches a debug build via `swift run`."
+
+        var rows: [(String, String)] = [
+            ("Run.py", runPrep),
+        ]
         if choices.isHotReloadable {
             rows.append((
                 "HotRun.py",
-                "Runs Vite's development server and the application, built with its `HotReloadable` trait, which shows "
-                    + "the page from that server. Use it to work on the frontend and the application together."
+                "Starts the Vite dev server and runs the app with the `HotReloadable` trait so frontend changes update live inside the app window."
+            ))
+        }
+        rows.append((
+            "Distribute.py [profile]",
+            "Runs the same preparation steps as `Run.py`, then packages a distributable into `Distributables/` with `sd-cli bundle`. If `[profile]` is omitted, prompts you to pick one of the `Distribute.yaml` profiles supported on the current OS."
+        ))
+        if choices.usesVite {
+            rows.append((
+                "BuildFrontend.py",
+                "Generates the \(language) window bindings, installs `npm` dependencies if missing, and builds `FrontendSource/` with Vite into `\(pagesDirectory)/`."
+            ))
+            rows.append((
+                "HotRunFrontend.py",
+                "Starts the Vite dev server with hot module replacement and opens it in your browser to work on the UI without the Swift app."
             ))
         }
         rows.append((
             "Gen.py",
-            "Runs `sd-cli generate` once, which generates the \(choices.emitsTypeScript ? "TypeScript" : "JavaScript") of the "
-                + "window from its Swift declarations. Use it after changing them, when `HotGen.py` isn't running."
+            "Runs `sd-cli generate` once to update `\(bridgePath)` from your Swift `@Exposed` window declarations."
         ))
         rows.append((
             "HotGen.py",
-            "Runs `sd-cli generate` with its watch option, which generates the "
-                + "\(choices.emitsTypeScript ? "TypeScript" : "JavaScript") of the window again whenever its Swift declarations change. Leave it running while you edit them."
-        ))
-        rows.append((
-            "Run.py",
-            "\(preparationDescription.replacingOccurrences(of: "with BuildFrontend.py", with: "with `BuildFrontend.py`")), "
-                + "and runs the debug build, which has no bundle. Use it to try the application."
-        ))
-        rows.append((
-            "Distribute.py [profile]",
-            "Does what `Run.py` does before running, and then runs `sd-cli bundle` on this project, into `Distributables`. "
-                + "Without a profile, it asks which one to use, among those of `Distribute.yaml` that this machine can "
-                + "build, because Swift doesn't cross-compile."
+            "Runs `sd-cli generate` in watch mode to update `\(bridgePath)` automatically whenever your Swift window declarations change."
         ))
         if choices.swiftFormat {
-            rows.append(("Format.py", "Formats the Swift sources with `swiftformat`, as `.swiftformat` says."))
+            rows.append((
+                "Format.py",
+                "Formats `Package.swift`, `Sources/`, and `Tests/` with `swiftformat` using `.swiftformat`."
+            ))
         }
         if choices.installsTools {
             rows.append((
                 "InstallTools.py",
-                "Builds `sd-cli` from the version of SwiftDuet that the package resolves to, into `Binaries`, which "
-                    + "git ignores. Use it after cloning the repository, and after changing "
-                    + "the version of SwiftDuet."
+                "Builds `sd-cli` from the resolved SwiftDuet version in `Package.swift` into `Binaries/`. Run this after cloning or updating SwiftDuet."
             ))
         }
-        let introduction = "The scripts need \(Self.list(needs)). Run them from anywhere: they work from the project's "
-            + "root.\(tools)"
-        return "# Scripts\n\n"
-            + introduction
-            + "\n\n| Script | What it does and when to use it |\n|---|---|\n"
-            + rows.map { "| `\($0.0)` | \($0.1) |" }.joined(separator: "\n")
-            + "\n"
+
+        var footer = ""
+        if choices.usesVite || choices.usesCassette {
+            let ungenerated = switch (choices.usesVite, choices.usesCassette) {
+            case (true, true):
+                "The compiled frontend (`\(pagesDirectory)/`) and cassette (`\(cassettePath ?? "")`) are"
+            case (true, false):
+                "The compiled frontend (`\(pagesDirectory)/`) is"
+            case (false, true):
+                "The packed cassette (`\(cassettePath ?? "")`) is"
+            case (false, false):
+                ""
+            }
+            footer = "\n\nNote: \(ungenerated) not committed to git. Run `Scripts/Run.py` or `Scripts/Distribute.py` before invoking `swift build` or `swift run` directly."
+        }
+
+        let tableRows = rows.map { "| `\($0.0)` | \($0.1) |" }.joined(separator: "\n")
+        return """
+        # Scripts
+
+        Helper scripts for running, developing, and packaging the app. They always run from the project root, so you can invoke them from any directory (e.g., `python3 Scripts/Run.py`).
+
+        ## Requirements
+
+        \(requirements.joined(separator: "\n"))
+
+        ## Available Scripts
+
+        | Script | Description |
+        |---|---|
+        \(tableRows)\(footer)
+
+        """
     }
 }

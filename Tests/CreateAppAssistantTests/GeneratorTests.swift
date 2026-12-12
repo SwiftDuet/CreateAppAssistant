@@ -264,6 +264,39 @@ struct ProjectGeneratorTests {
         #expect(!withoutTools.contains("Binaries"))
     }
 
+    @Test func writesAReadableScriptsReadme() throws {
+        let full = try text(
+            "Scripts/README.md",
+            of: generator(choices(framework: .react, typeScript: true, distribution: .cassette, hotReload: true))
+        )
+        #expect(full.contains("# Scripts"))
+        #expect(full.contains("Node.js and `npm`"))
+        #expect(full.contains("`HotRun.py`"))
+        #expect(full.contains("`BuildFrontend.py`"))
+        #expect(full.contains("`Format.py`"))
+        #expect(full.contains("`InstallTools.py`"))
+        #expect(full.contains("Builds the frontend, packs `Sources/Frontend/` into the cassette, and launches a debug build"))
+        #expect(full.contains("`Sources/Frontend/`"))
+        #expect(full.contains("`FrontendSource/src/bridge/MainWindow.ts`"))
+        #expect(full.contains("`Sources/MyApp/Frontend/Main.cassette`"))
+
+        let minimal = try text(
+            "Scripts/README.md",
+            of: generator(choices(framework: .plain, typeScript: false, distribution: .files, hotReload: false) {
+                $0.swiftFormat = false
+                $0.installsTools = false
+            })
+        )
+        #expect(!minimal.contains("Node.js"))
+        #expect(!minimal.contains("`HotRun.py`"))
+        #expect(!minimal.contains("`BuildFrontend.py`"))
+        #expect(!minimal.contains("`Format.py`"))
+        #expect(!minimal.contains("`InstallTools.py`"))
+        #expect(!minimal.contains("not committed to git"))
+        #expect(minimal.contains("Generates the JavaScript window bindings and launches a debug build"))
+        #expect(minimal.contains("must be on your `PATH`"))
+    }
+
     @Test func ignoresWhatIsGenerated() throws {
         let project = generator(choices(distribution: .linked))
         #expect(try text(".gitignore", of: project).contains("/Binaries"))
