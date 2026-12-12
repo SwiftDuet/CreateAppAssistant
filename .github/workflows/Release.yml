@@ -1,4 +1,4 @@
-# When a release is published on GitHub, makes the application's distributables with sdbundler, one for each profile
+# When a release is published on GitHub, makes the application's distributables with sd-cli bundle, one for each profile
 # of Distribute.yaml that this workflow names, each on the platform it's for, since Swift doesn't cross-compile, and
 # adds each to the release as a zip, named after the repository, the profile and the release's tag, as in
 # CreateAppAssistant-Mac-0.2.0.zip. The release, its tag, title and notes, is made by hand; the workflow only adds
@@ -68,7 +68,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
 
-      # sdbundler needs ImageMagick 7, which makes the icons on Windows and Linux; Ubuntu 24.04's package is 6. On
+      # sd-cli bundle needs ImageMagick 7, which makes the icons on Windows and Linux; Ubuntu 24.04's package is 6. On
       # Linux, the AppImage of ImageMagick's latest release, whose name has the version.
       - name: Install ImageMagick
         if: runner.os == 'Linux'
@@ -88,37 +88,33 @@ jobs:
           $folder = Get-ChildItem "$env:ProgramFiles" -Directory -Filter "ImageMagick-7*" | Select-Object -First 1
           $folder.FullName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
-      # sdgen, sdcassette and sdbundler, built from the commit of SwiftDuet that the application depends on, the
+      # sd-cli, built from the commit of SwiftDuet that the application depends on, the
       # head of main, and kept between runs until it changes.
       - name: Find SwiftDuet's commit
         id: swiftduet
         run: echo "commit=$(git ls-remote https://github.com/SwiftDuet/SwiftDuet.git refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
 
-      - name: Restore SwiftDuet's tools
+      - name: Restore SwiftDuet's tool
         id: tools
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/SwiftDuetTools
           key: swiftduet-tools-${{ runner.os }}-${{ env.SWIFT_VERSION }}-${{ steps.swiftduet.outputs.commit }}
 
-      - name: Build SwiftDuet's tools
+      - name: Build SwiftDuet's tool
         if: steps.tools.outputs.cache-hit != 'true'
         run: |
           git clone https://github.com/SwiftDuet/SwiftDuet.git "$RUNNER_TEMP/SwiftDuet"
           cd "$RUNNER_TEMP/SwiftDuet"
           git checkout "${{ steps.swiftduet.outputs.commit }}"
           mkdir -p "$RUNNER_TEMP/SwiftDuetTools"
-          for product in sdgen sdcassette sdbundler; do
-            swift build -c release --product "$product"
-          done
+          swift build -c release --product sd-cli
           bin="$(swift build -c release --show-bin-path)"
           suffix=""
           if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
-          for product in sdgen sdcassette sdbundler; do
-            cp "$bin/$product$suffix" "$RUNNER_TEMP/SwiftDuetTools/"
-          done
+          cp "$bin/sd-cli$suffix" "$RUNNER_TEMP/SwiftDuetTools/"
 
-      - name: Put SwiftDuet's tools on the PATH
+      - name: Put SwiftDuet's tool on the PATH
         run: echo "$RUNNER_TEMP/SwiftDuetTools" >> "$GITHUB_PATH"
 
       - name: Make the distributable

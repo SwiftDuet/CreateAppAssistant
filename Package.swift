@@ -19,10 +19,11 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "0.5.0"),
+        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "0.6.0"),
     ],
     targets: [
-        // The application's identity, which sdbundler writes into AppIdentity.swift as Distribute.yaml's profile says.
+        // The application's identity, which sd-cli bundle writes into AppIdentity.swift as Distribute.yaml's profile
+        // says.
         .target(name: "SDBundlerMailbox"),
         .executableTarget(
             name: "CreateAppAssistant",

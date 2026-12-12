@@ -35,12 +35,10 @@ export function installMock() {
           { id: "python", status: "ok", path: "/opt/homebrew/bin/python3", version: "3.13.5" },
           { id: "vsCode", status: "ok", path: "/usr/local/bin/code", version: "1.107.0" },
           { id: "swiftFormat", status: "ok", path: "/opt/homebrew/bin/swiftformat", version: "0.58.7" },
-          { id: "sdgen", status: "ok", path: "/Users/ana/.local/bin/sdgen", version: "0.5.0" },
-          { id: "sdcassette", status: "outdated", path: "/Users/ana/.local/bin/sdcassette", version: "0.0.1" },
-          { id: "sdbundler", status: "missing" },
+          { id: "sd-cli", status: "missing" },
         ],
-        latestSwiftDuet: "0.5.0",
-        swiftDuetVersion: "0.5.0",
+        latestSwiftDuet: "0.6.0",
+        swiftDuetVersion: "0.6.0",
         suggestedLocation: "/Users/ana/Developer",
         author: "Ana Silva",
       })
@@ -101,7 +99,7 @@ export function installMock() {
     if (choices.swiftFormat) files.push(".swift-version", ".swiftformat", "Scripts/Format.py")
     if (choices.vsCode) files.push(".vscode/tasks.json", ".vscode/launch.json")
     if (choices.installsTools)
-      files.push("Scripts/InstallTools.py", "Binaries/sdgen", "Binaries/sdcassette", "Binaries/sdbundler")
+      files.push("Scripts/InstallTools.py", "Binaries/sd-cli")
     if (choices.initialisesGit) files.push(".git/HEAD")
     const commands = [
       ...(choices.initialisesGit ? ["git init"] : []),
@@ -114,15 +112,13 @@ export function installMock() {
       "swift package resolve",
       ...(choices.installsTools
         ? [
-            "swift build -c release --product sdgen",
-            "swift build -c release --product sdcassette",
-            "swift build -c release --product sdbundler",
-            "copy sdgen, sdcassette and sdbundler into Binaries",
+            "swift build -c release --product sd-cli",
+            "copy sd-cli into Binaries",
           ]
         : []),
-      `sdgen Sources/${name} -e ${vite && choices.typeScript ? "ts" : "js"} -r .`,
+      `sd-cli generate Sources/${name} -e ${vite && choices.typeScript ? "ts" : "js"} -r .`,
     ]
-    return { root: inspect(choices).path, files: files.sort(), commands, swiftDuetVersion: "0.5.0" }
+    return { root: inspect(choices).path, files: files.sort(), commands, swiftDuetVersion: "0.6.0" }
   }
 
   function create(choices: Choices) {

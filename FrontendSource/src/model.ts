@@ -36,7 +36,7 @@ export const questions: Record<StepName, string> = {
   project: "What is the application called, and where does its project go?",
   frontend: "How are its pages made? Vite builds them with a framework; plain pages need no build.",
   pages: "How do the pages travel with the application?",
-  platforms: "Which platforms does it run on? sdbundler makes a distributable for each.",
+  platforms: "Which platforms does it run on? sd-cli bundle makes a distributable for each.",
   extras: "Licence, formatting, editor and tools.",
   review: "The project, its files and the commands that set it up. Press Create to make it.",
   build: "Making the project.",
@@ -95,7 +95,7 @@ export const distributionLegends: Record<Distribution, string> = {
 /** What each way of carrying the pages means, in three lines. */
 export const distributionNotes: Record<Distribution, string> = {
   files: "Loose files in the resource bundle: SwiftPM copies them, and LocalPage serves them.",
-  cassette: "One .cassette file in the resource bundle, compressed with LZ4, which sdcassette packs before each build.",
+  cassette: "One .cassette file in the resource bundle, compressed with LZ4, which sd-cli cassette packs before each build.",
   linked:
     "A cassette inside the executable, embedded with #embed: no file on disk. It must be packed before the package builds.",
 }
@@ -176,7 +176,7 @@ export function defaultChoices(system: SystemReport | null): Choices {
     licence: "mit",
     swiftFormat: tool(system, "swiftFormat")?.status === "ok",
     vsCode: tool(system, "vsCode")?.status === "ok",
-    installsTools: ["sdgen", "sdcassette", "sdbundler"].some((id) => tool(system, id as ToolID)?.status !== "ok"),
+    installsTools: tool(system, "sd-cli")?.status !== "ok",
   }
 }
 

@@ -1,5 +1,5 @@
 // The application's icon: a small vacuum fluorescent display, with the initials of its name lit on a dot matrix, drawn
-// on a canvas of 1024 by 1024 pixels, which sdbundler makes every format's icon from.
+// on a canvas of 1024 by 1024 pixels, which sd-cli bundle makes every format's icon from.
 
 import type { Ink } from "./vfd"
 

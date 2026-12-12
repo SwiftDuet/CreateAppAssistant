@@ -1,4 +1,4 @@
-// The finishing touches: the licence, swiftformat, Visual Studio Code and SwiftDuet's tools, each a block of the glass
+// The finishing touches: the licence, swiftformat, Visual Studio Code and SwiftDuet's tool, each a block of the glass
 // with its state lit and what it adds to the project.
 
 import type { Choices, SystemReport, ToolID } from "../bridge/AssistantWindow"
@@ -41,7 +41,7 @@ function Found(props: { system: SystemReport | null; id: ToolID; label: string }
 export function Extras(props: { choices: Choices; system: SystemReport | null; message?: string }) {
   const { choices, system } = props
   const licence = licenceDetails[choices.licence]
-  const missing = (["sdgen", "sdcassette", "sdbundler"] as ToolID[]).filter((id) => tool(system, id)?.status !== "ok")
+  const missing = tool(system, "sd-cli")?.status !== "ok"
   return (
     <section className="panel">
       <Prompt text={questions.extras} message={props.message} />
@@ -58,18 +58,12 @@ export function Extras(props: { choices: Choices; system: SystemReport | null; m
           <Found system={system} id="vsCode" label="CODE" />
           <p className="copy">Tasks for the scripts, debugging with Swift's extension, and settings.</p>
         </Block>
-        <Block title="Tools in Binaries" on={choices.installsTools}>
-          <span className="anns">
-            {(["sdgen", "sdcassette", "sdbundler"] as ToolID[]).map((id) => (
-              <vfd-ann key={id} on={tool(system, id)?.status === "ok"} ink="blue">
-                {id}
-              </vfd-ann>
-            ))}
-          </span>
+        <Block title="sd-cli in Binaries" on={choices.installsTools}>
+          <Found system={system} id="sd-cli" label="SD-CLI" />
           <p className="copy">
-            {missing.length
-              ? `${missing.join(", ")}: missing or older than the project's SwiftDuet. They're built from the package into Binaries, which git ignores.`
-              : "All on the PATH. Binaries would hold copies built from the project's own SwiftDuet."}
+            {missing
+              ? "sd-cli is missing or older than the project's SwiftDuet. It's built from the package into Binaries, which git ignores."
+              : "On the PATH. Binaries would hold a copy built from the project's own SwiftDuet."}
           </p>
         </Block>
       </div>

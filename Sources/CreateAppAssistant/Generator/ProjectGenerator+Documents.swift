@@ -43,9 +43,9 @@ extension ProjectGenerator {
         }
         running += ". "
         running += choices.installsTools
-            ? "The scripts need SwiftDuet's tools, sdgen, sdcassette and sdbundler, which `Scripts/InstallTools.py` builds "
-            + "into `Binaries`, where they look for them first, and then on the `PATH`."
-            : "The scripts need SwiftDuet's tools, sdgen, sdcassette and sdbundler, on the `PATH`."
+            ? "The scripts need SwiftDuet's tool, `sd-cli`, which `Scripts/InstallTools.py` builds into `Binaries`, "
+            + "where they look for it first, and then on the `PATH`."
+            : "The scripts need SwiftDuet's tool, `sd-cli`, on the `PATH`."
         running += " See `Scripts/README.md`."
         paragraphs.append(running)
         paragraphs.append(
@@ -63,7 +63,7 @@ extension ProjectGenerator {
             ("README.md", ""),
             ("LICENSE", ""),
             ("Package.swift", ""),
-            ("Distribute.yaml", "the profiles of sdbundler, for " + Self.list(platforms)),
+            ("Distribute.yaml", "the profiles of sd-cli bundle, for " + Self.list(platforms)),
         ]
         if choices.swiftFormat {
             entries.append((".swift-version", "the version of Swift, which swiftformat reads"))
@@ -76,10 +76,10 @@ extension ProjectGenerator {
         if choices.installsTools {
             entries.append((
                 "Binaries/",
-                "sdgen, sdcassette and sdbundler, which Scripts/InstallTools.py builds (not committed)"
+                "sd-cli, which Scripts/InstallTools.py builds (not committed)"
             ))
         }
-        entries.append(("Distributables/", "where sdbundler puts what it makes (not committed)"))
+        entries.append(("Distributables/", "where sd-cli bundle puts what it makes (not committed)"))
         entries.append(("Documentation/", ""))
         if choices.usesVite {
             let language = choices.typeScript ? "TypeScript" : "JavaScript"
@@ -96,12 +96,12 @@ extension ProjectGenerator {
         case (false, .files):
             entries.append((
                 "\(swiftDirectory)/Frontend/",
-                "the pages, and the JavaScript that sdgen generates for the window"
+                "the pages, and the JavaScript that sd-cli generate generates for the window"
             ))
         case (_, .cassette):
             entries.append((
                 "\(swiftDirectory)/Frontend/",
-                "Main.cassette, which sdcassette packs from Sources/Frontend (not committed)"
+                "Main.cassette, which sd-cli cassette packs from Sources/Frontend (not committed)"
             ))
         case (_, .linked):
             break
@@ -110,8 +110,8 @@ extension ProjectGenerator {
             entries.append((
                 "Sources/Frontend/",
                 choices.usesVite
-                    ? "the pages that Vite compiles from FrontendSource, which sdcassette packs (not committed)"
-                    : "the pages, which sdcassette packs, and the JavaScript that sdgen generates for the window"
+                    ? "the pages that Vite compiles from FrontendSource, which sd-cli cassette packs (not committed)"
+                    : "the pages, which sd-cli cassette packs, and the JavaScript that sd-cli generate generates for the window"
             ))
         }
         if choices.distribution == .linked {
@@ -122,7 +122,7 @@ extension ProjectGenerator {
         }
         entries.append((
             "Sources/SDBundlerMailbox/",
-            "receives the identity that sdbundler writes in AppIdentity.swift"
+            "receives the identity that sd-cli bundle writes in AppIdentity.swift"
         ))
         entries.append(("Tests/\(name)Tests/", ""))
         entries.append(("Scripts/", "see Scripts/README.md"))
@@ -181,17 +181,17 @@ extension ProjectGenerator {
     /// `Distribute.yaml`: a virtual `Base` with the identity, and a profile for each platform.
     var distributeConfiguration: String {
         var lines: [String?] = [
-            "# The profiles of sdbundler, which makes \(name)'s distributables, with Scripts/Distribute.py or with:",
+            "# The profiles of sd-cli bundle, which makes \(name)'s distributables, with Scripts/Distribute.py or with:",
             "#",
         ]
         if choices.macOS {
-            lines.append("#     sdbundler -p Mac -o Distributables      # on macOS")
+            lines.append("#     sd-cli bundle -p Mac -o Distributables      # on macOS")
         }
         if choices.windows {
-            lines.append("#     sdbundler -p Windows -o Distributables  # on Windows")
+            lines.append("#     sd-cli bundle -p Windows -o Distributables  # on Windows")
         }
         if choices.linux {
-            lines.append("#     sdbundler -p Linux -o Distributables    # on Linux")
+            lines.append("#     sd-cli bundle -p Linux -o Distributables    # on Linux")
         }
         lines.append("#")
         if choices.usesVite || choices.usesCassette {
@@ -265,7 +265,7 @@ extension ProjectGenerator {
             "/.swiftpm",
             "Package.resolved",
             "",
-            "# sdbundler's build, beside SwiftPM's",
+            "# sd-cli bundle's build, beside SwiftPM's",
             "/.bundlerBuild",
             "",
             choices.installsTools ? "# SwiftDuet's tools, which Scripts/InstallTools.py builds" : nil,

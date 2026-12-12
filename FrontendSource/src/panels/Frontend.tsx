@@ -64,7 +64,7 @@ export function Frontend(props: { choices: Choices; message?: string }) {
                 count lives in Swift, in Sources/{name}/MainWindow.swift.
               </p>
               <p>
-                Scripts/BuildFrontend.py compiles the pages into {pages}, and sdgen writes the window's{" "}
+                Scripts/BuildFrontend.py compiles the pages into {pages}, and sd-cli generate writes the window's{" "}
                 {typeScript ? "TypeScript" : "JavaScript"} into FrontendSource/src/bridge.
               </p>
             </>
@@ -74,7 +74,7 @@ export function Frontend(props: { choices: Choices; message?: string }) {
                 The pages are written by hand, with no build step: a counter with ▲ and ▼ whose count lives in Swift, in
                 Sources/{name}/MainWindow.swift.
               </p>
-              <p>sdgen writes the window's JavaScript beside them, as MainWindow.js.</p>
+              <p>sd-cli generate writes the window's JavaScript beside them, as MainWindow.js.</p>
             </>
           )}
         </div>

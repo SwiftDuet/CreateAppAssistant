@@ -20,7 +20,7 @@ npm = shutil.which("npm")
 if npm is None:
     sys.exit("npm isn't on the PATH: install Node.js, which has it.")
 
-if subprocess.run(["sdgen", "Sources/CreateAppAssistant", "-e", "ts", "-r", "."]).returncode != 0:
+if subprocess.run(["sd-cli", "generate", "Sources/CreateAppAssistant", "-e", "ts", "-r", "."]).returncode != 0:
     sys.exit(1)
 if not (source / "node_modules").is_dir() and subprocess.run([npm, "ci"], cwd=source).returncode != 0:
     sys.exit(1)

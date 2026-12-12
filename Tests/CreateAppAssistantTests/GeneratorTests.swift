@@ -66,6 +66,7 @@ struct ProjectGeneratorTests {
         let cassette = generator(choices(distribution: .cassette))
         #expect(cassette.pagesDirectory == "Sources/Frontend")
         #expect(cassette.packArguments == [
+            "cassette",
             "pack",
             "Sources/Frontend",
             "--output",
@@ -75,6 +76,7 @@ struct ProjectGeneratorTests {
         let linked = generator(choices(distribution: .linked))
         #expect(linked.pagesDirectory == "Sources/Frontend")
         #expect(linked.packArguments == [
+            "cassette",
             "pack",
             "Sources/Frontend",
             "--output",
@@ -89,19 +91,19 @@ struct ProjectGeneratorTests {
         let typeScript = generator(choices())
         #expect(typeScript.exposedPath == "/FrontendSource/src/bridge/MainWindow.ts")
         #expect(typeScript.bridgePath == "FrontendSource/src/bridge/MainWindow.ts")
-        #expect(typeScript.sdgenArguments == ["Sources/MyApp", "-e", "ts", "-r", "."])
+        #expect(typeScript.generateArguments == ["generate", "Sources/MyApp", "-e", "ts", "-r", "."])
 
         let javaScript = generator(choices(typeScript: false))
-        #expect(javaScript.sdgenArguments == ["Sources/MyApp", "-e", "js", "-r", "."])
+        #expect(javaScript.generateArguments == ["generate", "Sources/MyApp", "-e", "js", "-r", "."])
 
         let plain = generator(choices(framework: .plain))
         #expect(plain.exposedPath == "Frontend/MainWindow.js")
         #expect(plain.bridgePath == "Sources/MyApp/Frontend/MainWindow.js")
-        #expect(plain.sdgenArguments == ["Sources/MyApp", "-e", "js"])
+        #expect(plain.generateArguments == ["generate", "Sources/MyApp", "-e", "js"])
 
         let plainCassette = generator(choices(framework: .plain, distribution: .linked))
         #expect(plainCassette.bridgePath == "Sources/Frontend/MainWindow.js")
-        #expect(plainCassette.sdgenArguments == ["Sources/MyApp", "-e", "js", "-r", "."])
+        #expect(plainCassette.generateArguments == ["generate", "Sources/MyApp", "-e", "js", "-r", "."])
     }
 
     @Test func namesTheFrontendsPackage() {
@@ -156,7 +158,7 @@ struct ProjectGeneratorTests {
     func hotRunPacksALinkedCassette(distribution: Distribution) throws {
         let project = generator(choices(framework: .react, distribution: distribution, hotReload: true))
         let script = try text("Scripts/HotRun.py", of: project)
-        #expect(script.contains("sdcassette") == (distribution == .linked))
+        #expect(script.contains(#""cassette", "pack""#) == (distribution == .linked))
         #expect(script.contains("Scripts/BuildFrontend.py") == (distribution == .linked))
     }
 
@@ -255,7 +257,7 @@ struct ProjectGeneratorTests {
         #expect(run.contains(#"[sys.executable, "Scripts/BuildFrontend.py"],"#))
         #expect(run
             .contains(
-                #"["sdcassette", "pack", "Sources/Frontend", "--output", "Sources/MyApp/Frontend/Main.cassette"],"#
+                #"["sd-cli", "cassette", "pack", "Sources/Frontend", "--output", "Sources/MyApp/Frontend/Main.cassette"],"#
             ))
         #expect(run.contains(#"["swift", "run", "MyApp"],"#))
         let withoutTools = try text("Scripts/Run.py", of: generator(choices { $0.installsTools = false }))
@@ -330,11 +332,13 @@ struct ProjectGeneratorTests {
         let plan = generator(choices()).plan(executableSuffix: "")
         #expect(plan.root == "/tmp/Projects/MyApp")
         #expect(plan.files.contains(".git/HEAD"))
-        #expect(plan.files.contains("Binaries/sdgen"))
+        #expect(plan.files.contains("Binaries/sd-cli"))
         #expect(plan.files.contains("FrontendSource/src/bridge/MainWindow.ts"))
         #expect(plan.files.contains("FrontendSource/src/App.tsx"))
         #expect(plan.commands.first == "git init")
-        #expect(plan.commands.last == "sdgen Sources/MyApp -e ts -r .")
+        #expect(plan.commands.contains("swift build -c release --product sd-cli"))
+        #expect(plan.commands.contains("copy sd-cli into Binaries"))
+        #expect(plan.commands.last == "sd-cli generate Sources/MyApp -e ts -r .")
         #expect(plan.files == plan.files.sorted())
     }
 

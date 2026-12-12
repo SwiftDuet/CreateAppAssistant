@@ -36,9 +36,7 @@ function lines(choices: Choices, plan: Plan | null): Line[] {
       depth: 1,
       tokens: [
         directory("Binaries/"),
-        file("sdgen", "Binaries/sdgen"),
-        file("sdcassette", "Binaries/sdcassette"),
-        file("sdbundler", "Binaries/sdbundler"),
+        file("sd-cli", "Binaries/sd-cli"),
       ],
     },
     { depth: 1, tokens: [directory("Distributables/"), directory("Documentation/")] },

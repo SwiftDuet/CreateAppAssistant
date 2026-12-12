@@ -39,7 +39,7 @@ enum Distribution: String, Codable, CaseIterable, Sendable {
     case linked
 }
 
-/// How a folder for Windows or Linux carries Swift's runtime, as the `Packaging` key of sdbundler's profiles says.
+/// How a folder for Windows or Linux carries Swift's runtime, as the `Packaging` key of sd-cli bundle's profiles says.
 enum Packaging: String, Codable, CaseIterable, Sendable {
     /// Loaded from the system, which must have it.
     case system
@@ -172,7 +172,8 @@ extension Choices {
         usesVite ? framework.rawValue + (typeScript ? "-ts" : "") : nil
     }
 
-    /// Whether the code that sdgen generates is TypeScript, which only a frontend with Vite and TypeScript compiles.
+    /// Whether the code that sd-cli generate generates is TypeScript, which only a frontend with Vite and TypeScript
+    /// compiles.
     var emitsTypeScript: Bool {
         usesVite && typeScript
     }

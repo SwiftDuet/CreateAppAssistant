@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs sdgen with its watch option, which generates the TypeScript of the window again whenever its Swift
+"""Runs sd-cli generate with its watch option, which generates the TypeScript of the window again whenever its Swift
 declarations change."""
 
 import os
@@ -12,6 +12,6 @@ root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 
 try:
-    sys.exit(subprocess.run(["sdgen", "Sources/CreateAppAssistant", "-e", "ts", "-r", ".", "-w"]).returncode)
+    sys.exit(subprocess.run(["sd-cli", "generate", "Sources/CreateAppAssistant", "-e", "ts", "-r", ".", "-w"]).returncode)
 except KeyboardInterrupt:
     pass

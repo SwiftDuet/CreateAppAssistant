@@ -3,7 +3,7 @@
 /.swiftpm
 Package.resolved
 
-# sdbundler's build, beside SwiftPM's
+# sd-cli bundle's build, beside SwiftPM's
 /.bundlerBuild
 
 # Written by swift-build on Windows beside the package, besides the one in the resource bundle

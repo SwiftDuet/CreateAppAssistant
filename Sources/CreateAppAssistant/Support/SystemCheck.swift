@@ -4,7 +4,7 @@ import Foundation
 enum SystemCheck {
     /// The newest version of SwiftDuet that the assistant knows of, which a project depends on when GitHub can't be
     /// reached and no newer tool is installed.
-    static let knownSwiftDuetVersion = "0.5.0"
+    static let knownSwiftDuetVersion = "0.6.0"
 
     /// SwiftDuet's repository, whose tags are its versions.
     static let repository = "https://github.com/SwiftDuet/SwiftDuet.git"
@@ -175,7 +175,7 @@ enum SystemCheck {
         return versions.filter { !$0.isPrerelease }.max() ?? versions.max()
     }
 
-    /// The version a project depends on: the latest on GitHub, or, without GitHub, the newest of SwiftDuet's tools
+    /// The version a project depends on: the latest on GitHub, or, without GitHub, the newest of SwiftDuet's tool
     /// installed and of the version the assistant knows.
     private static func swiftDuetVersion(
         latest: SemanticVersion?,
@@ -184,7 +184,7 @@ enum SystemCheck {
         if let latest {
             return latest
         }
-        let installed = [ToolID.sdgen, .sdcassette, .sdbundler].compactMap { found[$0]?.1 }
+        let installed = [ToolID.sdCLI].compactMap { found[$0]?.1 }
             .compactMap(SemanticVersion.init)
         return (installed + [SemanticVersion(knownSwiftDuetVersion)!]).max()!
     }

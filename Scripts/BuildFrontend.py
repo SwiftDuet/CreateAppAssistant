@@ -2,8 +2,8 @@
 """Compiles the frontend, from FrontendSource into Sources/Frontend, which Run.py and Distribute.py pack into the
 cassette.
 
-It generates the TypeScript of the window with sdgen, installs the frontend's dependencies if they're missing, empties
-the destination, keeping its .gitignore, and builds the page with Vite.
+It generates the TypeScript of the window with sd-cli generate, installs the frontend's dependencies if they're
+missing, empties the destination, keeping its .gitignore, and builds the page with Vite.
 """
 
 import os
@@ -28,7 +28,7 @@ def run(command, cwd="."):
         sys.exit(1)
 
 
-run(["sdgen", "Sources/CreateAppAssistant", "-e", "ts", "-r", "."])
+run(["sd-cli", "generate", "Sources/CreateAppAssistant", "-e", "ts", "-r", "."])
 if not (source / "node_modules").is_dir():
     run([npm, "ci"], source)
 

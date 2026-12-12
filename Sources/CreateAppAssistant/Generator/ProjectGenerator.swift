@@ -67,7 +67,7 @@ struct ProjectGenerator: Sendable {
         choices.usesCassette ? "Sources/Frontend" : "\(swiftDirectory)/Frontend"
     }
 
-    /// The cassette that `sdcassette` packs, relative to the root, or `nil` without one.
+    /// The cassette that `sd-cli cassette` packs, relative to the root, or `nil` without one.
     var cassettePath: String? {
         switch choices.distribution {
         case .files: nil
@@ -76,8 +76,8 @@ struct ProjectGenerator: Sendable {
         }
     }
 
-    /// The path of `@Exposed`, where sdgen writes the window's code for the page: relative to the emit root, the
-    /// project's directory, when it starts with `/`, and otherwise to the Swift file.
+    /// The path of `@Exposed`, where `sd-cli generate` writes the window's code for the page: relative to the emit
+    /// root, the project's directory, when it starts with `/`, and otherwise to the Swift file.
     var exposedPath: String {
         if choices.usesVite {
             return "/FrontendSource/src/bridge/MainWindow.\(choices.emitsTypeScript ? "ts" : "js")"
@@ -85,26 +85,26 @@ struct ProjectGenerator: Sendable {
         return choices.usesCassette ? "/Sources/Frontend/MainWindow.js" : "Frontend/MainWindow.js"
     }
 
-    /// The file that sdgen writes, relative to the root.
+    /// The file that `sd-cli generate` writes, relative to the root.
     var bridgePath: String {
         exposedPath.hasPrefix("/") ? String(exposedPath.dropFirst()) : "\(swiftDirectory)/\(exposedPath)"
     }
 
-    /// The arguments of sdgen, run from the project's directory.
-    var sdgenArguments: [String] {
-        var arguments = [swiftDirectory, "-e", choices.emitsTypeScript ? "ts" : "js"]
+    /// The arguments of `sd-cli` that generate the window's code, run from the project's directory.
+    var generateArguments: [String] {
+        var arguments = ["generate", swiftDirectory, "-e", choices.emitsTypeScript ? "ts" : "js"]
         if exposedPath.hasPrefix("/") {
             arguments += ["-r", "."]
         }
         return arguments
     }
 
-    /// The arguments of `sdcassette` that pack the pages into the cassette, or `nil` without one.
+    /// The arguments of `sd-cli` that pack the pages into the cassette, or `nil` without one.
     var packArguments: [String]? {
         guard let cassettePath else {
             return nil
         }
-        var arguments = ["pack", "Sources/Frontend", "--output", cassettePath]
+        var arguments = ["cassette", "pack", "Sources/Frontend", "--output", cassettePath]
         if choices.distribution == .linked {
             arguments += ["--c-source", "--name", "Main"]
         }
@@ -157,7 +157,7 @@ struct ProjectGenerator: Sendable {
             GeneratedFile(
                 "Distributables/.gitignore",
                 """
-                # Written by sdbundler, as Distribute.yaml says. Ignores everything, so that the directory stays empty.
+                # Written by sd-cli bundle, as Distribute.yaml says. Ignores everything, so that the directory stays empty.
                 *
                 !.gitignore
                 
@@ -219,7 +219,7 @@ struct ProjectGenerator: Sendable {
             files.append(GeneratedFile(
                 "Sources/FrontendCassette/.gitignore",
                 """
-                # What sdcassette generates: the cassette and the C file that embeds it. Neither is committed.
+                # What sd-cli cassette generates: the cassette and the C file that embeds it. Neither is committed.
                 *.cassette
                 *.cassette.c
                 
@@ -281,14 +281,12 @@ struct ProjectGenerator: Sendable {
         }
         commands.append("swift package resolve")
         if choices.installsTools {
-            for tool in ["sdgen", "sdcassette", "sdbundler"] {
-                paths.insert("Binaries/\(tool)\(executableSuffix)")
-                commands.append("swift build -c release --product \(tool)")
-            }
-            commands.append("copy sdgen, sdcassette and sdbundler into Binaries")
+            paths.insert("Binaries/sd-cli\(executableSuffix)")
+            commands.append("swift build -c release --product sd-cli")
+            commands.append("copy sd-cli into Binaries")
         }
         paths.insert(bridgePath)
-        commands.append((["sdgen"] + sdgenArguments).joined(separator: " "))
+        commands.append((["sd-cli"] + generateArguments).joined(separator: " "))
         return Plan(
             root: root.path,
             files: paths.sorted(),

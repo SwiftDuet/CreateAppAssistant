@@ -67,21 +67,21 @@ extension ProjectGenerator {
             tasks.append(scriptTask(
                 "Build the frontend",
                 "BuildFrontend.py",
-                detail: "Generates the window's code with sdgen, and compiles FrontendSource with Vite"
+                detail: "Generates the window's code with sd-cli generate, and compiles FrontendSource with Vite"
             ))
         }
         else {
             tasks.append(commandTask(
                 "Generate the window's code",
-                "sdgen",
-                sdgenArguments,
-                detail: "Generates the JavaScript of the window with sdgen"
+                "sd-cli",
+                generateArguments,
+                detail: "Generates the JavaScript of the window with sd-cli generate"
             ))
         }
         if let packArguments {
             tasks.append(commandTask(
                 "Pack the cassette",
-                "sdcassette",
+                "sd-cli",
                 packArguments,
                 detail: "Packs Sources/Frontend into the cassette"
             ))
@@ -101,15 +101,15 @@ extension ProjectGenerator {
             scriptTask(
                 "Distribute",
                 "Distribute.py",
-                detail: "Scripts/Distribute.py: makes a distributable with sdbundler"
+                detail: "Scripts/Distribute.py: makes a distributable with sd-cli bundle"
             ),
             scriptTask(
-                "Generate the window's code with sdgen",
+                "Generate the window's code with sd-cli",
                 "Gen.py",
                 detail: "Scripts/Gen.py: generates the window's code once"
             ),
             scriptTask(
-                "Watch the window with sdgen",
+                "Watch the window with sd-cli",
                 "HotGen.py",
                 detail: "Scripts/HotGen.py: generates the window's code again whenever it changes",
                 extra: [("isBackground", .bool(true))]
@@ -139,9 +139,9 @@ extension ProjectGenerator {
         }
         if choices.installsTools {
             tasks.append(scriptTask(
-                "Install SwiftDuet's tools",
+                "Install SwiftDuet's tool",
                 "InstallTools.py",
-                detail: "Scripts/InstallTools.py: builds sdgen, sdcassette and sdbundler into Binaries"
+                detail: "Scripts/InstallTools.py: builds sd-cli into Binaries"
             ))
         }
         let preparation = preparationTasks

@@ -51,7 +51,7 @@ struct CreationTests {
         // What Run.py does before running: the frontend, the cassette, and the build; and the tests.
         let python = try #require(environment.locate("python3"))
         let swift = try #require(environment.locate("swift"))
-        let sdcassette = try #require(environment.locate("sdcassette"))
+        let sdCLI = try #require(environment.locate("sd-cli"))
         func run(_ program: URL, _ arguments: [String]) async throws {
             print("  $ \(program.lastPathComponent) \(arguments.joined(separator: " "))")
             let status = try await Command(
@@ -67,7 +67,7 @@ struct CreationTests {
             try await run(python, ["Scripts/BuildFrontend.py"])
         }
         if let pack = generator.packArguments {
-            try await run(sdcassette, pack)
+            try await run(sdCLI, pack)
         }
         try await run(swift, ["build"])
         if generator.choices.isHotReloadable {

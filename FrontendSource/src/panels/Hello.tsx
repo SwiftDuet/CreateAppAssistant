@@ -17,11 +17,9 @@ const machine: [ToolID, string, boolean][] = [
   ["swiftFormat", "swiftformat", false],
 ]
 
-/** SwiftDuet's tools. */
+/** SwiftDuet's tool. */
 const swiftDuet: [ToolID, string][] = [
-  ["sdgen", "sdgen"],
-  ["sdcassette", "sdcassette"],
-  ["sdbundler", "sdbundler"],
+  ["sd-cli", "sd-cli"],
 ]
 
 /** A program: its name, its version, and OK, OLD or NONE. */
@@ -53,7 +51,7 @@ export function Hello(props: { system: SystemReport | null; message?: string }) 
         <div className="intro copy">
           <p>
             The Create App Assistant makes a new SwiftDuet application: a Swift package with a window, its page in the
-            system's webview, the scripts that run it, and sdbundler's profiles for macOS, Windows and Linux.
+            system's webview, the scripts that run it, and sd-cli bundle's profiles for macOS, Windows and Linux.
           </p>
           <p>
             The map on the right shows every file a project can have; those that the answers add light up as they are

@@ -66,16 +66,18 @@ extension ProjectGenerator {
     }
 
     /// The command that generates the window's code for the page.
-    private var sdgenCommand: [String] {
-        ["sdgen"] + sdgenArguments
+    private var generateCommand: [String] {
+        ["sd-cli"] + generateArguments
     }
 
     /// What the build needs before it starts, as Python lists: the frontend compiled, or the window's code generated,
     /// and the pages packed into the cassette.
     private var preparation: [String] {
-        var commands = [choices.usesVite ? #"[sys.executable, "Scripts/BuildFrontend.py"]"# : Self.python(sdgenCommand)]
+        var commands = [
+            choices.usesVite ? #"[sys.executable, "Scripts/BuildFrontend.py"]"# : Self.python(generateCommand),
+        ]
         if let packArguments {
-            commands.append(Self.python(["sdcassette"] + packArguments))
+            commands.append(Self.python(["sd-cli"] + packArguments))
         }
         return commands
     }
@@ -86,7 +88,7 @@ extension ProjectGenerator {
             [
                 choices
                     .usesVite ? "Compiles the frontend with BuildFrontend.py" :
-                    "Generates the JavaScript of the window with sdgen",
+                    "Generates the JavaScript of the window with sd-cli generate",
             ]
         if choices.usesCassette {
             steps.append(choices.usesVite ? "packs it into the cassette" : "packs the pages into the cassette")
@@ -113,39 +115,39 @@ extension ProjectGenerator {
             + Self.runAll(preparation + [Self.python(["swift", "run", name])])
     }
 
-    /// `Gen.py`: sdgen, once.
+    /// `Gen.py`: `sd-cli generate`, once.
     var genScript: String {
         let language = choices.emitsTypeScript ? "TypeScript" : "JavaScript"
         return header(
-            "Runs sdgen once, which generates the \(language) of the window from its Swift declarations.",
+            "Runs sd-cli generate once, which generates the \(language) of the window from its Swift declarations.",
             imports: []
         ) + prelude + """
         
-        sys.exit(subprocess.run(\(Self.python(sdgenCommand))).returncode)
+        sys.exit(subprocess.run(\(Self.python(generateCommand))).returncode)
         
         """
     }
 
-    /// `HotGen.py`: sdgen, watching the window's declarations.
+    /// `HotGen.py`: `sd-cli generate`, watching the window's declarations.
     var hotGenScript: String {
         let language = choices.emitsTypeScript ? "TypeScript" : "JavaScript"
         return header(
-            "Runs sdgen with its watch option, which generates the \(language) of the window again whenever its Swift "
-                + "declarations change.",
+            "Runs sd-cli generate with its watch option, which generates the \(language) of the window again whenever "
+                + "its Swift declarations change.",
             imports: []
         ) + prelude + """
         
         try:
-            sys.exit(subprocess.run(\(Self.python(sdgenCommand + ["-w"]))).returncode)
+            sys.exit(subprocess.run(\(Self.python(generateCommand + ["-w"]))).returncode)
         except KeyboardInterrupt:
             pass
         
         """
     }
 
-    /// `Distribute.py`: what the build needs, and sdbundler with a profile of `Distribute.yaml`.
+    /// `Distribute.py`: what the build needs, and `sd-cli bundle` with a profile of `Distribute.yaml`.
     var distributeScript: String {
-        let docstring = "\(preparationDescription), and runs sdbundler on this project, as a profile of "
+        let docstring = "\(preparationDescription), and runs sd-cli bundle on this project, as a profile of "
             + "Distribute.yaml says.\n\n    Distribute.py [profile]\n\nWithout a profile, it asks which one to use, among "
             + "those that this machine can build: Swift doesn't cross-compile."
         return header(docstring, imports: ["platform", "re"]) + prelude + #"""
@@ -193,20 +195,20 @@ extension ProjectGenerator {
         
         
         """# + Self.runAll(preparation) + #"""
-        sys.exit(subprocess.run(["sdbundler", "-p", profile, "-o", "Distributables", "--force"]).returncode)
+        sys.exit(subprocess.run(["sd-cli", "bundle", "-p", profile, "-o", "Distributables", "--force"]).returncode)
         
         """#
     }
 
-    /// `BuildFrontend.py`: sdgen, `npm ci` if needed, and Vite's build into the pages' directory.
+    /// `BuildFrontend.py`: `sd-cli generate`, `npm ci` if needed, and Vite's build into the pages' directory.
     var buildFrontendScript: String {
         let language = choices.emitsTypeScript ? "TypeScript" : "JavaScript"
         let destination = choices.usesCassette
             ? "which Run.py and Distribute.py pack into the cassette"
             : "which the Swift package copies into its resources"
         let docstring = "Compiles the frontend, from FrontendSource into \(pagesDirectory), \(destination).\n\nIt "
-            + "generates the \(language) of the window with sdgen, installs the frontend's dependencies if they're "
-            + "missing, empties the destination, keeping its .gitignore, and builds the pages with Vite."
+            + "generates the \(language) of the window with sd-cli generate, installs the frontend's dependencies if "
+            + "they're missing, empties the destination, keeping its .gitignore, and builds the pages with Vite."
         return header(docstring, imports: ["shutil"]) + prelude + """
         source = Path("FrontendSource")
         destination = Path(\(Text.quoted(pagesDirectory)))
@@ -221,7 +223,7 @@ extension ProjectGenerator {
                 sys.exit(1)
         
         
-        run(\(Self.python(sdgenCommand)))
+        run(\(Self.python(generateCommand)))
         if not (source / "node_modules").is_dir():
             run([npm, "ci"], source)
         
@@ -249,7 +251,7 @@ extension ProjectGenerator {
         if npm is None:
             sys.exit("npm isn't on the PATH: install Node.js, which has it.")
         
-        if subprocess.run(\(Self.python(sdgenCommand))).returncode != 0:
+        if subprocess.run(\(Self.python(generateCommand))).returncode != 0:
             sys.exit(1)
         if not (source / "node_modules").is_dir() and subprocess.run([npm, "ci"], cwd=source).returncode != 0:
             sys.exit(1)
@@ -271,16 +273,17 @@ extension ProjectGenerator {
         let preparing = choices.distribution == .linked
             ? """
             # The cassette is linked into the executable, so it must be there for the build to link, even though the
-            # window shows the server's page: BuildFrontend.py, which also runs sdgen, and sdcassette make it.
+            # window shows the server's page: BuildFrontend.py, which also runs sd-cli generate, and sd-cli cassette
+            # make it.
             for command in (
                 [sys.executable, "Scripts/BuildFrontend.py"],
-                \(Self.python(["sdcassette"] + (packArguments ?? []))),
+                \(Self.python(["sd-cli"] + (packArguments ?? []))),
             ):
                 if subprocess.run(command).returncode != 0:
                     sys.exit(1)
             """
             : """
-            if subprocess.run(\(Self.python(sdgenCommand))).returncode != 0:
+            if subprocess.run(\(Self.python(generateCommand))).returncode != 0:
                 sys.exit(1)
             if not (source / "node_modules").is_dir() and subprocess.run([npm, "ci"], cwd=source).returncode != 0:
                 sys.exit(1)
@@ -326,32 +329,30 @@ extension ProjectGenerator {
         """
     }
 
-    /// `InstallTools.py`: SwiftDuet's tools, built from the version the package resolves to, into `Binaries`.
+    /// `InstallTools.py`: SwiftDuet's tool, built from the version the package resolves to, into `Binaries`.
     var installToolsScript: String {
-        let docstring = "Builds SwiftDuet's tools, sdgen, sdcassette and sdbundler, from the version of SwiftDuet that "
-            + "the package resolves to, and copies them into Binaries, which git ignores, where the other scripts look "
-            + "for them first.\n\nThe first time, it takes a few minutes, mostly for sdgen, which reads Swift with "
-            + "swift-syntax. Run it again after changing the version of SwiftDuet."
+        let docstring = "Builds SwiftDuet's tool, sd-cli, from the version of SwiftDuet that the package resolves to, "
+            + "and copies it into Binaries, which git ignores, where the other scripts look for it first.\n\nThe first "
+            + "time, it takes a few minutes, mostly for swift-syntax, which sd-cli generate reads Swift with. Run it "
+            + "again after changing the version of SwiftDuet."
         return header(docstring, imports: ["shutil"]) + """
         
         # The scripts work from the project's root, wherever they're started from.
         root = Path(__file__).resolve().parent.parent
         os.chdir(root)
         
-        tools = ["sdgen", "sdcassette", "sdbundler"]
+        tool = "sd-cli"
         suffix = ".exe" if os.name == "nt" else ""
         
-        for tool in tools:
-            if subprocess.run(["swift", "build", "-c", "release", "--product", tool]).returncode != 0:
-                sys.exit(1)
+        if subprocess.run(["swift", "build", "-c", "release", "--product", tool]).returncode != 0:
+            sys.exit(1)
         built = subprocess.run(
             ["swift", "build", "-c", "release", "--show-bin-path"], capture_output=True, text=True, check=True
         ).stdout.strip()
         
         Path("Binaries").mkdir(exist_ok=True)
-        for tool in tools:
-            shutil.copy2(Path(built) / (tool + suffix), Path("Binaries") / (tool + suffix))
-            print(f"Copied {tool} into Binaries")
+        shutil.copy2(Path(built) / (tool + suffix), Path("Binaries") / (tool + suffix))
+        print(f"Copied {tool} into Binaries")
         
         """
     }
@@ -360,24 +361,20 @@ extension ProjectGenerator {
 
     /// `Scripts/README.md`: what each script does and when to use it.
     var scriptsReadme: String {
-        var needs = ["`sdgen`"]
-        if choices.usesCassette {
-            needs.append("`sdcassette`")
-        }
-        needs.append("`sdbundler`")
+        var needs = ["`sd-cli`"]
         if choices.usesVite {
             needs.append("Node.js with `npm`")
         }
         needs.append("Python 3")
         let tools = choices.installsTools
-            ? " `InstallTools.py` builds SwiftDuet's tools into `Binaries`, where the scripts look for them first, and then on the `PATH`."
-            : " SwiftDuet's tools must be on the `PATH`."
+            ? " `InstallTools.py` builds SwiftDuet's tool into `Binaries`, where the scripts look for it first, and then on the `PATH`."
+            : " `sd-cli` must be on the `PATH`."
         var rows: [(String, String)] = []
         if choices.usesVite {
             rows.append((
                 "BuildFrontend.py",
                 "Compiles the frontend: generates the \(choices.emitsTypeScript ? "TypeScript" : "JavaScript") of the "
-                    + "window with `sdgen`, installs the dependencies if they're missing, and builds the pages with Vite "
+                    + "window with `sd-cli generate`, installs the dependencies if they're missing, and builds the pages with Vite "
                     + "from `FrontendSource` into `\(pagesDirectory)`. Use it after changing the frontend."
             ))
             rows.append((
@@ -395,13 +392,13 @@ extension ProjectGenerator {
         }
         rows.append((
             "Gen.py",
-            "Runs `sdgen` once, which generates the \(choices.emitsTypeScript ? "TypeScript" : "JavaScript") of the "
+            "Runs `sd-cli generate` once, which generates the \(choices.emitsTypeScript ? "TypeScript" : "JavaScript") of the "
                 + "window from its Swift declarations. Use it after changing them, when `HotGen.py` isn't running."
         ))
         rows.append((
             "HotGen.py",
-            "Runs `sdgen` with its watch option, which generates the \(choices.emitsTypeScript ? "TypeScript" : "JavaScript") "
-                + "of the window again whenever its Swift declarations change. Leave it running while you edit them."
+            "Runs `sd-cli generate` with its watch option, which generates the "
+                + "\(choices.emitsTypeScript ? "TypeScript" : "JavaScript") of the window again whenever its Swift declarations change. Leave it running while you edit them."
         ))
         rows.append((
             "Run.py",
@@ -410,7 +407,7 @@ extension ProjectGenerator {
         ))
         rows.append((
             "Distribute.py [profile]",
-            "Does what `Run.py` does before running, and then runs `sdbundler` on this project, into `Distributables`. "
+            "Does what `Run.py` does before running, and then runs `sd-cli bundle` on this project, into `Distributables`. "
                 + "Without a profile, it asks which one to use, among those of `Distribute.yaml` that this machine can "
                 + "build, because Swift doesn't cross-compile."
         ))
@@ -420,8 +417,8 @@ extension ProjectGenerator {
         if choices.installsTools {
             rows.append((
                 "InstallTools.py",
-                "Builds `sdgen`, `sdcassette` and `sdbundler` from the version of SwiftDuet that the package resolves "
-                    + "to, into `Binaries`, which git ignores. Use it after cloning the repository, and after changing "
+                "Builds `sd-cli` from the version of SwiftDuet that the package resolves to, into `Binaries`, which "
+                    + "git ignores. Use it after cloning the repository, and after changing "
                     + "the version of SwiftDuet."
             ))
         }

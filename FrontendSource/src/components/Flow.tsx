@@ -38,7 +38,7 @@ function Wire(props: { points: [number, number][]; lit: boolean; label?: string;
   )
 }
 
-/** The circuit of the pages: Vite, sdcassette, the bundle and the executable, and the development server below. */
+/** The circuit of the pages: Vite, sd-cli cassette, the bundle and the executable, and the development server below. */
 export function Flow(props: { choices: Choices }) {
   const { framework, distribution, hotReload } = props.choices
   const vite = framework !== "plain"

@@ -7,9 +7,7 @@ enum ToolID: String, Codable, CaseIterable, Sendable {
     case python
     case vsCode
     case swiftFormat
-    case sdgen
-    case sdcassette
-    case sdbundler
+    case sdCLI = "sd-cli"
 
     /// The names of the commands that run it, tried in order.
     var commands: [String] {
@@ -25,15 +23,13 @@ enum ToolID: String, Codable, CaseIterable, Sendable {
         #endif
         case .vsCode: ["code"]
         case .swiftFormat: ["swiftformat"]
-        case .sdgen: ["sdgen"]
-        case .sdcassette: ["sdcassette"]
-        case .sdbundler: ["sdbundler"]
+        case .sdCLI: ["sd-cli"]
         }
     }
 
-    /// Whether it's one of SwiftDuet's tools, whose version must be SwiftDuet's.
+    /// Whether it's SwiftDuet's tool, `sd-cli`, whose version must be SwiftDuet's.
     var isSwiftDuetTool: Bool {
-        self == .sdgen || self == .sdcassette || self == .sdbundler
+        self == .sdCLI
     }
 }
 
@@ -125,9 +121,9 @@ enum StepID: String, Codable, CaseIterable, Sendable {
     case npm
     /// Resolves the package's dependencies, SwiftDuet among them.
     case resolve
-    /// Builds SwiftDuet's tools into `Binaries`.
+    /// Builds SwiftDuet's tool into `Binaries`.
     case tools
-    /// Generates the window's code for the page with sdgen.
+    /// Generates the window's code for the page with `sd-cli generate`.
     case bridge
 }
 

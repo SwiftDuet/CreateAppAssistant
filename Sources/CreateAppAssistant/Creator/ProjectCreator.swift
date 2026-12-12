@@ -255,12 +255,11 @@ final class ProjectCreator {
         return "legacy-peer-deps"
     }
 
-    /// Builds SwiftDuet's tools from the version that the package resolves to, and copies them into `Binaries`.
+    /// Builds SwiftDuet's tool, `sd-cli`, from the version that the package resolves to, and copies it into
+    /// `Binaries`.
     private func installTools() async throws {
-        let tools = ["sdgen", "sdcassette", "sdbundler"]
-        for tool in tools {
-            try await run("swift", ["build", "-c", "release", "--product", tool])
-        }
+        let tool = "sd-cli"
+        try await run("swift", ["build", "-c", "release", "--product", tool])
         guard let swift = environment.locate("swift") else {
             throw CommandError(description: "swift isn't on the PATH")
         }
@@ -271,7 +270,7 @@ final class ProjectCreator {
             environment: environment
         ).capture(timeout: .seconds(120))
         guard status == 0, let directory = output.split(whereSeparator: \.isNewline).last.map(String.init) else {
-            throw CommandError(description: "swift build couldn't say where it built the tools")
+            throw CommandError(description: "swift build couldn't say where it built \(tool)")
         }
         let built = URL(fileURLWithPath: directory.trimmingCharacters(in: .whitespaces), isDirectory: true)
         let binaries = root.appendingPathComponent("Binaries", isDirectory: true)
@@ -279,31 +278,29 @@ final class ProjectCreator {
         try await Task.detached {
             let manager = FileManager.default
             try manager.createDirectory(at: binaries, withIntermediateDirectories: true)
-            for tool in tools {
-                let name = tool + ProjectGenerator.executableSuffix
-                let destination = binaries.appendingPathComponent(name)
-                if manager.fileExists(atPath: destination.path) {
-                    try manager.removeItem(at: destination)
-                }
-                try manager.copyItem(at: built.appendingPathComponent(name), to: destination)
-                log("Copied \(name) into Binaries")
+            let name = tool + ProjectGenerator.executableSuffix
+            let destination = binaries.appendingPathComponent(name)
+            if manager.fileExists(atPath: destination.path) {
+                try manager.removeItem(at: destination)
             }
+            try manager.copyItem(at: built.appendingPathComponent(name), to: destination)
+            log("Copied \(name) into Binaries")
         }.value
     }
 
-    /// Generates the window's code for the page with sdgen, from `Binaries` or the `PATH`; skipped without sdgen, as
-    /// the scripts generate it too.
+    /// Generates the window's code for the page with `sd-cli generate`, from `Binaries` or the `PATH`; skipped without
+    /// sd-cli, as the scripts generate it too.
     private func generateBridge() async throws -> String? {
-        let installed = root.appendingPathComponent("Binaries/sdgen" + ProjectGenerator.executableSuffix)
-        let sdgen = FileManager.default.isExecutableFile(atPath: installed.path) ? installed : environment
-            .locate("sdgen")
-        guard let sdgen else {
-            log("sdgen isn't installed: Scripts/Run.py generates \(generator.bridgePath) once it is.")
-            return "No sdgen"
+        let installed = root.appendingPathComponent("Binaries/sd-cli" + ProjectGenerator.executableSuffix)
+        let sdCLI = FileManager.default.isExecutableFile(atPath: installed.path) ? installed : environment
+            .locate("sd-cli")
+        guard let sdCLI else {
+            log("sd-cli isn't installed: Scripts/Run.py generates \(generator.bridgePath) once it is.")
+            return "No sd-cli"
         }
         try await run(Command(
-            program: sdgen,
-            arguments: generator.sdgenArguments,
+            program: sdCLI,
+            arguments: generator.generateArguments,
             directory: root,
             environment: environment
         ))
