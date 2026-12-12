@@ -72,7 +72,7 @@ export function Flow(props: { choices: Choices }) {
       ],
       lit: distribution === "cassette",
       label: "COPY",
-      labelAt: [401, 47],
+      labelAt: [390, 35],
     },
     {
       points: [
@@ -83,7 +83,7 @@ export function Flow(props: { choices: Choices }) {
       ],
       lit: distribution === "linked",
       label: "#EMBED",
-      labelAt: [401, 76],
+      labelAt: [375, 80],
     },
     {
       points: [
