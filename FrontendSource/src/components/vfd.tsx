@@ -180,18 +180,25 @@ export function Phosphor(props: {
   )
 }
 
-/** A ring of segments, for progress: its number of segments can only be given as an attribute. */
-export function Ring(props: { value: number; segments: number; children?: ReactNode; className?: string }) {
+/** A ring of segments, for progress: its number of segments can only be given as an attribute. Its segments are lit in
+    its own ink, unless they pass `hot`, in amber, or `clip`, in red, as fractions of the ring; by default, none does. */
+export function Ring(props: {
+  value: number
+  segments: number
+  hot?: number
+  clip?: number
+  children?: ReactNode
+  className?: string
+}) {
   const ref = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const ring = ref.current
     if (!ring) return
     ring.setAttribute("segments", String(props.segments))
     ring.setAttribute("value", String(props.value))
-    // Progress has no hot zone: the last segments stay in the ring's own ink.
-    ring.setAttribute("hot", "2")
-    ring.setAttribute("clip", "2")
-  }, [props.segments, props.value])
+    ring.setAttribute("hot", String(props.hot ?? 2))
+    ring.setAttribute("clip", String(props.clip ?? 2))
+  }, [props.segments, props.value, props.hot, props.clip])
   return (
     <vfd-arc ref={ref} shape="ring" className={props.className}>
       {props.children}

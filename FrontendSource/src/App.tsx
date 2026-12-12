@@ -207,13 +207,6 @@ export function App() {
               </vfd-ann>
             ))}
           </div>
-          <div className="anns">
-            <vfd-ann on={!!system?.latestSwiftDuet} ink="blue">
-              ONLINE
-            </vfd-ann>
-            <span className="vfd-silk">SwiftDuet</span>
-            <vfd-seg7 className="tiny" value={system?.swiftDuetVersion ?? ""} digits={3} />
-          </div>
         </div>
         <div className="main">
           <Deck index={step} width={600} height={392} className="panels">

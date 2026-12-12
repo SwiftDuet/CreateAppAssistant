@@ -166,25 +166,50 @@ vfd-seg14.tiny {
   border-bottom: 1px solid rgba(140, 156, 151, 0.25);
 }
 
-.check {
+.dials {
   display: grid;
-  grid-template-columns: 86px 54px auto auto auto;
-  align-items: center;
-  justify-content: start;
-  column-gap: 5px;
-  height: 20px;
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: center;
+  margin: 4px 0 10px;
 }
 
-.check > .vfd-silk {
+.dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.dial > .vfd-silk,
+.link > .vfd-silk {
   font-size: 8px;
   letter-spacing: 0.1em;
-  white-space: nowrap;
 }
 
-.check-note {
-  grid-column: 3 / -1;
-  font-size: 8px;
-  opacity: 0.8;
+vfd-arc.dial-ring {
+  --arc-w: 84px;
+}
+
+/* SwiftDuet's latest version, an arrow, and the sd-cli that is installed. */
+.chain {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* What the arrow means, under it. */
+.check-detail {
+  min-height: 32px;
+  margin: 8px 0 0;
+  text-align: center;
 }
 
 /* Project */
@@ -448,7 +473,7 @@ vfd-seg14.tiny {
 
 .extras {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: 1fr 1fr;
   gap: 16px 26px;
   height: 320px;
@@ -458,7 +483,12 @@ vfd-seg14.tiny {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  min-width: 0;
   gap: 10px;
+}
+
+.block-head > .vfd-silk {
+  white-space: nowrap;
 }
 
 .block-head {
@@ -468,6 +498,21 @@ vfd-seg14.tiny {
   align-self: stretch;
   padding-bottom: 4px;
   border-bottom: 1px solid rgba(140, 156, 151, 0.25);
+}
+
+/* The legends of a choice, of which one is lit; and the green that FOUND and the lit legends are in, which the inks
+   of the annunciators don't have. */
+.legends {
+  display: grid;
+  grid-auto-flow: row;
+  justify-content: start;
+  gap: 6px;
+}
+
+vfd-ann.green {
+  --vfd-ink: var(--led-green);
+  --vfd-ghost: var(--led-green-dim);
+  --vfd-halo: var(--led-green-halo);
 }
 
 /* Review */
