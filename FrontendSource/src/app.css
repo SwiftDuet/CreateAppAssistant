@@ -218,7 +218,7 @@ vfd-arc.dial-ring {
    place and the lamps. What is between them is room to read in. */
 .project {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   height: 332px;
   --field-fs: 14px;
   --field-lh: 20px;
@@ -238,12 +238,27 @@ vfd-arc.dial-ring {
   min-width: 0;
 }
 
+/* Swift Argument Parser, on the right: its indicator, lit while it's on, and the key on the glass. */
+.parser {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  margin-top: 10px;
+}
+
+/* A key without a LED needs no band above or below it. */
+.parser vfd-key {
+  flex: none;
+  --key-band: 0px;
+}
+
 .below {
   align-self: end;
   display: grid;
   grid-template-columns: 1fr 292px;
   column-gap: 28px;
-  padding-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid rgba(140, 156, 151, 0.22);
 }
 

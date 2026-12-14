@@ -1,5 +1,6 @@
 // The project: its name, its identifier, its author and its place, and what is there. A set of lamps in fixed places
-// lights up for what is wrong: red for what stops the project from being made, amber for what asks for care.
+// lights up for what is wrong: red for what stops the project from being made, amber for what asks for care. On the
+// right, under the fields, a key on the glass turns Swift Argument Parser on and off, and its indicator shows which.
 
 import type { Choices, Target } from "../bridge/AssistantWindow"
 import { Field, Path, Prompt } from "../components/vfd"
@@ -61,6 +62,14 @@ export function Project(props: {
               onEnter={props.next}
             />
           </label>
+        </div>
+        <div className="parser">
+          <vfd-ann on={choices.argumentParser}>SWIFT ARGUMENT PARSER</vfd-ann>
+          <vfd-key
+            shape="glass"
+            aria-label="Swift Argument Parser"
+            onpress={() => props.update({ argumentParser: !choices.argumentParser })}
+          />
         </div>
         <div className="below">
           <div className="where">

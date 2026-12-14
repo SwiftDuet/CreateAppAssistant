@@ -1,4 +1,7 @@
 extension ProjectGenerator {
+    /// The version of Swift Argument Parser that the project depends on, from: this one.
+    static let argumentParserVersion = "1.8.2"
+
     // MARK: Package.swift
 
     /// `Package.swift`: the application's executable, the identity's target, the cassette's target if the pages are
@@ -33,6 +36,8 @@ extension ProjectGenerator {
         case .linked:
             []
         }
+        let argumentParserProduct = #".product(name: "ArgumentParser", package: "swift-argument-parser"),"#
+        let argumentParser = choices.argumentParser ? ["                " + argumentParserProduct] : []
         let source = choices.usesCassette ? "the cassette" : "the resource bundle"
         let traits: [String] = choices.isHotReloadable ? [
             "    traits: [",
@@ -61,6 +66,9 @@ extension ProjectGenerator {
         ] + traits + [
             "    dependencies: [",
             #"        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "\#(swiftDuetVersion)"),"#,
+        ] + (choices.argumentParser ? [
+            #"        .package(url: "https://github.com/apple/swift-argument-parser.git", from: "\#(Self.argumentParserVersion)"),"#,
+        ] : []) + [
             "    ],",
             "    targets: [",
         ] + linkedTarget + [
@@ -72,14 +80,22 @@ extension ProjectGenerator {
             "            dependencies: [",
             #"                "SDBundlerMailbox","#,
             #"                .product(name: "SwiftDuet", package: "SwiftDuet"),"#,
-        ] + cassette + (choices.distribution == .linked ? [#"                "FrontendCassette","#] : []) + [
+        ] + argumentParser + cassette
+            + (choices.distribution == .linked ? [#"                "FrontendCassette","#] : []) + [
             "            ],",
         ] + resources + [
             "            swiftSettings: swiftSettings",
             "        ),",
             "        .testTarget(",
             "            name: \(Text.quoted(name + "Tests")),",
+        ] + (choices.argumentParser ? [
+            "            dependencies: [",
+            "                \(Text.quoted(name)),",
+            "                " + argumentParserProduct,
+            "            ],",
+        ] : [
             "            dependencies: [\(Text.quoted(name))],",
+        ]) + [
             "            swiftSettings: swiftSettings",
             "        ),",
             "    ]",
@@ -89,9 +105,13 @@ extension ProjectGenerator {
 
     // MARK: The application
 
-    /// `App.swift`: the delegate, which opens the main window, and `main`.
+    /// `App.swift`: the delegate, which opens the main window, and `main`, or with Swift Argument Parser the command,
+    /// which reads the command line and starts the application.
     var appSource: String {
-        """
+        if choices.argumentParser {
+            return commandSource
+        }
+        return """
         import SwiftDuet
         
         /// The application: it opens the main window when it starts, and ends when the window closes.
@@ -110,6 +130,58 @@ extension ProjectGenerator {
             static func main() {
                 Desktop.shared.delegate = AppDelegate()
                 Desktop.shared.run()
+            }
+        }
+        
+        """
+    }
+
+    /// `App.swift` with Swift Argument Parser: the delegate, and the command, which reads the command line as the
+    /// executable that `swift package init --type tool` makes does, and starts the application with what it says.
+    private var commandSource: String {
+        """
+        import ArgumentParser
+        import SDBundlerMailbox
+        import SwiftDuet
+        
+        /// The application: it opens the main window when it starts, and ends when the window closes.
+        @MainActor
+        final class AppDelegate: DesktopDelegate {
+            let window: MainWindow
+        
+            init(count: Int) {
+                window = MainWindow(count: count)
+            }
+        
+            func didFinishLaunching() {
+                Desktop.shared.attach(window)
+            }
+        }
+        
+        /// The command line, which Swift Argument Parser reads: `--help` describes it, and `--version` prints the
+        /// version of the profile that made the distributable.
+        @main
+        struct \(name): ParsableCommand {
+            static let configuration = CommandConfiguration(
+                abstract: "A window with a counter.",
+                version: AppIdentity.version
+            )
+        
+            @Option(help: "The count that the counter starts at.")
+            var count = 0
+        
+            /// Reads the command line, without the -psn_… argument that macOS may give an application opened from the
+            /// Finder, and runs the command.
+            static func main() {
+                main(CommandLine.arguments.dropFirst().filter { !$0.hasPrefix("-psn_") })
+            }
+        
+            /// Starts the application, which runs until it ends. Swift Argument Parser calls it on the main thread.
+            func run() {
+                MainActor.assumeIsolated {
+                    Desktop.shared.delegate = AppDelegate(count: count)
+                    Desktop.shared.run()
+                }
             }
         }
         
@@ -171,9 +243,9 @@ extension ProjectGenerator {
             "@Exposed(\(Text.quoted(exposedPath)))",
             "final class MainWindow: Window {",
             "    /// The count, which the page shows.",
-            "    @Tell var count = 0",
+            choices.argumentParser ? "    @Tell var count: Int" : "    @Tell var count = 0",
             "",
-            "    private var counter = Counter()",
+            choices.argumentParser ? "    private var counter: Counter" : "    private var counter = Counter()",
             "",
         ] + cassette + [
             "    /// The window's page: \(pageDocumentation).",
@@ -182,7 +254,14 @@ extension ProjectGenerator {
         ] + pageLines + [
             "    }",
             "",
+        ] + (choices.argumentParser ? [
+            "    /// - Parameter count: The count that the counter starts at, which the command line gives.",
+            "    init(count: Int) {",
+            "        counter = Counter(value: count)",
+            "        self.count = count",
+        ] : [
             "    init() {",
+        ]) + [
             "        super.init(title: \(Text.quoted(name)), size: Size(width: 480, height: 320))",
             "    }",
             "",
@@ -201,14 +280,23 @@ extension ProjectGenerator {
         ])
     }
 
-    /// `Counter.swift`: the model, which the tests try.
+    /// `Counter.swift`: the model, which the tests try. With Swift Argument Parser, it starts at the count that the
+    /// command line gives.
     var counterSource: String {
-        """
+        let start = choices.argumentParser ? """
+            
+                /// A count that starts at `value`.
+                init(value: Int = 0) {
+                    self.value = value
+                }
+            
+            """ : ""
+        return """
         /// A count that goes up and down by one.
         struct Counter: Equatable {
             /// The count.
             private(set) var value = 0
-        
+        \(start)
             /// Counts one up.
             mutating func up() {
                 value += 1
@@ -223,17 +311,44 @@ extension ProjectGenerator {
         """
     }
 
-    /// `CounterTests.swift`, with swift-testing.
+    /// `CounterTests.swift`, with swift-testing; with Swift Argument Parser, also what the command line gives.
     var testsSource: String {
-        """
-        @testable import \(name)
+        let imports = choices.argumentParser ? "import ArgumentParser\n" : ""
+        let start = choices.argumentParser ? """
+            
+                @Test func startsAtTheCountGiven() {
+                    #expect(Counter(value: 5).value == 5)
+                }
+            
+            """ : ""
+        let command = choices.argumentParser ? """
+            
+            struct CommandTests {
+                @Test func startsAtZeroWithoutArguments() throws {
+                    #expect(try \(name).parse([]).count == 0)
+                }
+            
+                @Test func readsTheCount() throws {
+                    #expect(try \(name).parse(["--count", "7"]).count == 7)
+                }
+            
+                @Test func refusesACountThatIsNotANumber() {
+                    #expect(throws: (any Error).self) {
+                        try \(name).parse(["--count", "three"])
+                    }
+                }
+            }
+            
+            """ : ""
+        return """
+        \(imports)@testable import \(name)
         import Testing
         
         struct CounterTests {
             @Test func startsAtZero() {
                 #expect(Counter().value == 0)
             }
-        
+        \(start)
             @Test func countsUpAndDown() {
                 var counter = Counter()
                 counter.up()
@@ -248,7 +363,7 @@ extension ProjectGenerator {
                 #expect(counter.value == -1)
             }
         }
-        
+        \(command)
         """
     }
 

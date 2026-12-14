@@ -139,6 +139,9 @@ struct Choices: Codable, Equatable, Sendable {
     var vsCode: Bool
     /// Whether to build SwiftDuet's tools into the project's `Binaries`, where its scripts look for them first.
     var installsTools: Bool
+    /// Whether the application reads its command line with Swift Argument Parser, as the executable that
+    /// `swift package init --type tool` makes does.
+    var argumentParser: Bool
 }
 
 extension Choices {

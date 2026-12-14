@@ -114,6 +114,11 @@ export interface Choices {
   readonly vsCode: boolean
   /** Whether to build SwiftDuet's tools into the project's `Binaries`, where its scripts look for them first. */
   readonly installsTools: boolean
+  /**
+   * Whether the application reads its command line with Swift Argument Parser, as the executable that
+   * `swift package init --type tool` makes does.
+   */
+  readonly argumentParser: boolean
 }
 
 /** The frameworks of Vite's templates that the assistant offers, or none, for pages written by hand. */

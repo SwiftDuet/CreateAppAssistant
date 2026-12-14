@@ -30,7 +30,8 @@ func choices(
         licence: .mit,
         swiftFormat: true,
         vsCode: true,
-        installsTools: true
+        installsTools: true,
+        argumentParser: false
     )
     configure(&choices)
     return choices
@@ -199,6 +200,33 @@ struct ProjectGeneratorTests {
         #expect(manifest.contains(#"resources: [.copy("Frontend")]"#))
         #expect(!manifest.contains("Cassette"))
         #expect(!manifest.contains("traits:"))
+        #expect(!manifest.contains("swift-argument-parser"))
+        #expect(!(try text("Sources/MyApp/App.swift", of: generator(choices()))).contains("ArgumentParser"))
+    }
+
+    @Test func readsTheCommandLineWithSwiftArgumentParser() throws {
+        let project = generator(choices { $0.argumentParser = true })
+        let manifest = try text("Package.swift", of: project)
+        #expect(manifest.contains(
+            #".package(url: "https://github.com/apple/swift-argument-parser.git", from: "\#(ProjectGenerator.argumentParserVersion)")"#
+        ))
+        // The executable and its tests, which parse the command line too.
+        let product = #".product(name: "ArgumentParser", package: "swift-argument-parser"),"#
+        #expect(manifest.components(separatedBy: product).count == 3)
+
+        let app = try text("Sources/MyApp/App.swift", of: project)
+        #expect(app.contains("import ArgumentParser"))
+        #expect(app.contains("@main\nstruct MyApp: ParsableCommand {"))
+        #expect(app.contains("version: AppIdentity.version"))
+        #expect(app.contains("Desktop.shared.delegate = AppDelegate(count: count)"))
+        let window = try text("Sources/MyApp/MainWindow.swift", of: project)
+        #expect(window.contains("    @Tell var count: Int\n"))
+        #expect(window.contains("    init(count: Int) {\n        counter = Counter(value: count)\n        self.count = count\n"))
+        #expect(try text("Sources/MyApp/Counter.swift", of: project).contains("init(value: Int = 0)"))
+        let tests = try text("Tests/MyAppTests/CounterTests.swift", of: project)
+        #expect(tests.hasPrefix("import ArgumentParser\n@testable import MyApp\n"))
+        #expect(tests.contains(#"try MyApp.parse(["--count", "7"]).count == 7"#))
+        #expect(try text("README.md", of: project).contains("`swift run MyApp --count 10`"))
     }
 
     @Test func linksTheCassetteIntoTheExecutable() throws {

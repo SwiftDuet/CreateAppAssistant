@@ -177,6 +177,7 @@ export function defaultChoices(system: SystemReport | null): Choices {
     swiftFormat: tool(system, "swiftFormat")?.status === "ok",
     vsCode: tool(system, "vsCode")?.status === "ok",
     installsTools: tool(system, "sd-cli")?.status !== "ok",
+    argumentParser: true,
   }
 }
 

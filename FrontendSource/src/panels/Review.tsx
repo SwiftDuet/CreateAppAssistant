@@ -29,7 +29,7 @@ function summary(choices: Choices, plan: Plan | null): string[] {
     choices.installsTools && "tools in Binaries",
   ].filter(Boolean)
   return [
-    `${choices.name} (${choices.appID}), with SwiftDuet ${plan?.swiftDuetVersion ?? "?"}.`,
+    `${choices.name} (${choices.appID}), with SwiftDuet ${plan?.swiftDuetVersion ?? "?"}${choices.argumentParser ? " and Swift Argument Parser" : ""}.`,
     `Pages: ${frontend}, in ${carried[choices.distribution]}${choices.framework !== "plain" && choices.hotReload ? ", with hot reload" : ""}.`,
     `Platforms: ${platforms.join(", ")}; category ${categoryDetails[choices.category].legend.toLowerCase()}.`,
     `Extras: ${extras.join(", ")}.`,

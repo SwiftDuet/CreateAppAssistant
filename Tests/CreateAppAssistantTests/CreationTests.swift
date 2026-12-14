@@ -8,16 +8,21 @@ import Testing
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["CREATE_APP_ASSISTANT_E2E"] != nil), .serialized)
 struct CreationTests {
     /// The combinations: a framework with TypeScript and a cassette in the bundle, plain pages linked into the
-    /// executable, and loose files with JavaScript.
-    static let cases: [(Framework, Bool, Distribution)] = [
-        (.react, true, .cassette),
-        (.plain, false, .linked),
-        (.svelte, false, .files),
+    /// executable with Swift Argument Parser, and loose files with JavaScript.
+    static let cases: [(Framework, Bool, Distribution, Bool)] = [
+        (.react, true, .cassette, false),
+        (.plain, false, .linked, true),
+        (.svelte, false, .files, false),
     ]
 
     @Test(arguments: cases)
     @MainActor
-    func createsAProjectThatBuilds(framework: Framework, typeScript: Bool, distribution: Distribution) async throws {
+    func createsAProjectThatBuilds(
+        framework: Framework,
+        typeScript: Bool,
+        distribution: Distribution,
+        argumentParser: Bool
+    ) async throws {
         let location = FileManager.default.temporaryDirectory
             .appendingPathComponent("CreationTests-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: location, withIntermediateDirectories: true)
@@ -25,6 +30,7 @@ struct CreationTests {
         var choices = choices(framework: framework, typeScript: typeScript, distribution: distribution, hotReload: true)
         choices.location = location.path
         choices.installsTools = false
+        choices.argumentParser = argumentParser
         let environment = await ToolEnvironment.current()
         let generator = ProjectGenerator(choices: choices, swiftDuetVersion: "0.0.2", year: 2026, icon: Data([0x89]))
         let creator = ProjectCreator(

@@ -30,6 +30,14 @@ extension ProjectGenerator {
                     + "module replacement: `Scripts/HotRun.py` starts both."
             )
         }
+        if choices.argumentParser {
+            paragraphs.append(
+                "It reads its command line with [Swift Argument Parser](https://github.com/apple/swift-argument-parser), "
+                    + "as a package that `swift package init --type tool` makes does: `--count` gives the count that the "
+                    + "counter starts at, `--help` describes the options, and `--version` prints the version. Try "
+                    + "`swift run \(name) --count 10`."
+            )
+        }
         paragraphs.append("## Structure")
         paragraphs.append("```text\n" + structure.map { entry in
             entry.note.isEmpty ? entry.path : entry.path.padding(toLength: 33, withPad: " ", startingAt: 0) + entry.note

@@ -4,7 +4,7 @@ The Create App Assistant makes new [SwiftDuet](https://github.com/SwiftDuet/Swif
 
 It describes what it makes, checks the machine, and asks six questions:
 
-1. **Project**: the application's name, its identifier, its author, and where it goes; a folder of its own, and a git repository.
+1. **Project**: the application's name, its identifier, its author, and where it goes; a folder of its own, a git repository, and Swift Argument Parser, which reads the application's command line, as in a package that `swift package init --type tool` makes.
 2. **Frontend**: Vite with one of its templates, React, Vue, Svelte, Solid, Preact, Lit, Qwik or Vanilla, in TypeScript or JavaScript, or plain pages written by hand. The template's demo becomes a counter whose count lives in Swift.
 3. **Pages**: loose files in the resource bundle, a cassette in the resource bundle, or a cassette linked into the executable; and hot reload, the `HotReloadable` trait, with Vite.
 4. **Platforms**: macOS, Windows and Linux, how the folders for Windows and Linux carry Swift's runtime, and the application's category.
