@@ -13,13 +13,15 @@ public struct AppIdentity: Sendable {
     /// The application's name, as people see it.
     public static let name = "Create App Assistant"
     /// The whole version.
-    public static let version = "0.1.0"
+    public static let version = "0.2.0"
     /// The version's three numbers, `X.Y.Z`.
-    public static let numericVersion = "0.1.0"
+    public static let numericVersion = "0.2.0"
     /// The build number, or `nil`.
     public static let buildNumber: Int? = nil
     /// The copyright notice, or `nil`.
     public static let copyright: String? = "© 2026 SwiftDuet"
+    /// The schemes of the URLs that the application opens, for `Desktop.shared.urlSchemes`.
+    public static let urlSchemes: [String] = []
     /// The profile that made the distributable.
     public static let profile = "Mac"
 }
