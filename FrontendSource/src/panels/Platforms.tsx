@@ -27,14 +27,14 @@ function Platform(props: {
           NATIVE
         </vfd-ann>
       </div>
-      <span className="vfd-silk">{props.format}</span>
+      <span className="vfd-silk platform-format">{props.format}</span>
       {props.packaging ? (
         <>
           <div className="packaging">
             <vfd-seg14 value={props.chosen ? props.packaging.toUpperCase() : ""} digits={6} size="sm" />
-            <vfd-key shape="glass" label="Mode" label-pos="right" onpress={props.cycle} />
+            <vfd-key shape="glass" aria-label={`Cycle ${props.legend} packaging mode`} onpress={props.cycle} />
           </div>
-          <div className="packagings">
+          <div className="packagings packagings--grid">
             {packagings.map((packaging) => (
               <vfd-ann key={packaging} on={props.chosen && packaging === props.packaging}>
                 {packaging}
@@ -44,7 +44,9 @@ function Platform(props: {
         </>
       ) : (
         <>
-          <vfd-seg14 value={props.chosen ? "BUNDLE" : ""} digits={6} size="sm" />
+          <div className="packaging">
+            <vfd-seg14 value={props.chosen ? "BUNDLE" : ""} digits={6} size="sm" />
+          </div>
           <div className="packagings">
             <vfd-ann on={props.chosen}>UNIVERSAL</vfd-ann>
             <vfd-ann on={props.chosen}>SWIFT BUILT IN</vfd-ann>
@@ -71,14 +73,14 @@ export function Platforms(props: {
       <div className="platforms">
         <Platform
           legend="MACOS"
-          format="macOS .app bundle"
+          format=".app bundle"
           chosen={choices.macOS}
           here={here === "macOS"}
           note={macOSNote}
         />
         <Platform
           legend="WINDOWS"
-          format="Windows .exe folder"
+          format=".exe folder"
           chosen={choices.windows}
           here={here === "Windows"}
           packaging={choices.windowsPackaging}
@@ -87,7 +89,7 @@ export function Platforms(props: {
         />
         <Platform
           legend="LINUX"
-          format="Linux ELF folder"
+          format="ELF folder"
           chosen={choices.linux}
           here={here === "Linux"}
           packaging={choices.linuxPackaging}

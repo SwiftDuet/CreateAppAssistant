@@ -427,19 +427,24 @@ vfd-arc.dial-ring {
 
 .platforms {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .platform {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 9px;
-  padding: 0 12px;
+  gap: 10px;
+  padding: 0 14px;
+  min-width: 0;
 }
 
 .platform:first-child {
   padding-left: 0;
+}
+
+.platform:last-child {
+  padding-right: 0;
 }
 
 .platform + .platform {
@@ -453,27 +458,46 @@ vfd-arc.dial-ring {
   align-self: stretch;
 }
 
+.platform-format {
+  white-space: nowrap;
+}
+
 .packaging {
   display: flex;
   align-items: center;
   justify-content: space-between;
   align-self: stretch;
+  height: 30px;
+}
+
+.packaging vfd-key,
+.category vfd-key {
+  flex: none;
+  --key-band: 0px;
 }
 
 .packagings {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  min-height: 42px;
-  align-content: flex-start;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.packagings--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 6px 8px;
 }
 
 .category {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 18px;
-  padding-top: 12px;
+  margin-top: 20px;
+  padding-top: 14px;
   border-top: 1px solid rgba(140, 156, 151, 0.22);
 }
 
