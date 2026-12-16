@@ -8,7 +8,7 @@ It describes what it makes, checks the machine, and asks six questions:
 2. **Frontend**: Vite with one of its templates, React, Vue, Svelte, Solid, Preact, Lit, Qwik or Vanilla, in TypeScript or JavaScript, or plain pages written by hand. The template's demo becomes a counter whose count lives in Swift.
 3. **Pages**: loose files in the resource bundle, a cassette in the resource bundle, or a cassette linked into the executable; and hot reload, the `HotReloadable` trait, with Vite.
 4. **Platforms**: macOS, Windows and Linux, how the folders for Windows and Linux carry Swift's runtime, and the application's category.
-5. **Extras**: the licence, swiftformat, Visual Studio Code, and SwiftDuet's tool built into the project's `Binaries`.
+5. **Extras**: the licence, swiftformat and Visual Studio Code.
 6. **Review**: everything it will write and run, and the icon it draws from the name.
 
 A map of the project lights up beside the questions with every directory and file that the answers add. Then it makes the project, as SwiftDuet's [model project organisation](Documentation/ModelProjectOrganization.md) describes it, depending on the latest version of SwiftDuet, which it reads from the tags of its repository on GitHub, and shows each step and what the programs write.

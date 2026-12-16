@@ -35,7 +35,6 @@ export function installMock() {
           { id: "python", status: "ok", path: "/opt/homebrew/bin/python3", version: "3.13.5" },
           { id: "vsCode", status: "ok", path: "/usr/local/bin/code", version: "1.107.0" },
           { id: "swiftFormat", status: "ok", path: "/opt/homebrew/bin/swiftformat", version: "0.58.7" },
-          { id: "sd-cli", status: "missing" },
         ],
         latestSwiftDuet: "0.6.0",
         swiftDuetVersion: "0.6.0",
@@ -98,8 +97,6 @@ export function installMock() {
     if (choices.distribution === "linked") files.push("Sources/FrontendCassette/.gitignore")
     if (choices.swiftFormat) files.push(".swift-version", ".swiftformat", "Scripts/Format.py")
     if (choices.vsCode) files.push(".vscode/tasks.json", ".vscode/launch.json")
-    if (choices.installsTools)
-      files.push("Scripts/InstallTools.py", "Binaries/sd-cli")
     if (choices.initialisesGit) files.push(".git/HEAD")
     const commands = [
       ...(choices.initialisesGit ? ["git init"] : []),
@@ -110,26 +107,19 @@ export function installMock() {
           ]
         : []),
       "swift package resolve",
-      ...(choices.installsTools
-        ? [
-            "swift build -c release --product sd-cli",
-            "copy sd-cli into Binaries",
-          ]
-        : []),
-      `sd-cli generate Sources/${name} -e ${vite && choices.typeScript ? "ts" : "js"} -r .`,
+      `swift run sd-cli generate Sources/${name} -e ${vite && choices.typeScript ? "ts" : "js"} -r .`,
     ]
     return { root: inspect(choices).path, files: files.sort(), commands, swiftDuetVersion: "0.6.0" }
   }
 
   function create(choices: Choices) {
-    const order: StepID[] = ["files", "git", "vite", "npm", "resolve", "tools", "bridge"]
+    const order: StepID[] = ["files", "git", "vite", "npm", "resolve", "bridge"]
     const applies: Record<StepID, boolean> = {
       files: true,
       git: choices.initialisesGit,
       vite: choices.framework !== "plain",
       npm: choices.framework !== "plain",
       resolve: true,
-      tools: choices.installsTools,
       bridge: true,
     }
     let creation: Creation = {

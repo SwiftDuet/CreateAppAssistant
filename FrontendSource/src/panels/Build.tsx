@@ -12,8 +12,7 @@ const legends: Record<StepID, string> = {
   vite: "VITE",
   npm: "NPM",
   resolve: "RESOLVE",
-  tools: "TOOLS",
-  bridge: "SDGEN",
+  bridge: "SD-CLI",
 }
 
 /** What the display says of the creation, in eight characters. */

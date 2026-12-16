@@ -28,7 +28,7 @@ def run(command, cwd="."):
         sys.exit(1)
 
 
-run(["sd-cli", "generate", "Sources/CreateAppAssistant", "-e", "ts", "-r", "."])
+run(["swift", "run", "sd-cli", "generate", "Sources/CreateAppAssistant", "-e", "ts", "-r", "."])
 if not (source / "node_modules").is_dir():
     run([npm, "ci"], source)
 

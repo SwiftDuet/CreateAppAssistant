@@ -1,7 +1,7 @@
 // The first panel: what the assistant makes, and what it found on the machine. The programs that a project can't do
 // without are three dials, each a ring that is full when the program is recent enough, part lit and amber when it is
-// old, and dark when it is missing, with its version inside; below them, SwiftDuet's latest version leads by an arrow
-// to the sd-cli that is installed.
+// old, and dark when it is missing, with its version inside; below them, the version of SwiftDuet that the project
+// depends on, whose sd-cli comes with it.
 
 import type { SystemReport, ToolID, ToolReport, ToolStatus } from "../bridge/AssistantWindow"
 import { Prompt, Ring } from "../components/vfd"
@@ -38,27 +38,9 @@ function Dial(props: { label: string; found?: ToolReport }) {
   )
 }
 
-/** What the sd-cli that is installed means for the project, in a sentence. */
-function sdCLIDetail(found: ToolReport | undefined, latest: string): string {
-  switch (found?.status) {
-    case "ok":
-      return found.version === latest
-        ? "Installed, and it is the latest version."
-        : `Installed, and not older than SwiftDuet ${latest}.`
-    case "outdated":
-      return `Installed, but older than SwiftDuet ${latest}. The project can build its own into Binaries.`
-    case "missing":
-      return "Not installed. The project can build its own into Binaries."
-    default:
-      return ""
-  }
-}
-
 export function Hello(props: { system: SystemReport | null; message?: string }) {
   const system = props.system
   const latest = system?.latestSwiftDuet
-  const sdCLI = tool(system, "sd-cli")
-  const sdCLIState = sdCLI && states[sdCLI.status]
   return (
     <section className="panel">
       <Prompt text={questions.hello} message={props.message} />
@@ -93,30 +75,14 @@ export function Hello(props: { system: SystemReport | null; message?: string }) 
           <div className="checks-head">
             <span className="vfd-silk">SwiftDuet</span>
           </div>
-          <div className="chain">
-            <div className="link">
-              <span className="vfd-silk">Latest</span>
-              <vfd-seg7 className="tiny" value={system?.swiftDuetVersion ?? ""} digits={5} />
-              <vfd-ann on={!!system} ink={latest ? "blue" : "amber"} boxed dim={!system}>
-                {latest || !system ? "GITHUB" : "OFFLINE"}
-              </vfd-ann>
-            </div>
-            <vfd-wedge
-              dir="right"
-              size="lg"
-              on={!!sdCLI && sdCLI.status !== "missing"}
-              ink={sdCLI?.status === "outdated" ? "amber" : "phosphor"}
-            />
-            <div className="link">
-              <span className="vfd-silk">sd-cli</span>
-              <vfd-seg7 className="tiny" value={sdCLI?.version ?? ""} digits={5} />
-              <vfd-ann on={!!sdCLIState} ink={sdCLIState?.ink} boxed dim={!sdCLIState}>
-                {sdCLIState?.legend ?? "OK"}
-              </vfd-ann>
-            </div>
+          <div className="version">
+            <vfd-seg7 className="tiny" value={system?.swiftDuetVersion ?? ""} digits={5} />
+            <vfd-ann on={!!system} ink={latest ? "blue" : "amber"} boxed dim={!system}>
+              {latest || !system ? "GITHUB" : "OFFLINE"}
+            </vfd-ann>
           </div>
-          <p className={sdCLI && sdCLI.status !== "ok" ? "copy check-detail warning" : "copy check-detail"}>
-            {system ? sdCLIDetail(sdCLI, system.swiftDuetVersion) : ""}
+          <p className="copy check-detail">
+            Latest version of SwiftDuet.
           </p>
         </div>
       </div>

@@ -90,17 +90,21 @@ struct ProjectGenerator: Sendable {
         exposedPath.hasPrefix("/") ? String(exposedPath.dropFirst()) : "\(swiftDirectory)/\(exposedPath)"
     }
 
-    /// The arguments of `sd-cli` that generate the window's code, run from the project's directory.
-    var generateArguments: [String] {
+    /// What runs SwiftDuet's tool, `sd-cli`, from the project's directory: SwiftPM, which builds it from the version of
+    /// SwiftDuet that the package resolves to. One installed on the machine could be older or newer than that.
+    static let sdCLI = ["swift", "run", "sd-cli"]
+
+    /// The command that generates the window's code, run from the project's directory.
+    var generateCommand: [String] {
         var arguments = ["generate", swiftDirectory, "-e", choices.emitsTypeScript ? "ts" : "js"]
         if exposedPath.hasPrefix("/") {
             arguments += ["-r", "."]
         }
-        return arguments
+        return Self.sdCLI + arguments
     }
 
-    /// The arguments of `sd-cli` that pack the pages into the cassette, or `nil` without one.
-    var packArguments: [String]? {
+    /// The command that packs the pages into the cassette, run from the project's directory, or `nil` without one.
+    var packCommand: [String]? {
         guard let cassettePath else {
             return nil
         }
@@ -108,7 +112,7 @@ struct ProjectGenerator: Sendable {
         if choices.distribution == .linked {
             arguments += ["--c-source", "--name", "Main"]
         }
-        return arguments
+        return Self.sdCLI + arguments
     }
 
     /// The name of the frontend's npm package, such as `my-app-frontend`.
@@ -252,9 +256,7 @@ struct ProjectGenerator: Sendable {
     // MARK: The plan
 
     /// What creating the project does: every file that will be there, and the commands, for the page to show.
-    ///
-    /// - Parameter platform: The platform the commands run on, which names the executables of `Binaries`.
-    func plan(executableSuffix: String = Self.executableSuffix) -> Plan {
+    func plan() -> Plan {
         // The icon is drawn by the page only when the project is created, but it's always there.
         var paths = Set(files().map(\.path) + ["Artwork/Icon/Icon.png"])
         var commands: [String] = []
@@ -280,27 +282,13 @@ struct ProjectGenerator: Sendable {
             commands.append("npm install   (in FrontendSource)")
         }
         commands.append("swift package resolve")
-        if choices.installsTools {
-            paths.insert("Binaries/sd-cli\(executableSuffix)")
-            commands.append("swift build -c release --product sd-cli")
-            commands.append("copy sd-cli into Binaries")
-        }
         paths.insert(bridgePath)
-        commands.append((["sd-cli"] + generateArguments).joined(separator: " "))
+        commands.append(generateCommand.joined(separator: " "))
         return Plan(
             root: root.path,
             files: paths.sorted(),
             commands: commands,
             swiftDuetVersion: swiftDuetVersion
         )
-    }
-
-    /// What ends the name of an executable on this platform: `.exe` on Windows, nothing elsewhere.
-    static var executableSuffix: String {
-        #if os(Windows)
-            ".exe"
-        #else
-            ""
-        #endif
     }
 }

@@ -10,4 +10,5 @@ from pathlib import Path
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 
-sys.exit(subprocess.run(["sd-cli", "generate", "Sources/CreateAppAssistant", "-e", "ts", "-r", "."]).returncode)
+generate = ["swift", "run", "sd-cli", "generate", "Sources/CreateAppAssistant", "-e", "ts", "-r", "."]
+sys.exit(subprocess.run(generate).returncode)

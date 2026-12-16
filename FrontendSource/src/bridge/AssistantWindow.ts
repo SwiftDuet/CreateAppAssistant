@@ -32,7 +32,7 @@ export interface ToolReport {
 }
 
 /** The programs that the assistant looks for. */
-export type ToolID = "swift" | "git" | "node" | "npm" | "python" | "vsCode" | "swiftFormat" | "sd-cli"
+export type ToolID = "swift" | "git" | "node" | "npm" | "python" | "vsCode" | "swiftFormat"
 
 /** What the assistant found of a program. */
 export type ToolStatus = "ok" | "outdated" | "missing"
@@ -56,7 +56,7 @@ export interface Step {
 }
 
 /** The steps of creating a project, in order. */
-export type StepID = "files" | "git" | "vite" | "npm" | "resolve" | "tools" | "bridge"
+export type StepID = "files" | "git" | "vite" | "npm" | "resolve" | "bridge"
 
 /** Where a step is. */
 export type StepStatus = "pending" | "running" | "done" | "skipped" | "failed"
@@ -112,8 +112,6 @@ export interface Choices {
   readonly swiftFormat: boolean
   /** Whether the project has a configuration for Visual Studio Code. */
   readonly vsCode: boolean
-  /** Whether to build SwiftDuet's tools into the project's `Binaries`, where its scripts look for them first. */
-  readonly installsTools: boolean
   /**
    * Whether the application reads its command line with Swift Argument Parser, as the executable that
    * `swift package init --type tool` makes does.

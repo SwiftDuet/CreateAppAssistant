@@ -37,7 +37,7 @@ export const questions: Record<StepName, string> = {
   frontend: "How are its pages made? Vite builds them with a framework; plain pages need no build.",
   pages: "How do the pages travel with the application?",
   platforms: "Which platforms does it run on? sd-cli bundle makes a distributable for each.",
-  extras: "Licence, formatting, editor and tools.",
+  extras: "Licence, formatting and editor.",
   review: "The project, its files and the commands that set it up. Press Create to make it.",
   build: "Making the project.",
 }
@@ -176,7 +176,6 @@ export function defaultChoices(system: SystemReport | null): Choices {
     licence: "mit",
     swiftFormat: tool(system, "swiftFormat")?.status === "ok",
     vsCode: tool(system, "vsCode")?.status === "ok",
-    installsTools: tool(system, "sd-cli")?.status !== "ok",
     argumentParser: true,
   }
 }

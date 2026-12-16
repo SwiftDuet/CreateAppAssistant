@@ -18,9 +18,6 @@ extension ProjectGenerator {
         if choices.swiftFormat {
             scripts.append(GeneratedFile("Scripts/Format.py", formatScript, isExecutable: true))
         }
-        if choices.installsTools {
-            scripts.append(GeneratedFile("Scripts/InstallTools.py", installToolsScript, isExecutable: true))
-        }
         return scripts
     }
 
@@ -45,29 +42,15 @@ extension ProjectGenerator {
             + "\nfrom pathlib import Path\n"
     }
 
-    /// What every script does first: it moves to the project's root, and puts `Binaries` first on the `PATH`.
+    /// What every script does first: it moves to the project's root.
     private var prelude: String {
-        var text = """
+        """
         
         # The scripts work from the project's root, wherever they're started from.
         root = Path(__file__).resolve().parent.parent
         os.chdir(root)
         
         """
-        if choices.installsTools {
-            text += """
-            # SwiftDuet's tools are looked for in Binaries first, where Scripts/InstallTools.py builds them, and then on the
-            # PATH.
-            os.environ["PATH"] = str(root / "Binaries") + os.pathsep + os.environ.get("PATH", "")
-            
-            """
-        }
-        return text
-    }
-
-    /// The command that generates the window's code for the page.
-    private var generateCommand: [String] {
-        ["sd-cli"] + generateArguments
     }
 
     /// What the build needs before it starts, as Python lists: the frontend compiled, or the window's code generated,
@@ -76,8 +59,8 @@ extension ProjectGenerator {
         var commands = [
             choices.usesVite ? #"[sys.executable, "Scripts/BuildFrontend.py"]"# : Self.python(generateCommand),
         ]
-        if let packArguments {
-            commands.append(Self.python(["sd-cli"] + packArguments))
+        if let packCommand {
+            commands.append(Self.python(packCommand))
         }
         return commands
     }
@@ -195,7 +178,8 @@ extension ProjectGenerator {
         
         
         """# + Self.runAll(preparation) + #"""
-        sys.exit(subprocess.run(["sd-cli", "bundle", "-p", profile, "-o", "Distributables", "--force"]).returncode)
+        bundle = ["swift", "run", "sd-cli", "bundle", "-p", profile, "-o", "Distributables", "--force"]
+        sys.exit(subprocess.run(bundle).returncode)
         
         """#
     }
@@ -277,7 +261,7 @@ extension ProjectGenerator {
             # make it.
             for command in (
                 [sys.executable, "Scripts/BuildFrontend.py"],
-                \(Self.python(["sd-cli"] + (packArguments ?? []))),
+                \(Self.python(packCommand ?? [])),
             ):
                 if subprocess.run(command).returncode != 0:
                     sys.exit(1)
@@ -329,46 +313,15 @@ extension ProjectGenerator {
         """
     }
 
-    /// `InstallTools.py`: SwiftDuet's tool, built from the version the package resolves to, into `Binaries`.
-    var installToolsScript: String {
-        let docstring = "Builds SwiftDuet's tool, sd-cli, from the version of SwiftDuet that the package resolves to, "
-            + "and copies it into Binaries, which git ignores, where the other scripts look for it first.\n\nThe first "
-            + "time, it takes a few minutes, mostly for swift-syntax, which sd-cli generate reads Swift with. Run it "
-            + "again after changing the version of SwiftDuet."
-        return header(docstring, imports: ["shutil"]) + """
-        
-        # The scripts work from the project's root, wherever they're started from.
-        root = Path(__file__).resolve().parent.parent
-        os.chdir(root)
-        
-        tool = "sd-cli"
-        suffix = ".exe" if os.name == "nt" else ""
-        
-        if subprocess.run(["swift", "build", "-c", "release", "--product", tool]).returncode != 0:
-            sys.exit(1)
-        built = subprocess.run(
-            ["swift", "build", "-c", "release", "--show-bin-path"], capture_output=True, text=True, check=True
-        ).stdout.strip()
-        
-        Path("Binaries").mkdir(exist_ok=True)
-        shutil.copy2(Path(built) / (tool + suffix), Path("Binaries") / (tool + suffix))
-        print(f"Copied {tool} into Binaries")
-        
-        """
-    }
-
     // MARK: README.md
 
     /// `Scripts/README.md`: what each script does and when to use it.
     var scriptsReadme: String {
         let language = choices.emitsTypeScript ? "TypeScript" : "JavaScript"
-        let sdCliRequirement = choices.installsTools
-            ? "built into `Binaries/` by `InstallTools.py` (scripts check `Binaries/` first, then `PATH`)."
-            : "must be on your `PATH`."
 
         var requirements = [
-            "- **Python 3**",
-            "- **`sd-cli`** — \(sdCliRequirement)",
+            "- **Swift 6.4** or newer.",
+            "- **Python 3**.",
         ]
         if choices.usesVite {
             requirements.append("- **Node.js and `npm`** — for building and serving the frontend.")
@@ -418,12 +371,6 @@ extension ProjectGenerator {
                 "Formats `Package.swift`, `Sources/`, and `Tests/` with `swiftformat` using `.swiftformat`."
             ))
         }
-        if choices.installsTools {
-            rows.append((
-                "InstallTools.py",
-                "Builds `sd-cli` from the resolved SwiftDuet version in `Package.swift` into `Binaries/`. Run this after cloning or updating SwiftDuet."
-            ))
-        }
 
         var footer = ""
         if choices.usesVite || choices.usesCassette {
@@ -449,6 +396,8 @@ extension ProjectGenerator {
         ## Requirements
 
         \(requirements.joined(separator: "\n"))
+
+        SwiftDuet's tool, `sd-cli`, doesn't need installing: the scripts run it with `swift run sd-cli`, which is always the version of SwiftDuet that the project uses. The first time, and after updating SwiftDuet, SwiftPM builds it, which can take a few minutes.
 
         ## Available Scripts
 

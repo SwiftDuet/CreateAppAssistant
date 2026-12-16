@@ -26,7 +26,6 @@ function summary(choices: Choices, plan: Plan | null): string[] {
     `${licenceDetails[choices.licence].legend} licence`,
     choices.swiftFormat && "swiftformat",
     choices.vsCode && "VS Code",
-    choices.installsTools && "tools in Binaries",
   ].filter(Boolean)
   return [
     `${choices.name} (${choices.appID}), with SwiftDuet ${plan?.swiftDuetVersion ?? "?"}${choices.argumentParser ? " and Swift Argument Parser" : ""}.`,

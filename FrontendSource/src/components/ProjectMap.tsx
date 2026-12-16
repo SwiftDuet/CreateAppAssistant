@@ -32,13 +32,6 @@ function lines(choices: Choices, plan: Plan | null): Line[] {
     { depth: 1, tokens: [file("Distribute.yaml"), file(".gitignore"), directory(".git/")] },
     { depth: 1, tokens: [file(".swift-version"), file(".swiftformat"), directory(".vscode/")] },
     { depth: 1, tokens: [directory("Artwork/"), file("Icon/Icon.png", "Artwork/Icon/Icon.png")] },
-    {
-      depth: 1,
-      tokens: [
-        directory("Binaries/"),
-        file("sd-cli", "Binaries/sd-cli"),
-      ],
-    },
     { depth: 1, tokens: [directory("Distributables/"), directory("Documentation/")] },
     {
       depth: 1,
@@ -57,13 +50,7 @@ function lines(choices: Choices, plan: Plan | null): Line[] {
       depth: 2,
       tokens: [file("BuildFrontend.py", "Scripts/BuildFrontend.py"), file("HotRun.py", "Scripts/HotRun.py")],
     },
-    {
-      depth: 2,
-      tokens: [
-        file("HotRunFrontend.py", "Scripts/HotRunFrontend.py"),
-        file("InstallTools.py", "Scripts/InstallTools.py"),
-      ],
-    },
+    { depth: 2, tokens: [file("HotRunFrontend.py", "Scripts/HotRunFrontend.py")] },
     { depth: 1, tokens: [directory("Sources/")] },
     {
       depth: 2,

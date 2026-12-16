@@ -1,6 +1,6 @@
-// The finishing touches: the licence, swiftformat, Visual Studio Code and SwiftDuet's tool, each a block of the glass
-// with its legends, of which the one that holds is lit, and what it adds to the project. The programs show on the right
-// of their names whether they were found.
+// The finishing touches: the licence, swiftformat and Visual Studio Code, each a block of the glass with its legends, of
+// which the one that holds is lit, and what it adds to the project. The programs show on the right of their names
+// whether they were found.
 
 import type { Choices, SystemReport, ToolID } from "../bridge/AssistantWindow"
 import { Prompt } from "../components/vfd"
@@ -68,25 +68,9 @@ function Legends(props: { legends: { text: string; lit: boolean; warns?: boolean
   )
 }
 
-/** What the sd-cli of the project is: the one on the PATH, a copy beside it, one built because there is none that
-    would do, or none. */
-function sdCLIChoice(installed: boolean, builds: boolean): 0 | 1 | 2 | 3 {
-  return installed ? (builds ? 1 : 0) : builds ? 2 : 3
-}
-
-const sdCLILegends = ["ON THE PATH", "PLUS A COPY", "TO BE BUILT", "NOT AVAILABLE"]
-
-const sdCLINotes = [
-  "The scripts run the sd-cli on the PATH.",
-  "The sd-cli on the PATH stays, and Binaries also gets a copy built from the project's own SwiftDuet.",
-  "sd-cli is missing or older than the project's SwiftDuet, so it's built from the package into Binaries, which git ignores.",
-  "sd-cli is missing or older than the project's SwiftDuet, and nothing builds it: the scripts need one installed.",
-]
-
 export function Extras(props: { choices: Choices; system: SystemReport | null; message?: string }) {
   const { choices, system } = props
   const licence = licenceDetails[choices.licence]
-  const sdCLI = sdCLIChoice(tool(system, "sd-cli")?.status === "ok", choices.installsTools)
   return (
     <section className="panel">
       <Prompt text={questions.extras} message={props.message} />
@@ -116,13 +100,6 @@ export function Extras(props: { choices: Choices; system: SystemReport | null; m
             ]}
           />
           <p className="copy">Create configuration for Visual Studio Code.</p>
-        </Block>
-        <Block title="sd-cli" aside={<Found system={system} id="sd-cli" />}>
-          <Legends
-            columns={2}
-            legends={sdCLILegends.map((text, index) => ({ text, lit: index === sdCLI, warns: index === 3 }))}
-          />
-          <p className="copy">{sdCLINotes[sdCLI]}</p>
         </Block>
       </div>
     </section>

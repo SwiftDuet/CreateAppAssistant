@@ -3,7 +3,7 @@ import Foundation
 /// Looks at this machine and at GitHub: the programs a project needs, their versions, and SwiftDuet's latest version.
 enum SystemCheck {
     /// The newest version of SwiftDuet that the assistant knows of, which a project depends on when GitHub can't be
-    /// reached and no newer tool is installed.
+    /// reached.
     static let knownSwiftDuetVersion = "1.0.0"
 
     /// SwiftDuet's repository, whose tags are its versions.
@@ -29,7 +29,7 @@ enum SystemCheck {
             return found
         }
         let gitHub = await latest
-        let swiftDuet = swiftDuetVersion(latest: gitHub.version, found: found)
+        let swiftDuet = gitHub.version ?? SemanticVersion(knownSwiftDuetVersion)!
         let tools = ToolID.allCases.map { id -> ToolReport in
             let (url, version) = found[id] ?? (nil, nil)
             guard let url else {
@@ -37,7 +37,7 @@ enum SystemCheck {
             }
             return ToolReport(
                 id: id,
-                status: status(of: id, version: version, swiftDuet: swiftDuet),
+                status: status(of: id, version: version),
                 path: url.path,
                 version: version
             )
@@ -111,12 +111,9 @@ enum SystemCheck {
     }
 
     /// Whether a program that was found is recent enough.
-    private static func status(of id: ToolID, version: String?, swiftDuet: SemanticVersion) -> ToolStatus {
+    private static func status(of id: ToolID, version: String?) -> ToolStatus {
         guard let version, let found = SemanticVersion(padded(version)) else {
             return .ok
-        }
-        if id.isSwiftDuetTool {
-            return found < swiftDuet ? .outdated : .ok
         }
         if let minimum = minimums[id], let minimum = SemanticVersion(minimum), found < minimum {
             return .outdated
@@ -173,20 +170,6 @@ enum SystemCheck {
             return SemanticVersion(String(reference.dropFirst("refs/tags/".count)))
         }
         return versions.filter { !$0.isPrerelease }.max() ?? versions.max()
-    }
-
-    /// The version a project depends on: the latest on GitHub, or, without GitHub, the newest of SwiftDuet's tool
-    /// installed and of the version the assistant knows.
-    private static func swiftDuetVersion(
-        latest: SemanticVersion?,
-        found: [ToolID: (URL?, String?)]
-    ) -> SemanticVersion {
-        if let latest {
-            return latest
-        }
-        let installed = [ToolID.sdCLI].compactMap { found[$0]?.1 }
-            .compactMap(SemanticVersion.init)
-        return (installed + [SemanticVersion(knownSwiftDuetVersion)!]).max()!
     }
 
     // MARK: Defaults

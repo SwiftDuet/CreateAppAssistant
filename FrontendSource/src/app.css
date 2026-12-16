@@ -180,8 +180,7 @@ vfd-seg14.tiny {
   gap: 5px;
 }
 
-.dial > .vfd-silk,
-.link > .vfd-silk {
+.dial > .vfd-silk {
   font-size: 8px;
   letter-spacing: 0.1em;
 }
@@ -190,22 +189,16 @@ vfd-arc.dial-ring {
   --arc-w: 84px;
 }
 
-/* SwiftDuet's latest version, an arrow, and the sd-cli that is installed. */
-.chain {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+/* The version of SwiftDuet that the project depends on, and where it was read. */
+.version {
+  display: flex;
   align-items: center;
+  justify-content: center;
+  gap: 14px;
   margin-top: 6px;
 }
 
-.link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-/* What the arrow means, under it. */
+/* What the version means, under it. */
 .check-detail {
   min-height: 32px;
   margin: 8px 0 0;
@@ -492,6 +485,11 @@ vfd-arc.dial-ring {
   grid-template-rows: 1fr 1fr;
   gap: 16px 26px;
   height: 320px;
+}
+
+/* The licence has a row of its own, over the two programs. */
+.extras > .block:first-child {
+  grid-column: 1 / -1;
 }
 
 .block {

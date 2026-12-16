@@ -31,33 +31,22 @@ extension ProjectGenerator {
         ] + extra)
     }
 
-    /// A task that runs a command, with `Binaries` first on the `PATH` when the project builds SwiftDuet's tools there.
+    /// A task that runs a command, its program first.
     private func commandTask(
         _ label: String,
-        _ command: String,
-        _ arguments: [String],
+        _ command: [String],
         detail: String,
         extra: [(String, JSONText)] = []
     ) -> JSONText {
-        var options: [(String, JSONText)] = [("cwd", .string("${workspaceFolder}"))]
-        var members: [(String, JSONText)] = [
+        .object([
             ("label", .string(label)),
             ("detail", .string(detail)),
             ("type", .string("process")),
-            ("command", .string(command)),
-            ("args", .array(arguments.map { .string($0) })),
-        ]
-        if choices.installsTools {
-            options.append(("env", .object([("PATH", .string("${workspaceFolder}/Binaries:${env:PATH}"))])))
-            members.append((
-                "windows",
-                .object([("options", .object([
-                    ("cwd", .string("${workspaceFolder}")),
-                    ("env", .object([("PATH", .string("${workspaceFolder}\\Binaries;${env:PATH}"))])),
-                ]))])
-            ))
-        }
-        return .object(members + [("options", .object(options)), ("problemMatcher", .array([]))] + extra)
+            ("command", .string(command[0])),
+            ("args", .array(command.dropFirst().map { .string($0) })),
+            ("options", .object([("cwd", .string("${workspaceFolder}"))])),
+            ("problemMatcher", .array([])),
+        ] + extra)
     }
 
     /// The tasks that prepare the debug build, in order: the frontend or the window's code, and the cassette.
@@ -73,16 +62,14 @@ extension ProjectGenerator {
         else {
             tasks.append(commandTask(
                 "Generate the window's code",
-                "sd-cli",
-                generateArguments,
+                generateCommand,
                 detail: "Generates the JavaScript of the window with sd-cli generate"
             ))
         }
-        if let packArguments {
+        if let packCommand {
             tasks.append(commandTask(
                 "Pack the cassette",
-                "sd-cli",
-                packArguments,
+                packCommand,
                 detail: "Packs Sources/Frontend into the cassette"
             ))
         }
@@ -137,19 +124,11 @@ extension ProjectGenerator {
                 detail: "Scripts/Format.py: formats the Swift with swiftformat"
             ))
         }
-        if choices.installsTools {
-            tasks.append(scriptTask(
-                "Install SwiftDuet's tool",
-                "InstallTools.py",
-                detail: "Scripts/InstallTools.py: builds sd-cli into Binaries"
-            ))
-        }
         let preparation = preparationTasks
         tasks += preparation
         tasks.append(commandTask(
             "Build for debugging",
-            "swift",
-            ["build", "--product", name],
+            ["swift", "build", "--product", name],
             detail: "Builds the debug build, for the debugger"
         ))
         tasks.append(.object([
@@ -178,8 +157,7 @@ extension ProjectGenerator {
             ]))
             tasks.append(commandTask(
                 "Build for debugging with hot reload",
-                "swift",
-                ["build", "--product", name, "--traits", "HotReloadable", "--scratch-path", ".build/HotRun"],
+                ["swift", "build", "--product", name, "--traits", "HotReloadable", "--scratch-path", ".build/HotRun"],
                 detail: "Builds the debug build with the HotReloadable trait, in a build directory of its own"
             ))
             tasks.append(.object([

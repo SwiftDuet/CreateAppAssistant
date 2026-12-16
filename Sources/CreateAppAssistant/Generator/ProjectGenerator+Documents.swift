@@ -50,10 +50,8 @@ extension ProjectGenerator {
                 + ", which they make"
         }
         running += ". "
-        running += choices.installsTools
-            ? "The scripts need SwiftDuet's tool, `sd-cli`, which `Scripts/InstallTools.py` builds into `Binaries`, "
-            + "where they look for it first, and then on the `PATH`."
-            : "The scripts need SwiftDuet's tool, `sd-cli`, on the `PATH`."
+        running += "SwiftDuet's tool, `sd-cli`, runs with `swift run sd-cli`, as the scripts run it: it's always the one "
+            + "of the version of SwiftDuet that the project uses, and doesn't need installing."
         running += " See `Scripts/README.md`."
         paragraphs.append(running)
         paragraphs.append(
@@ -81,12 +79,6 @@ extension ProjectGenerator {
             entries.append((".vscode/", "Visual Studio Code's tasks, debugging and settings"))
         }
         entries.append(("Artwork/Icon/", "the application's icon, Icon.png"))
-        if choices.installsTools {
-            entries.append((
-                "Binaries/",
-                "sd-cli, which Scripts/InstallTools.py builds (not committed)"
-            ))
-        }
         entries.append(("Distributables/", "where sd-cli bundle puts what it makes (not committed)"))
         entries.append(("Documentation/", ""))
         if choices.usesVite {
@@ -193,13 +185,13 @@ extension ProjectGenerator {
             "#",
         ]
         if choices.macOS {
-            lines.append("#     sd-cli bundle -p Mac -o Distributables      # on macOS")
+            lines.append("#     swift run sd-cli bundle -p Mac -o Distributables      # on macOS")
         }
         if choices.windows {
-            lines.append("#     sd-cli bundle -p Windows -o Distributables  # on Windows")
+            lines.append("#     swift run sd-cli bundle -p Windows -o Distributables  # on Windows")
         }
         if choices.linux {
-            lines.append("#     sd-cli bundle -p Linux -o Distributables    # on Linux")
+            lines.append("#     swift run sd-cli bundle -p Linux -o Distributables    # on Linux")
         }
         lines.append("#")
         if choices.usesVite || choices.usesCassette {
@@ -276,9 +268,6 @@ extension ProjectGenerator {
             "# sd-cli bundle's build, beside SwiftPM's",
             "/.bundlerBuild",
             "",
-            choices.installsTools ? "# SwiftDuet's tools, which Scripts/InstallTools.py builds" : nil,
-            choices.installsTools ? "/Binaries" : nil,
-            choices.installsTools ? "" : nil,
             "# Written by swift-build on Windows beside the package, besides the one in the resource bundle",
             "/Info.plist",
             "",

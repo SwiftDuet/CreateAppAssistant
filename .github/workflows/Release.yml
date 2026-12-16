@@ -88,35 +88,7 @@ jobs:
           $folder = Get-ChildItem "$env:ProgramFiles" -Directory -Filter "ImageMagick-7*" | Select-Object -First 1
           $folder.FullName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
-      # sd-cli, built from the commit of SwiftDuet that the application depends on, the
-      # head of main, and kept between runs until it changes.
-      - name: Find SwiftDuet's commit
-        id: swiftduet
-        run: echo "commit=$(git ls-remote https://github.com/SwiftDuet/SwiftDuet.git refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore SwiftDuet's tool
-        id: tools
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/SwiftDuetTools
-          key: swiftduet-tools-${{ runner.os }}-${{ env.SWIFT_VERSION }}-${{ steps.swiftduet.outputs.commit }}
-
-      - name: Build SwiftDuet's tool
-        if: steps.tools.outputs.cache-hit != 'true'
-        run: |
-          git clone https://github.com/SwiftDuet/SwiftDuet.git "$RUNNER_TEMP/SwiftDuet"
-          cd "$RUNNER_TEMP/SwiftDuet"
-          git checkout "${{ steps.swiftduet.outputs.commit }}"
-          mkdir -p "$RUNNER_TEMP/SwiftDuetTools"
-          swift build -c release --product sd-cli
-          bin="$(swift build -c release --show-bin-path)"
-          suffix=""
-          if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
-          cp "$bin/sd-cli$suffix" "$RUNNER_TEMP/SwiftDuetTools/"
-
-      - name: Put SwiftDuet's tool on the PATH
-        run: echo "$RUNNER_TEMP/SwiftDuetTools" >> "$GITHUB_PATH"
-
+      # It runs sd-cli with swift run, which builds the one of the version of SwiftDuet that the application depends on.
       - name: Make the distributable
         run: python Scripts/Distribute.py "${{ matrix.profile }}"
 

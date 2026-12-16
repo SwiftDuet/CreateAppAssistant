@@ -11,7 +11,8 @@ from pathlib import Path
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 
+generate = ["swift", "run", "sd-cli", "generate", "Sources/CreateAppAssistant", "-e", "ts", "-r", ".", "-w"]
 try:
-    sys.exit(subprocess.run(["sd-cli", "generate", "Sources/CreateAppAssistant", "-e", "ts", "-r", ".", "-w"]).returncode)
+    sys.exit(subprocess.run(generate).returncode)
 except KeyboardInterrupt:
     pass

@@ -29,10 +29,14 @@ struct CreationTests {
         defer { try? FileManager.default.removeItem(at: location) }
         var choices = choices(framework: framework, typeScript: typeScript, distribution: distribution, hotReload: true)
         choices.location = location.path
-        choices.installsTools = false
         choices.argumentParser = argumentParser
         let environment = await ToolEnvironment.current()
-        let generator = ProjectGenerator(choices: choices, swiftDuetVersion: "0.0.2", year: 2026, icon: Data([0x89]))
+        let generator = ProjectGenerator(
+            choices: choices,
+            swiftDuetVersion: SystemCheck.knownSwiftDuetVersion,
+            year: 2026,
+            icon: Data([0x89])
+        )
         let creator = ProjectCreator(
             generator: generator,
             environment: environment,
@@ -57,7 +61,6 @@ struct CreationTests {
         // What Run.py does before running: the frontend, the cassette, and the build; and the tests.
         let python = try #require(environment.locate("python3"))
         let swift = try #require(environment.locate("swift"))
-        let sdCLI = try #require(environment.locate("sd-cli"))
         func run(_ program: URL, _ arguments: [String]) async throws {
             print("  $ \(program.lastPathComponent) \(arguments.joined(separator: " "))")
             let status = try await Command(
@@ -72,8 +75,8 @@ struct CreationTests {
         if framework != .plain {
             try await run(python, ["Scripts/BuildFrontend.py"])
         }
-        if let pack = generator.packArguments {
-            try await run(sdCLI, pack)
+        if let pack = generator.packCommand {
+            try await run(swift, Array(pack.dropFirst()))
         }
         try await run(swift, ["build"])
         if generator.choices.isHotReloadable {

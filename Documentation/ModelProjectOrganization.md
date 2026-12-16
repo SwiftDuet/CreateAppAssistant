@@ -85,7 +85,7 @@ Sources/SDBundlerMailbox/  receives the identity that sd-cli bundle writes in Ap
 
 ## The scripts
 
-They live in `Scripts/`, and expect `sd-cli` to be installed on the `PATH`.
+They live in `Scripts/`, and run SwiftDuet's tool with `swift run sd-cli`, which is the recommended way to run it: SwiftPM builds the `sd-cli` of the version of SwiftDuet that the project depends on, so it doesn't need installing, and it's never older or newer than the framework. An `sd-cli` on the `PATH` could be, so the scripts don't use one.
 
 | Script | When | What it does |
 |---|---|---|

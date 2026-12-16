@@ -30,7 +30,6 @@ func choices(
         licence: .mit,
         swiftFormat: true,
         vsCode: true,
-        installsTools: true,
         argumentParser: false
     )
     configure(&choices)
@@ -62,11 +61,14 @@ struct ProjectGeneratorTests {
         let files = generator(choices(distribution: .files))
         #expect(files.pagesDirectory == "Sources/MyApp/Frontend")
         #expect(files.cassettePath == nil)
-        #expect(files.packArguments == nil)
+        #expect(files.packCommand == nil)
 
         let cassette = generator(choices(distribution: .cassette))
         #expect(cassette.pagesDirectory == "Sources/Frontend")
-        #expect(cassette.packArguments == [
+        #expect(cassette.packCommand == [
+            "swift",
+            "run",
+            "sd-cli",
             "cassette",
             "pack",
             "Sources/Frontend",
@@ -76,7 +78,10 @@ struct ProjectGeneratorTests {
 
         let linked = generator(choices(distribution: .linked))
         #expect(linked.pagesDirectory == "Sources/Frontend")
-        #expect(linked.packArguments == [
+        #expect(linked.packCommand == [
+            "swift",
+            "run",
+            "sd-cli",
             "cassette",
             "pack",
             "Sources/Frontend",
@@ -92,19 +97,25 @@ struct ProjectGeneratorTests {
         let typeScript = generator(choices())
         #expect(typeScript.exposedPath == "/FrontendSource/src/bridge/MainWindow.ts")
         #expect(typeScript.bridgePath == "FrontendSource/src/bridge/MainWindow.ts")
-        #expect(typeScript.generateArguments == ["generate", "Sources/MyApp", "-e", "ts", "-r", "."])
+        #expect(
+            typeScript.generateCommand.joined(separator: " ") ==
+                "swift run sd-cli generate Sources/MyApp -e ts -r ."
+        )
 
         let javaScript = generator(choices(typeScript: false))
-        #expect(javaScript.generateArguments == ["generate", "Sources/MyApp", "-e", "js", "-r", "."])
+        #expect(
+            javaScript.generateCommand.joined(separator: " ") ==
+                "swift run sd-cli generate Sources/MyApp -e js -r ."
+        )
 
         let plain = generator(choices(framework: .plain))
         #expect(plain.exposedPath == "Frontend/MainWindow.js")
         #expect(plain.bridgePath == "Sources/MyApp/Frontend/MainWindow.js")
-        #expect(plain.generateArguments == ["generate", "Sources/MyApp", "-e", "js"])
+        #expect(plain.generateCommand.joined(separator: " ") == "swift run sd-cli generate Sources/MyApp -e js")
 
         let plainCassette = generator(choices(framework: .plain, distribution: .linked))
         #expect(plainCassette.bridgePath == "Sources/Frontend/MainWindow.js")
-        #expect(plainCassette.generateArguments == ["generate", "Sources/MyApp", "-e", "js", "-r", "."])
+        #expect(plainCassette.generateCommand == javaScript.generateCommand)
     }
 
     @Test func namesTheFrontendsPackage() {
@@ -142,7 +153,6 @@ struct ProjectGeneratorTests {
             "Scripts/BuildFrontend.py",
             "Scripts/HotRunFrontend.py",
             "Scripts/Format.py",
-            "Scripts/InstallTools.py",
             ".vscode/tasks.json",
             ".vscode/launch.json",
             ".vscode/settings.json",
@@ -181,13 +191,11 @@ struct ProjectGeneratorTests {
         let paths = Set(generator(choices {
             $0.swiftFormat = false
             $0.vsCode = false
-            $0.installsTools = false
         }).files().map(\.path))
         for path in [
             ".swiftformat",
             ".swift-version",
             "Scripts/Format.py",
-            "Scripts/InstallTools.py",
             ".vscode/tasks.json",
         ] {
             #expect(!paths.contains(path), "\(path)")
@@ -281,15 +289,35 @@ struct ProjectGeneratorTests {
         let run = try text("Scripts/Run.py", of: generator(choices(distribution: .cassette)))
         #expect(run.hasPrefix("#!/usr/bin/env python3\n"))
         #expect(run.contains("os.chdir(root)"))
-        #expect(run.contains(#"str(root / "Binaries") + os.pathsep"#))
         #expect(run.contains(#"[sys.executable, "Scripts/BuildFrontend.py"],"#))
         #expect(run
             .contains(
-                #"["sd-cli", "cassette", "pack", "Sources/Frontend", "--output", "Sources/MyApp/Frontend/Main.cassette"],"#
+                #"["swift", "run", "sd-cli", "cassette", "pack", "Sources/Frontend", "--output", "Sources/MyApp/Frontend/Main.cassette"],"#
             ))
         #expect(run.contains(#"["swift", "run", "MyApp"],"#))
-        let withoutTools = try text("Scripts/Run.py", of: generator(choices { $0.installsTools = false }))
-        #expect(!withoutTools.contains("Binaries"))
+    }
+
+    /// The scripts and Visual Studio Code's tasks run the `sd-cli` of the project's SwiftDuet, never one on the PATH.
+    @Test(arguments: combinations)
+    func runsSDCLIWithSwiftRun(
+        framework: Framework,
+        typeScript: Bool,
+        distribution: Distribution,
+        hotReload: Bool
+    ) throws {
+        let project = generator(choices(
+            framework: framework,
+            typeScript: typeScript,
+            distribution: distribution,
+            hotReload: hotReload
+        ))
+        for file in project.files() where file.path.hasSuffix(".py") || file.path == ".vscode/tasks.json" {
+            let words = String(decoding: file.contents, as: UTF8.self).filter { !$0.isWhitespace }
+            let runs = words.components(separatedBy: #""sd-cli""#).dropLast()
+            #expect(runs.allSatisfy { $0.hasSuffix(#""run","#) }, "\(file.path)")
+        }
+        #expect(try text("Scripts/Gen.py", of: project).contains(#"["swift", "run", "sd-cli", "generate", "#))
+        #expect(try text("Scripts/Distribute.py", of: project).contains(#"["swift", "run", "sd-cli", "bundle", "#))
     }
 
     @Test func writesAReadableScriptsReadme() throws {
@@ -302,7 +330,7 @@ struct ProjectGeneratorTests {
         #expect(full.contains("`HotRun.py`"))
         #expect(full.contains("`BuildFrontend.py`"))
         #expect(full.contains("`Format.py`"))
-        #expect(full.contains("`InstallTools.py`"))
+        #expect(full.contains("`swift run sd-cli`"))
         #expect(full.contains("Builds the frontend, packs `Sources/Frontend/` into the cassette, and launches a debug build"))
         #expect(full.contains("`Sources/Frontend/`"))
         #expect(full.contains("`FrontendSource/src/bridge/MainWindow.ts`"))
@@ -312,22 +340,19 @@ struct ProjectGeneratorTests {
             "Scripts/README.md",
             of: generator(choices(framework: .plain, typeScript: false, distribution: .files, hotReload: false) {
                 $0.swiftFormat = false
-                $0.installsTools = false
             })
         )
         #expect(!minimal.contains("Node.js"))
         #expect(!minimal.contains("`HotRun.py`"))
         #expect(!minimal.contains("`BuildFrontend.py`"))
         #expect(!minimal.contains("`Format.py`"))
-        #expect(!minimal.contains("`InstallTools.py`"))
         #expect(!minimal.contains("not committed to git"))
         #expect(minimal.contains("Generates the JavaScript window bindings and launches a debug build"))
-        #expect(minimal.contains("must be on your `PATH`"))
+        #expect(minimal.contains("`swift run sd-cli`"))
     }
 
     @Test func ignoresWhatIsGenerated() throws {
         let project = generator(choices(distribution: .linked))
-        #expect(try text(".gitignore", of: project).contains("/Binaries"))
         #expect(try text("Sources/Frontend/.gitignore", of: project).hasSuffix("*\n!.gitignore\n"))
         #expect(try text("Sources/FrontendCassette/.gitignore", of: project).contains("*.cassette.c"))
         let plain = generator(choices(framework: .plain, distribution: .cassette))
@@ -390,16 +415,13 @@ struct ProjectGeneratorTests {
     }
 
     @Test func plansTheFilesAndTheCommands() {
-        let plan = generator(choices()).plan(executableSuffix: "")
+        let plan = generator(choices()).plan()
         #expect(plan.root == "/tmp/Projects/MyApp")
         #expect(plan.files.contains(".git/HEAD"))
-        #expect(plan.files.contains("Binaries/sd-cli"))
         #expect(plan.files.contains("FrontendSource/src/bridge/MainWindow.ts"))
         #expect(plan.files.contains("FrontendSource/src/App.tsx"))
         #expect(plan.commands.first == "git init")
-        #expect(plan.commands.contains("swift build -c release --product sd-cli"))
-        #expect(plan.commands.contains("copy sd-cli into Binaries"))
-        #expect(plan.commands.last == "sd-cli generate Sources/MyApp -e ts -r .")
+        #expect(plan.commands.last == "swift run sd-cli generate Sources/MyApp -e ts -r .")
         #expect(plan.files == plan.files.sorted())
     }
 

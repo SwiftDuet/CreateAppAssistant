@@ -78,7 +78,7 @@ export function App() {
     return () => stops.forEach((stop) => stop())
   }, [])
 
-  // What the machine suggests fills what the user hasn't changed; the platform and the tools only the first time.
+  // What the machine suggests fills what the user hasn't changed; the platform and the extras only the first time.
   useEffect(() => {
     if (!system) return
     const suggested = defaultChoices(system)
@@ -96,7 +96,6 @@ export function App() {
             linux: suggested.linux,
             swiftFormat: suggested.swiftFormat,
             vsCode: suggested.vsCode,
-            installsTools: suggested.installsTools,
           }),
     }))
   }, [system])
@@ -284,11 +283,6 @@ export function App() {
               label="VS Code"
               led={bankLED(choices.vsCode)}
               onpress={() => update({ vsCode: !choices.vsCode })}
-            />
-            <vfd-key
-              label="Tools"
-              led={bankLED(choices.installsTools)}
-              onpress={() => update({ installsTools: !choices.installsTools })}
             />
           </div>
           <div className="vfd-keys bank-row" data-pitch="">
