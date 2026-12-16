@@ -273,7 +273,7 @@ export function App() {
             <vfd-key label="Linux" led={bankLED(choices.linux)} onpress={() => update({ linux: !choices.linux })} />
           </div>
           <div className="vfd-keys bank-row" data-pitch="">
-            <vfd-key label="Licence" onpress={() => update({ licence: cycle(licences, choices.licence) })} />
+            <vfd-key label="License" onpress={() => update({ licence: cycle(licences, choices.licence) })} />
             <vfd-key
               label="Format"
               led={bankLED(choices.swiftFormat)}

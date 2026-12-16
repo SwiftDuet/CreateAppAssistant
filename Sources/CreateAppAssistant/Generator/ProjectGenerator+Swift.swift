@@ -10,9 +10,8 @@ extension ProjectGenerator {
         let cassette = choices
             .usesCassette ? [#"                .product(name: "Cassette", package: "SwiftDuet"),"#] : []
         let linkedTarget: [String] = choices.distribution == .linked ? [
-            "        // The cassette target: Main.cassette, the pages of Sources/Frontend, which Scripts/Run.py packs, and",
-            "        // Main.cassette.c, which embeds it in the executable. Neither is committed: pack the cassette before",
-            "        // building.",
+            "        // C target embedding Main.cassette (packed from Sources/Frontend by Scripts/Run.py) into the executable.",
+            "        // Generated cassette files are gitignored—pack the cassette before building.",
             "        .target(",
             #"            name: "FrontendCassette","#,
             "            dependencies: [",
@@ -24,13 +23,13 @@ extension ProjectGenerator {
         case .files:
             [
                 choices.usesVite
-                    ? "            // The pages, which Scripts/BuildFrontend.py compiles from FrontendSource with Vite."
-                    : "            // The pages, and the JavaScript that sd-cli generate generates for the window.",
+                    ? "            // Compiled frontend assets built from FrontendSource by Scripts/BuildFrontend.py."
+                    : "            // Static frontend pages and generated JavaScript window bindings.",
                 #"            resources: [.copy("Frontend")],"#,
             ]
         case .cassette:
             [
-                "            // Main.cassette, the pages of Sources/Frontend, which Scripts/Run.py packs; it isn't committed.",
+                "            // Main.cassette packed from Sources/Frontend by Scripts/Run.py (gitignored).",
                 #"            resources: [.copy("Frontend")],"#,
             ]
         case .linked:
@@ -44,9 +43,8 @@ extension ProjectGenerator {
             "        .trait(",
             #"            name: "HotReloadable","#,
             #"            description: """"#,
-            "            Shows the frontend from Vite's development server, at http://localhost:5173, rather than from \\",
-            "            \(source), so that it updates as it's edited, with Vite's hot module replacement. Scripts/HotRun.py \\",
-            "            starts both.",
+            "            Loads the frontend from Vite's dev server (http://localhost:5173) instead of \\",
+            "            \(source) for live hot module replacement. Run Scripts/HotRun.py to start both.",
             #"            """"#,
             "        ),",
             "    ],",
@@ -72,8 +70,7 @@ extension ProjectGenerator {
             "    ],",
             "    targets: [",
         ] + linkedTarget + [
-            "        // The application's identity, which sd-cli bundle writes into AppIdentity.swift as Distribute.yaml's",
-            "        // profile says.",
+            "        // Application metadata populated into AppIdentity.swift by sd-cli bundle.",
             #"        .target(name: "SDBundlerMailbox"),"#,
             "        .executableTarget(",
             "            name: \(Text.quoted(name)),",
@@ -114,7 +111,7 @@ extension ProjectGenerator {
         return """
         import SwiftDuet
         
-        /// The application: it opens the main window when it starts, and ends when the window closes.
+        /// Application delegate: opens the main window at launch and exits when it closes.
         @MainActor
         final class AppDelegate: DesktopDelegate {
             let window = MainWindow()
@@ -144,7 +141,7 @@ extension ProjectGenerator {
         import SDBundlerMailbox
         import SwiftDuet
         
-        /// The application: it opens the main window when it starts, and ends when the window closes.
+        /// Application delegate: opens the main window at launch and exits when it closes.
         @MainActor
         final class AppDelegate: DesktopDelegate {
             let window: MainWindow
@@ -158,25 +155,24 @@ extension ProjectGenerator {
             }
         }
         
-        /// The command line, which Swift Argument Parser reads: `--help` describes it, and `--version` prints the
-        /// version of the profile that made the distributable.
+        /// Command-line entry point powered by Swift Argument Parser (`--help` lists options; `--version` prints the
+        /// app version from AppIdentity).
         @main
         struct \(name): ParsableCommand {
             static let configuration = CommandConfiguration(
-                abstract: "A window with a counter.",
+                abstract: "A desktop window displaying a Swift-backed counter.",
                 version: AppIdentity.version
             )
         
-            @Option(help: "The count that the counter starts at.")
+            @Option(help: "Initial value for the counter.")
             var count = 0
         
-            /// Reads the command line, without the -psn_… argument that macOS may give an application opened from the
-            /// Finder, and runs the command.
+            /// Parses command-line arguments, stripping the `-psn_...` flag macOS passes when launched from Finder.
             static func main() {
                 main(CommandLine.arguments.dropFirst().filter { !$0.hasPrefix("-psn_") })
             }
         
-            /// Starts the application, which runs until it ends. Swift Argument Parser calls it on the main thread.
+            /// Starts the SwiftDuet event loop on the main actor.
             func run() {
                 MainActor.assumeIsolated {
                     Desktop.shared.delegate = AppDelegate(count: count)
@@ -195,15 +191,15 @@ extension ProjectGenerator {
         let pageDocumentation: String
         switch choices.distribution {
         case .files:
-            pageDocumentation = "index.html, in the resource bundle's Frontend directory"
+            pageDocumentation = "`index.html` from the target's bundled `Frontend/` directory"
             page = [
                 #"LocalPage(index: Bundle.module.url(forResource: "index", withExtension: "html", subdirectory: "Frontend")!)"#,
             ]
         case .cassette:
-            pageDocumentation = "index.html of the cassette Main.cassette, in the resource bundle"
+            pageDocumentation = "`index.html` inside the bundled `Main.cassette` archive"
             page = ["CassettePage(Self.cassette)"]
         case .linked:
-            pageDocumentation = "index.html of the cassette Main, linked into the executable"
+            pageDocumentation = "`index.html` inside the embedded `Main` cassette"
             page = [#"CassettePage(embedded: "Main")"#]
         }
         var pageLines: [String]
@@ -220,17 +216,17 @@ extension ProjectGenerator {
         let hotReload = choices.isHotReloadable
             ? [
                 "    ///",
-                "    /// With the package's `HotReloadable` trait, it's Vite's development server instead, which",
-                "    /// `Scripts/HotRun.py` starts, and which updates the page as its files change.",
+                "    /// When built with the `HotReloadable` trait (via `Scripts/HotRun.py`), loads directly from Vite's",
+                "    /// development server for live hot module replacement.",
             ]
             : []
         let cassette: [String] = choices.distribution == .cassette ? [
-            "    /// The cassette with the pages, in the resource bundle, which `Scripts/Run.py` packs.",
+            "    /// Frontend cassette bundled in `Bundle.module` (packed by `Scripts/Run.py`).",
             "    private static let cassette: Cassette = {",
             #"        guard let url = Bundle.module.url(forResource: "Main", withExtension: "cassette", subdirectory: "Frontend"),"#,
             "              let cassette = try? Cassette(contentsOf: url)",
             "        else {",
-            #"            fatalError("Main.cassette isn't in the resource bundle: Scripts/Run.py packs it.")"#,
+            #"            fatalError("Main.cassette is missing from the resource bundle. Run Scripts/Run.py to pack it.")"#,
             "        }",
             "        return cassette",
             "    }()",
@@ -238,24 +234,24 @@ extension ProjectGenerator {
         ] : []
         return Text.lines(imports + [
             "",
-            "/// Controller of the main window, which shows a counter. The count lives here, in Swift: the page shows it, and",
-            "/// asks to change it with its ▲ and ▼ buttons.",
+            "/// Main application window hosting a Swift-backed counter. The frontend renders `count` and invokes `up()`",
+            "/// or `down()` when the user clicks ▲ or ▼.",
             "@Exposed(\(Text.quoted(exposedPath)))",
             "final class MainWindow: Window {",
-            "    /// The count, which the page shows.",
+            "    /// Current counter value published to the frontend.",
             choices.argumentParser ? "    @Tell var count: Int" : "    @Tell var count = 0",
             "",
             choices.argumentParser ? "    private var counter: Counter" : "    private var counter = Counter()",
             "",
         ] + cassette + [
-            "    /// The window's page: \(pageDocumentation).",
+            "    /// Serves \(pageDocumentation).",
         ] + hotReload + [
             "    override var page: any Page {",
         ] + pageLines + [
             "    }",
             "",
         ] + (choices.argumentParser ? [
-            "    /// - Parameter count: The count that the counter starts at, which the command line gives.",
+            "    /// - Parameter count: Initial counter value supplied via the command line.",
             "    init(count: Int) {",
             "        counter = Counter(value: count)",
             "        self.count = count",
@@ -265,13 +261,13 @@ extension ProjectGenerator {
             "        super.init(title: \(Text.quoted(name)), size: Size(width: 480, height: 320))",
             "    }",
             "",
-            "    /// Counts one up.",
+            "    /// Increments the counter by one.",
             "    @Invocable func up() {",
             "        counter.up()",
             "        count = counter.value",
             "    }",
             "",
-            "    /// Counts one down.",
+            "    /// Decrements the counter by one.",
             "    @Invocable func down() {",
             "        counter.down()",
             "        count = counter.value",
@@ -374,27 +370,26 @@ extension ProjectGenerator {
         return """
         // swiftformat:disable fileHeader
         
-        // This file is generated by sd-cli bundle. Don't change or delete it: sd-cli bundle writes it again every time
-        // it makes a distributable, so changes to it are lost, and what imports SDBundlerMailbox needs it to compile.
+        // Generated by sd-cli bundle. Do not edit or delete this file: sd-cli bundle overwrites it on each
+        // packaging run, and targets importing SDBundlerMailbox require it to compile.
         
-        /// The application's identity, as the profile \(profile) of the configuration file gives it.
+        /// Build metadata populated from the `\(profile)` profile in `Distribute.yaml`.
         ///
-        /// sd-cli bundle writes this file every time it makes a distributable, so changes to it are lost: change the
-        /// profile instead.
+        /// Regenerated automatically whenever `sd-cli bundle` runs—update `Distribute.yaml` rather than editing here.
         public struct AppIdentity: Sendable {
-            /// The application's identifier, in reverse DNS.
+            /// Reverse-DNS application identifier.
             public static let appID = \(Text.quoted(choices.appID))
-            /// The application's name, as people see it.
+            /// User-visible application name.
             public static let name = \(Text.quoted(name))
-            /// The whole version.
+            /// Full version string.
             public static let version = "1.0.0"
-            /// The version's three numbers, `X.Y.Z`.
+            /// Semantic numeric version (`MAJOR.MINOR.PATCH`).
             public static let numericVersion = "1.0.0"
-            /// The build number, or `nil`.
+            /// Optional build number.
             public static let buildNumber: Int? = nil
-            /// The copyright notice, or `nil`.
+            /// Optional copyright notice.
             public static let copyright: String? = \(copyright)
-            /// The profile that made the distributable.
+            /// Name of the `Distribute.yaml` profile used to build this artifact.
             public static let profile = \(Text.quoted(profile))
         }
         

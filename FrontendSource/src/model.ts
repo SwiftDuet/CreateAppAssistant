@@ -1,4 +1,4 @@
-// What the assistant asks, in what order, what each answer means, and what keeps a step from being finished.
+// Wizard step definitions, descriptions, defaults, and validation rules.
 
 import type {
   Category,
@@ -30,16 +30,16 @@ export const stepLegends: Record<StepName, string> = {
   build: "Build",
 }
 
-/** The question of each step, which its panel's dot matrix shows. */
+/** Prompt displayed on each step's dot-matrix banner. */
 export const questions: Record<StepName, string> = {
-  hello: "A new SwiftDuet application in six questions.",
-  project: "What is the application called, and where does its project go?",
-  frontend: "How are its pages made? Vite builds them with a framework; plain pages need no build.",
-  pages: "How do the pages travel with the application?",
-  platforms: "Which platforms does it run on? sd-cli bundle makes a distributable for each.",
-  extras: "Licence, formatting and editor.",
-  review: "The project, its files and the commands that set it up. Press Create to make it.",
-  build: "Making the project.",
+  hello: "Create a new SwiftDuet application in six steps.",
+  project: "Choose your application's name, identifier, and project folder.",
+  frontend: "Choose a Vite framework template, or plain HTML/JS with no build step.",
+  pages: "Choose how web assets are packaged with your application.",
+  platforms: "Choose target platforms and packaging modes for sd-cli bundle.",
+  extras: "Choose a license and optional developer tooling.",
+  review: "Review your files and setup commands, then press Create.",
+  build: "Creating your project.",
 }
 
 // MARK: Frameworks
@@ -69,17 +69,17 @@ export const frameworkLegends: Record<Framework, string> = {
   qwik: "Qwik",
 }
 
-/** What each framework is, in a sentence. */
+/** Concise one-line description for each frontend option. */
 export const frameworkNotes: Record<Framework, string> = {
-  plain: "HTML and JavaScript written by hand: no build step, no Node.js.",
-  vanilla: "Vite without a framework: modules, hot reload and a build.",
-  react: "Components and hooks, with the largest ecosystem.",
+  plain: "Hand-written HTML, CSS, and JavaScript—no build step or Node.js required.",
+  vanilla: "Vite with ES modules, hot reload, and bundling—no UI framework.",
+  react: "Component-based UI with hooks and the largest web ecosystem.",
   vue: "Single-file components with reactive templates.",
-  svelte: "A compiler: components with runes, and no virtual DOM.",
-  solid: "Fine-grained signals and JSX, without re-rendering.",
-  preact: "React's API in about 4 kB.",
-  lit: "Web components: custom elements with templates.",
-  qwik: "Resumable components, loaded lazily.",
+  svelte: "Compiler-driven components with runes and no virtual DOM.",
+  solid: "Fine-grained reactive signals and JSX with no virtual DOM.",
+  preact: "Fast, lightweight (~4 kB) alternative with React's API.",
+  lit: "Standards-based Web Components with declarative templates.",
+  qwik: "Resumable, lazy-loaded components with minimal startup JavaScript.",
 }
 
 // MARK: Distribution
@@ -92,28 +92,27 @@ export const distributionLegends: Record<Distribution, string> = {
   linked: "Linked",
 }
 
-/** What each way of carrying the pages means, in three lines. */
+/** Explanation for each asset distribution mode. */
 export const distributionNotes: Record<Distribution, string> = {
-  files: "Loose files in the resource bundle: SwiftPM copies them, and LocalPage serves them.",
-  cassette: "One .cassette file in the resource bundle, compressed with LZ4, which sd-cli cassette packs before each build.",
-  linked:
-    "A cassette inside the executable, embedded with #embed: no file on disk. It must be packed before the package builds.",
+  files: "Loose files copied into the SwiftPM resource bundle and served with LocalPage.",
+  cassette: "A single LZ4-compressed .cassette archive in the resource bundle, packed by sd-cli cassette before building.",
+  linked: "A cassette embedded directly into the executable via #embed—no loose asset files on disk. Must be packed before building.",
 }
 
 // MARK: Platforms
 
 export const packagings: readonly Packaging[] = ["system", "copy", "static", "wrappe"]
 
-/** What each packaging of the folders for Windows and Linux does. */
+/** Explanation for each Windows and Linux Swift runtime packaging mode. */
 export const packagingNotes: Record<Packaging, string> = {
-  system: "Relies on the Swift libraries already installed on the system.",
-  copy: "Puts the Swift libraries in the executable's folder.",
-  static: "Builds the executable linked statically to Swift's libraries.",
-  wrappe: "Makes one executable that transparently extracts every binary and bundle it needs.",
+  system: "Uses the Swift runtime libraries already installed on the target system.",
+  copy: "Copies the required Swift runtime libraries alongside the executable.",
+  static: "Statically links the Swift runtime directly into the executable.",
+  wrappe: "Packs everything into a single self-extracting executable using wrappe.",
 }
 
-/** What the application bundle for macOS is. */
-export const macOSNote = "The native .app format of macOS, whose system already has Swift's runtime."
+/** Description of the macOS application bundle format. */
+export const macOSNote = "Native macOS .app bundle—macOS ships with the Swift runtime built in."
 
 export const categories: readonly Category[] = [
   "utilities",
@@ -143,9 +142,9 @@ export const categoryDetails: Record<Category, { legend: string; macOS: string; 
 export const licences: readonly Licence[] = ["mit", "apache", "reserved"]
 
 export const licenceDetails: Record<Licence, { legend: string; note: string }> = {
-  mit: { legend: "MIT", note: "Short and permissive: anything may be done, as long as the notice stays." },
-  apache: { legend: "APACHE 2.0", note: "Permissive, with a grant of patents, as CassetteApp's." },
-  reserved: { legend: "RESERVED", note: "No licence: all rights reserved." },
+  mit: { legend: "MIT", note: "Short and permissive: allows reuse and modification with attribution." },
+  apache: { legend: "APACHE 2.0", note: "Permissive license with an explicit patent grant." },
+  reserved: { legend: "RESERVED", note: "Proprietary copyright notice—all rights reserved." },
 }
 
 /** The inks of the icon, which the ICON key cycles. */
@@ -202,7 +201,7 @@ export function isValidAppID(appID: string): boolean {
   return /^[A-Za-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)+$/.test(appID)
 }
 
-/** What keeps each step from being finished, in the words of the dot matrix; empty when nothing does. */
+/** Validation messages blocking each step; empty when the step is valid. */
 export function problems(
   choices: Choices,
   target: Target | null,
@@ -210,28 +209,28 @@ export function problems(
 ): Partial<Record<StepName, string>> {
   const found: Partial<Record<StepName, string>> = {}
   if (system && tool(system, "swift")?.status === "missing") {
-    found.hello = "Swift is missing. Install Swift 6.4, then press Recheck."
+    found.hello = "Swift not found. Install Swift 6.4 or later, then press Recheck."
   } else if (system && tool(system, "git")?.status === "missing") {
-    found.hello = "git is missing, and SwiftPM fetches SwiftDuet with it. Install git, then press Recheck."
+    found.hello = "Git not found (required by SwiftPM to fetch SwiftDuet). Install Git, then press Recheck."
   }
   if (!isValidName(choices.name)) {
-    found.project = "The name must be a Swift identifier: a letter, then letters, digits or _."
+    found.project = "App name must be a valid Swift identifier (start with a letter; letters, digits, or _ only)."
   } else if (!isValidAppID(choices.appID)) {
-    found.project = "The app ID must be reverse DNS, such as com.example.MyApp."
+    found.project = "App ID must use reverse-DNS format, such as com.example.MyApp."
   } else if (target?.state === "invalidName") {
-    found.project = `${choices.name} is a name that the project itself uses. Choose another.`
+    found.project = `"${choices.name}" conflicts with a reserved project name. Choose a different name.`
   } else if (target?.state === "noLocation") {
-    found.project = "The location isn't a folder. Type one, or press Browse."
+    found.project = "Location is not an existing folder. Enter a valid path or press Browse."
   } else if (target?.state === "occupied") {
-    found.project = "That folder already has files in it. Choose another name or location."
+    found.project = "Destination folder is not empty. Choose a different name or location."
   } else if (target?.state === "file") {
-    found.project = "There is a file there. Choose another name or location."
+    found.project = "A file already exists at that path. Choose a different name or location."
   }
   if (choices.framework !== "plain" && system && tool(system, "npm")?.status === "missing") {
-    found.frontend = "Vite needs Node.js and npm, which aren't installed. Choose Plain, or install Node.js."
+    found.frontend = "Vite requires Node.js and npm. Install Node.js, or choose Plain HTML/JS."
   }
   if (!choices.macOS && !choices.windows && !choices.linux) {
-    found.platforms = "Choose at least one platform."
+    found.platforms = "Select at least one target platform."
   }
   return found
 }

@@ -53,10 +53,10 @@ final class ProjectCreator {
                 step(
                     .git,
                     choices.initialisesGit && !alreadyInRepository,
-                    unless: alreadyInRepository ? "Already in a repository" : "Not asked for"
+                    unless: alreadyInRepository ? "Already in git repo" : "Skipped"
                 ),
-                step(.vite, choices.usesVite, unless: "Plain pages"),
-                step(.npm, choices.usesVite, unless: "Plain pages"),
+                step(.vite, choices.usesVite, unless: "Plain HTML/JS"),
+                step(.npm, choices.usesVite, unless: "Plain HTML/JS"),
                 step(.resolve, true, unless: ""),
                 step(.bridge, true, unless: ""),
             ],
@@ -79,7 +79,7 @@ final class ProjectCreator {
             catch is CancellationError {
                 creation.steps[index].status = .failed
                 creation.state = .cancelled
-                creation.problem = "Cancelled. What was written so far is in \(generator.root.path)."
+                creation.problem = "Creation cancelled. Partial files remain in \(generator.root.path)."
                 log("Cancelled.")
                 return
             }
@@ -92,7 +92,7 @@ final class ProjectCreator {
             }
         }
         creation.state = .finished
-        log("\(generator.name) is ready, in \(generator.root.path).")
+        log("\(generator.name) created in \(generator.root.path).")
     }
 
     /// Performs a step, and returns a note on what it did.
@@ -181,7 +181,7 @@ final class ProjectCreator {
                 let url = frontend.appendingPathComponent(name)
                 if manager.fileExists(atPath: url.path) {
                     try manager.removeItem(at: url)
-                    log("Removed the template's \(name)")
+                    log("Removed template file \(name)")
                 }
             }
             for file in generator.viteStarterFiles() {
@@ -204,7 +204,7 @@ final class ProjectCreator {
             let package = frontend.appendingPathComponent("package.json")
             if let data = try? Data(contentsOf: package), let renamed = ViteProject.packageJSON(data, for: generator) {
                 try renamed.write(to: package, options: .atomic)
-                log("Named the frontend's package \(generator.npmPackageName)")
+                log("Updated FrontendSource/package.json name to \(generator.npmPackageName)")
             }
         }.value
     }
@@ -215,7 +215,7 @@ final class ProjectCreator {
     private func installFrontend() async throws -> String? {
         let arguments = ["install", "--no-fund", "--no-audit"]
         guard let npm = environment.locate("npm") else {
-            throw CommandError(description: "npm isn't on the PATH")
+            throw CommandError(description: "npm was not found on PATH")
         }
         let command = Command(
             program: npm,
@@ -235,14 +235,13 @@ final class ProjectCreator {
             return nil
         }
         guard lines.contains("ERESOLVE") else {
-            throw CommandError(description: "\(command.commandLine) failed, with status \(status)")
+            throw CommandError(description: "\(command.commandLine) failed with exit code \(status)")
         }
         log(
-            "The template's packages disagree on the versions of their peers: .npmrc installs them with legacy-peer-deps."
+            "Peer dependency conflict detected (ERESOLVE); writing .npmrc with legacy-peer-deps=true and retrying."
         )
         let npmrc = """
-        # The template's packages disagree on the versions of their peers, which npm refuses since version 7: npm install
-        # and npm ci install them as npm did before, which builds.
+        # Allow installing templates with mismatched peer dependency ranges (npm 7+ strict peer resolution).
         legacy-peer-deps=true
         
         """
@@ -263,7 +262,7 @@ final class ProjectCreator {
     /// Runs a program found on the `PATH`, in the project's directory or another, and throws if it fails.
     private func run(_ name: String, _ arguments: [String], in directory: URL? = nil) async throws {
         guard let program = environment.locate(name) else {
-            throw CommandError(description: "\(name) isn't on the PATH")
+            throw CommandError(description: "\(name) was not found on PATH")
         }
         try await run(Command(
             program: program,
@@ -295,7 +294,7 @@ final class ProjectCreator {
         let status = try await command.run(output: log)
         try Task.checkCancellation()
         guard status == 0 else {
-            throw CommandError(description: "\(command.commandLine) failed, with status \(status)")
+            throw CommandError(description: "\(command.commandLine) failed with exit code \(status)")
         }
     }
 }

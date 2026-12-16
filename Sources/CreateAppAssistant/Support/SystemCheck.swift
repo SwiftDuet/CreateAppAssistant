@@ -135,7 +135,7 @@ enum SystemCheck {
     static func latestSwiftDuetVersion(environment: ToolEnvironment) async
     -> (version: SemanticVersion?, problem: String?) {
         guard let git = environment.locate("git") else {
-            return (nil, "git isn't installed, so GitHub can't be asked")
+            return (nil, "git is not installed")
         }
         let command = Command(
             program: git,
@@ -147,7 +147,7 @@ enum SystemCheck {
             guard status == 0 else {
                 return (
                     nil,
-                    "git couldn't reach GitHub: " +
+                    "git failed to reach GitHub: " +
                         (output.split(whereSeparator: \.isNewline).last.map(String.init) ?? "")
                 )
             }

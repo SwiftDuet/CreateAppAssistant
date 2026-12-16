@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Runs sd-cli generate with its watch option, which generates the TypeScript of the window again whenever its Swift
-declarations change."""
+"""Watch Swift window declarations and regenerate TypeScript bindings on every save."""
 
 import os
 import subprocess
 import sys
 from pathlib import Path
 
-# The scripts work from the project's root, wherever they're started from.
+# Always run from the project root regardless of the caller's working directory.
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 

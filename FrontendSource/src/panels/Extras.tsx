@@ -75,7 +75,7 @@ export function Extras(props: { choices: Choices; system: SystemReport | null; m
     <section className="panel">
       <Prompt text={questions.extras} message={props.message} />
       <div className="extras">
-        <Block title="Licence" aside={<OnOff on={choices.licence !== "reserved"} />}>
+        <Block title="License" aside={<OnOff on={choices.licence !== "reserved"} />}>
           <vfd-dots cols={11} rows={1} pitch={4} dot="round" text={licence.legend} />
           <p className="copy">{licence.note}</p>
         </Block>
@@ -88,7 +88,7 @@ export function Extras(props: { choices: Choices; system: SystemReport | null; m
             ]}
           />
           <p className="copy">
-            Create <code>.swiftformat</code> and <code>.swift-version</code> files for <code>swiftformat</code>.
+            Generate <code>.swiftformat</code> and <code>.swift-version</code> configuration files.
           </p>
         </Block>
         <Block title="VS Code" aside={<Found system={system} id="vsCode" />}>
@@ -99,7 +99,7 @@ export function Extras(props: { choices: Choices; system: SystemReport | null; m
               { text: "WITHOUT .VSCODE", lit: !choices.vsCode },
             ]}
           />
-          <p className="copy">Create configuration for Visual Studio Code.</p>
+          <p className="copy">Generate VS Code tasks, launch configs, and recommended extensions.</p>
         </Block>
       </div>
     </section>

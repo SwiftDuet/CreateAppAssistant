@@ -8,7 +8,7 @@ import { drawIcon, initials } from "../icon"
 import { categoryDetails, inks, licenceDetails, questions } from "../model"
 import type { Ink } from "../vfd"
 
-/** The answers, as a few lines of text. */
+/** Concise summary of the selected project options. */
 function summary(choices: Choices, plan: Plan | null): string[] {
   const platforms = [
     choices.macOS && "macOS",
@@ -16,21 +16,21 @@ function summary(choices: Choices, plan: Plan | null): string[] {
     choices.linux && `Linux (${choices.linuxPackaging})`,
   ].filter(Boolean)
   const frontend =
-    choices.framework === "plain" ? "plain pages" : `Vite's ${choices.framework}${choices.typeScript ? "-ts" : ""}`
+    choices.framework === "plain" ? "plain HTML/JS" : `Vite (${choices.framework}${choices.typeScript ? "-ts" : ""})`
   const carried = {
-    files: "loose files in the bundle",
-    cassette: "a cassette in the bundle",
-    linked: "a cassette in the executable",
+    files: "loose files in resource bundle",
+    cassette: "cassette in resource bundle",
+    linked: "cassette embedded in executable",
   }
   const extras = [
-    `${licenceDetails[choices.licence].legend} licence`,
+    `${licenceDetails[choices.licence].legend} license`,
     choices.swiftFormat && "swiftformat",
     choices.vsCode && "VS Code",
   ].filter(Boolean)
   return [
-    `${choices.name} (${choices.appID}), with SwiftDuet ${plan?.swiftDuetVersion ?? "?"}${choices.argumentParser ? " and Swift Argument Parser" : ""}.`,
-    `Pages: ${frontend}, in ${carried[choices.distribution]}${choices.framework !== "plain" && choices.hotReload ? ", with hot reload" : ""}.`,
-    `Platforms: ${platforms.join(", ")}; category ${categoryDetails[choices.category].legend.toLowerCase()}.`,
+    `${choices.name} (${choices.appID}) · SwiftDuet ${plan?.swiftDuetVersion ?? "?"}${choices.argumentParser ? " + Swift Argument Parser" : ""}`,
+    `Frontend: ${frontend}, packaged as ${carried[choices.distribution]}${choices.framework !== "plain" && choices.hotReload ? " with hot reload" : ""}.`,
+    `Platforms: ${platforms.join(", ")} · Category: ${categoryDetails[choices.category].legend.toLowerCase()}.`,
     `Extras: ${extras.join(", ")}.`,
   ]
 }
@@ -63,7 +63,7 @@ export function Review(props: { choices: Choices; plan: Plan | null; ink: Ink; m
           {summary(choices, plan).map((line) => (
             <p key={line}>{line}</p>
           ))}
-          <span className="vfd-silk">{plan?.files.length ?? 0} files, then these commands</span>
+          <span className="vfd-silk">{plan?.files.length ?? 0} files, followed by these commands</span>
           <ol className="commands">
             {(plan?.commands ?? []).map((command) => (
               <li key={command}>{command}</li>

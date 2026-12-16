@@ -69,12 +69,12 @@ export function Build(props: { creation: Creation | null; output: Output | null;
 
   const message =
     creation?.state === "finished"
-      ? `${props.name} is ready. Scripts/Run.py runs it; Reveal shows its folder.`
+      ? `${props.name} is ready. Run Scripts/Run.py to launch it, or press Reveal to open the folder.`
       : creation?.state === "failed"
-        ? "A step failed; its output is on the screen. What was done so far stays."
+        ? "A setup step failed—check the output below. Partial files were left in the folder."
         : creation?.state === "cancelled"
-          ? "Cancelled. What was done so far stays in the folder."
-          : "Making the project: a lamp lights for each step as it ends."
+          ? "Creation cancelled. Partial files were left in the folder."
+          : "Creating your project—each indicator lights up as its step completes."
   return (
     <section className="panel build-panel">
       <Prompt text={message} message={creation?.state === "failed" ? message : undefined} />

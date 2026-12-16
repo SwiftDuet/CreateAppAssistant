@@ -71,14 +71,14 @@ export function Platforms(props: {
       <div className="platforms">
         <Platform
           legend="MACOS"
-          format="Application bundle"
+          format="macOS .app bundle"
           chosen={choices.macOS}
           here={here === "macOS"}
           note={macOSNote}
         />
         <Platform
           legend="WINDOWS"
-          format="Folder with the .exe"
+          format="Windows .exe folder"
           chosen={choices.windows}
           here={here === "Windows"}
           packaging={choices.windowsPackaging}
@@ -87,7 +87,7 @@ export function Platforms(props: {
         />
         <Platform
           legend="LINUX"
-          format="Folder with the ELF"
+          format="Linux ELF folder"
           chosen={choices.linux}
           here={here === "Linux"}
           packaging={choices.linuxPackaging}

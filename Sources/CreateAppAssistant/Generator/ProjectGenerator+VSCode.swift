@@ -56,21 +56,21 @@ extension ProjectGenerator {
             tasks.append(scriptTask(
                 "Build the frontend",
                 "BuildFrontend.py",
-                detail: "Generates the window's code with sd-cli generate, and compiles FrontendSource with Vite"
+                detail: "Regenerate window bindings with sd-cli generate and build FrontendSource with Vite"
             ))
         }
         else {
             tasks.append(commandTask(
                 "Generate the window's code",
                 generateCommand,
-                detail: "Generates the JavaScript of the window with sd-cli generate"
+                detail: "Regenerate JavaScript window bindings with sd-cli generate"
             ))
         }
         if let packCommand {
             tasks.append(commandTask(
                 "Pack the cassette",
                 packCommand,
-                detail: "Packs Sources/Frontend into the cassette"
+                detail: "Pack Sources/Frontend into the cassette archive"
             ))
         }
         return tasks
@@ -82,31 +82,31 @@ extension ProjectGenerator {
             scriptTask(
                 "Run",
                 "Run.py",
-                detail: "Scripts/Run.py: prepares the build and runs the application",
+                detail: "Scripts/Run.py: prepare frontend assets and launch a debug build",
                 extra: [("group", .object([("kind", .string("build")), ("isDefault", .bool(true))]))]
             ),
             scriptTask(
                 "Distribute",
                 "Distribute.py",
-                detail: "Scripts/Distribute.py: makes a distributable with sd-cli bundle"
+                detail: "Scripts/Distribute.py: package a distributable with sd-cli bundle"
             ),
             scriptTask(
-                "Generate the window's code with sd-cli",
+                "Generate window bindings",
                 "Gen.py",
-                detail: "Scripts/Gen.py: generates the window's code once"
+                detail: "Scripts/Gen.py: regenerate frontend bindings once with sd-cli generate"
             ),
             scriptTask(
-                "Watch the window with sd-cli",
+                "Watch window bindings",
                 "HotGen.py",
-                detail: "Scripts/HotGen.py: generates the window's code again whenever it changes",
+                detail: "Scripts/HotGen.py: watch Swift windows and regenerate bindings on save",
                 extra: [("isBackground", .bool(true))]
             ),
         ]
         if choices.usesVite {
             tasks.append(scriptTask(
-                "Run the frontend in the browser",
+                "Run frontend in browser",
                 "HotRunFrontend.py",
-                detail: "Scripts/HotRunFrontend.py: Vite's development server, with the page in the browser",
+                detail: "Scripts/HotRunFrontend.py: start Vite dev server and open it in the browser",
                 extra: [("isBackground", .bool(true))]
             ))
         }
@@ -114,14 +114,14 @@ extension ProjectGenerator {
             tasks.append(scriptTask(
                 "Hot run",
                 "HotRun.py",
-                detail: "Scripts/HotRun.py: Vite's development server, and the application with HotReloadable"
+                detail: "Scripts/HotRun.py: start Vite dev server and run the app with HotReloadable"
             ))
         }
         if choices.swiftFormat {
             tasks.append(scriptTask(
                 "Format",
                 "Format.py",
-                detail: "Scripts/Format.py: formats the Swift with swiftformat"
+                detail: "Scripts/Format.py: format Swift sources with swiftformat"
             ))
         }
         let preparation = preparationTasks
@@ -129,7 +129,7 @@ extension ProjectGenerator {
         tasks.append(commandTask(
             "Build for debugging",
             ["swift", "build", "--product", name],
-            detail: "Builds the debug build, for the debugger"
+            detail: "Compile the debug executable for the VS Code debugger"
         ))
         tasks.append(.object([
             ("label", .string("Prepare the debug build")),
@@ -139,8 +139,8 @@ extension ProjectGenerator {
         ]))
         if choices.isHotReloadable {
             tasks.append(.object([
-                ("label", .string("Vite's development server")),
-                ("detail", .string("npm run dev, at http://localhost:5173, which the HotReloadable build shows")),
+                ("label", .string("Vite dev server")),
+                ("detail", .string("Start npm run dev on http://localhost:5173 for HotReloadable builds")),
                 ("type", .string("npm")),
                 ("script", .string("dev")),
                 ("path", .string("FrontendSource")),
@@ -158,15 +158,14 @@ extension ProjectGenerator {
             tasks.append(commandTask(
                 "Build for debugging with hot reload",
                 ["swift", "build", "--product", name, "--traits", "HotReloadable", "--scratch-path", ".build/HotRun"],
-                detail: "Builds the debug build with the HotReloadable trait, in a build directory of its own"
+                detail: "Compile a debug build with the HotReloadable trait in an isolated scratch directory"
             ))
             tasks.append(.object([
                 ("label", .string("Prepare the hot reload build")),
                 ("dependsOrder", .string("sequence")),
-                // The cassette, if the pages go in one, is still packed: a cassette linked into the executable must be
-                // there for it to build.
+                // Linked cassettes still need to be packed so Swift can link the C target.
                 ("dependsOn", .array((preparation.map(Self.label) + [
-                    "Vite's development server",
+                    "Vite dev server",
                     "Build for debugging with hot reload",
                 ]).map { .string($0) })),
                 ("problemMatcher", .array([])),

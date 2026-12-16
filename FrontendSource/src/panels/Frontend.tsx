@@ -60,21 +60,25 @@ export function Frontend(props: { choices: Choices; message?: string }) {
           {vite ? (
             <>
               <p>
-                FrontendSource holds Vite's project. The template's demo is replaced by a counter with ▲ and ▼ whose
-                count lives in Swift, in Sources/{name}/MainWindow.swift.
+                Vite scaffolds the frontend in <code>FrontendSource</code>, replacing the default demo with a ▲/▼
+                counter backed by Swift state in <code>Sources/{name}/MainWindow.swift</code>.
               </p>
               <p>
-                Scripts/BuildFrontend.py compiles the pages into {pages}, and sd-cli generate writes the window's{" "}
-                {typeScript ? "TypeScript" : "JavaScript"} into FrontendSource/src/bridge.
+                <code>Scripts/BuildFrontend.py</code> builds assets into <code>{pages}</code>, and{" "}
+                <code>sd-cli generate</code> writes {typeScript ? "TypeScript" : "JavaScript"} bindings to{" "}
+                <code>FrontendSource/src/bridge</code>.
               </p>
             </>
           ) : (
             <>
               <p>
-                The pages are written by hand, with no build step: a counter with ▲ and ▼ whose count lives in Swift, in
-                Sources/{name}/MainWindow.swift.
+                Plain HTML, CSS, and JavaScript with no build step: a ▲/▼ counter backed by Swift state in{" "}
+                <code>Sources/{name}/MainWindow.swift</code>.
               </p>
-              <p>sd-cli generate writes the window's JavaScript beside them, as MainWindow.js.</p>
+              <p>
+                <code>sd-cli generate</code> writes the window's JavaScript bindings right beside them as{" "}
+                <code>MainWindow.js</code>.
+              </p>
             </>
           )}
         </div>

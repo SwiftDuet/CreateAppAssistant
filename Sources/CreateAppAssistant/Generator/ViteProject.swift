@@ -11,18 +11,18 @@ enum ViteProject {
     /// - Parameter project: The project, which says where the pages go.
     static func options(for project: ProjectGenerator) -> String {
         let destination = project.choices.usesCassette
-            ? "which Scripts/Run.py packs into the cassette"
-            : "which the Swift package copies into its resources"
+            ? "to be packed into the cassette by Scripts/Run.py"
+            : "to be copied into the SwiftPM resource bundle"
         let comment = Text.comment(
-            "The pages go into ../\(project.pagesDirectory), \(destination). Vite doesn't empty that directory, because "
-                + "that would remove its .gitignore: Scripts/BuildFrontend.py does, keeping the .gitignore.",
+            "Build into ../\(project.pagesDirectory) (\(destination)). Keep emptyOutDir false so Vite does not delete "
+                + "its .gitignore; Scripts/BuildFrontend.py cleans the directory while preserving .gitignore.",
             prefix: "  // "
         )
         let server = Text.comment(
-            "`npm run dev` serves the pages at http://localhost:5173"
+            "Serve on http://localhost:5173 (strictPort fails fast instead of picking another port)"
                 + (project.choices.isHotReloadable
-                    ? ", which the application shows with its HotReloadable trait, on that port and no other."
-                    : ", on that port and no other."),
+                    ? ", matching the URL used by the HotReloadable trait."
+                    : "."),
             prefix: "  // "
         )
         return comment + """
@@ -30,7 +30,7 @@ enum ViteProject {
           build: {
             outDir: '../\(project.pagesDirectory)',
             emptyOutDir: false,
-            // The licences of the packages that the pages bundle, which go with them.
+            // Third-party license notices bundled alongside the compiled frontend.
             license: { fileName: 'Licenses.md' },
           },
         
@@ -81,8 +81,7 @@ enum ViteProject {
               let nameRange = text.range(of: #""name": "[^"]*""#, options: .regularExpression) else {
             return nil
         }
-        let description = "The page of \(project.name)'s window. It shows the count that Swift sends and asks to "
-            + "change it."
+        let description = "Web frontend for \(project.name)."
         var replacement = "\"name\": \(Text.quoted(project.npmPackageName))"
         if !text.contains("\"description\"") {
             replacement += ",\n  \"description\": \(Text.quoted(description))"

@@ -33,7 +33,7 @@ final class AssistantWindow: Window {
     private static let cassette: Cassette = {
         guard let url = Bundle.module.url(forResource: "Main", withExtension: "cassette", subdirectory: "Frontend"),
               let cassette = try? Cassette(contentsOf: url) else {
-            fatalError("Main.cassette isn't in the resource bundle: Scripts/Run.py packs it.")
+            fatalError("Main.cassette is missing from the resource bundle. Run Scripts/Run.py to pack it.")
         }
         return cassette
     }()
@@ -85,7 +85,7 @@ final class AssistantWindow: Window {
         Task {
             let start = URL(fileURLWithPath: (current as NSString).expandingTildeInPath, isDirectory: true)
             let dialog = FileDialog.openDirectory
-                .title("Choose where the project goes")
+                .title("Choose project location")
                 .buttonLabel("Choose")
                 .directory(FileManager.default.fileExists(atPath: start.path) ? start : nil)
             if let url = await present(dialog) {
@@ -117,13 +117,13 @@ final class AssistantWindow: Window {
         case .new, .empty:
             break
         case .occupied:
-            throw AssistantError(description: "\(target.path) already has files in it.")
+            throw AssistantError(description: "\(target.path) is not empty.")
         case .file:
-            throw AssistantError(description: "\(target.path) is a file.")
+            throw AssistantError(description: "A file already exists at \(target.path).")
         case .noLocation:
-            throw AssistantError(description: "\(choices.location) isn't a folder.")
+            throw AssistantError(description: "\(choices.location) is not an existing folder.")
         case .invalidName:
-            throw AssistantError(description: "\(choices.name) can't be an application's name.")
+            throw AssistantError(description: "\"\(choices.name)\" is not a valid application name.")
         }
         let generator = generator(for: choices, icon: Data(base64Encoded: icon))
         let environment = environment ?? ToolEnvironment(variables: ProcessInfo.processInfo.environment)

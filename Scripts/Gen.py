@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Runs sd-cli generate once, which generates the TypeScript of the window from its Swift declarations."""
+"""Regenerate TypeScript window bindings once via sd-cli generate."""
 
 import os
 import subprocess
 import sys
 from pathlib import Path
 
-# The scripts work from the project's root, wherever they're started from.
+# Always run from the project root regardless of the caller's working directory.
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 

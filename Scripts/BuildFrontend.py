@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Compiles the frontend, from FrontendSource into Sources/Frontend, which Run.py and Distribute.py pack into the
-cassette.
+"""Build the Vite frontend from FrontendSource into Sources/Frontend.
 
-It generates the TypeScript of the window with sd-cli generate, installs the frontend's dependencies if they're
-missing, empties the destination, keeping its .gitignore, and builds the page with Vite.
+Regenerates TypeScript window bindings with sd-cli generate, installs npm dependencies
+if missing, clears previous build output (preserving .gitignore), and runs `npm run build`.
 """
 
 import os
@@ -12,18 +11,18 @@ import subprocess
 import sys
 from pathlib import Path
 
-# The scripts work from the project's root, wherever they're started from.
+# Always run from the project root regardless of the caller's working directory.
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 source = Path("FrontendSource")
 destination = Path("Sources/Frontend")
 npm = shutil.which("npm")
 if npm is None:
-    sys.exit("npm isn't on the PATH: install Node.js, which has it.")
+    sys.exit("npm was not found on PATH. Install Node.js to build the frontend.")
 
 
 def run(command, cwd="."):
-    """Runs a command, and stops the script if it fails."""
+    """Run a command and exit immediately if it returns a non-zero status."""
     if subprocess.run(command, cwd=cwd).returncode != 0:
         sys.exit(1)
 

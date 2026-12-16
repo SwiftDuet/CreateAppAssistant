@@ -36,8 +36,8 @@ export function Pages(props: { choices: Choices; message?: string }) {
           </vfd-ann>
           <p className="copy">
             {vite
-              ? "The HotReloadable trait shows Vite's development server instead, so edits to the page appear at once."
-              : "Hot reload shows Vite's development server, so it needs a frontend built with Vite."}
+              ? "Enables the HotReloadable trait so the app loads directly from Vite's dev server during development."
+              : "Hot reload uses Vite's dev server, so it requires a Vite-based frontend."}
           </p>
         </div>
       </div>

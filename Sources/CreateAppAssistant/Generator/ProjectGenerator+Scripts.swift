@@ -46,7 +46,7 @@ extension ProjectGenerator {
     private var prelude: String {
         """
         
-        # The scripts work from the project's root, wherever they're started from.
+        # Always run from the project root regardless of the caller's working directory.
         root = Path(__file__).resolve().parent.parent
         os.chdir(root)
         
@@ -65,16 +65,16 @@ extension ProjectGenerator {
         return commands
     }
 
-    /// What `preparation` does, in words, for the docstrings.
+    /// Human-readable description of `preparation` for script docstrings.
     private var preparationDescription: String {
         var steps =
             [
                 choices
-                    .usesVite ? "Compiles the frontend with BuildFrontend.py" :
-                    "Generates the JavaScript of the window with sd-cli generate",
+                    .usesVite ? "Build the frontend with BuildFrontend.py" :
+                    "Generate JavaScript window bindings with sd-cli generate",
             ]
         if choices.usesCassette {
-            steps.append(choices.usesVite ? "packs it into the cassette" : "packs the pages into the cassette")
+            steps.append("pack the cassette")
         }
         return steps.joined(separator: ", ")
     }
@@ -93,16 +93,16 @@ extension ProjectGenerator {
 
     /// `Run.py`: what the build needs, and the debug build.
     var runScript: String {
-        header("\(preparationDescription), and runs the debug build, which has no bundle.", imports: [
+        header("\(preparationDescription), and launch a debug build via swift run.", imports: [
         ]) + prelude + "\n"
             + Self.runAll(preparation + [Self.python(["swift", "run", name])])
     }
 
-    /// `Gen.py`: `sd-cli generate`, once.
+    /// `Gen.py`: run `sd-cli generate` once.
     var genScript: String {
         let language = choices.emitsTypeScript ? "TypeScript" : "JavaScript"
         return header(
-            "Runs sd-cli generate once, which generates the \(language) of the window from its Swift declarations.",
+            "Regenerate \(language) window bindings once from Swift @Exposed declarations.",
             imports: []
         ) + prelude + """
         
@@ -111,12 +111,11 @@ extension ProjectGenerator {
         """
     }
 
-    /// `HotGen.py`: `sd-cli generate`, watching the window's declarations.
+    /// `HotGen.py`: run `sd-cli generate --watch`.
     var hotGenScript: String {
         let language = choices.emitsTypeScript ? "TypeScript" : "JavaScript"
         return header(
-            "Runs sd-cli generate with its watch option, which generates the \(language) of the window again whenever "
-                + "its Swift declarations change.",
+            "Watch Swift window declarations and regenerate \(language) bindings on every save.",
             imports: []
         ) + prelude + """
         
@@ -128,17 +127,17 @@ extension ProjectGenerator {
         """
     }
 
-    /// `Distribute.py`: what the build needs, and `sd-cli bundle` with a profile of `Distribute.yaml`.
+    /// `Distribute.py`: prepare assets and package a distributable with `sd-cli bundle`.
     var distributeScript: String {
-        let docstring = "\(preparationDescription), and runs sd-cli bundle on this project, as a profile of "
-            + "Distribute.yaml says.\n\n    Distribute.py [profile]\n\nWithout a profile, it asks which one to use, among "
-            + "those that this machine can build: Swift doesn't cross-compile."
+        let docstring = "\(preparationDescription), and package a distributable using a profile from "
+            + "Distribute.yaml.\n\n    Distribute.py [profile]\n\nIf no profile is specified, prompts you to choose "
+            + "among the profiles supported on the current OS (Swift does not cross-compile)."
         return header(docstring, imports: ["platform", "re"]) + prelude + #"""
         formats = {"MacOSAppBundle": "Darwin", "WindowsExeFolder": "Windows", "LinuxElfFolder": "Linux"}
         
         
         def read_profiles():
-            """Returns the profiles of Distribute.yaml: name -> (parents, formats that its own keys give)."""
+            """Parse profiles from Distribute.yaml as name -> (parent_names, declared_formats)."""
             profiles = {}
             current = None
             for line in Path("Distribute.yaml").read_text(encoding="utf-8").splitlines():
@@ -155,7 +154,7 @@ extension ProjectGenerator {
         
         
         def platforms_of(name, profiles):
-            """Returns the platforms of the formats that a profile has, its own or inherited."""
+            """Return the set of OS names targeted by a profile, including inherited profiles."""
             parents, own = profiles[name]
             found = {formats[f] for f in own}
             for parent in parents:
@@ -169,7 +168,7 @@ extension ProjectGenerator {
         if len(sys.argv) > 1:
             profile = sys.argv[1]
         elif not buildable:
-            sys.exit(f"No profile of Distribute.yaml makes a distributable on {platform.system()}.")
+            sys.exit(f"No profile in Distribute.yaml targets {platform.system()}.")
         else:
             for number, name in enumerate(buildable, 1):
                 print(f"{number}. {name}")
@@ -184,25 +183,25 @@ extension ProjectGenerator {
         """#
     }
 
-    /// `BuildFrontend.py`: `sd-cli generate`, `npm ci` if needed, and Vite's build into the pages' directory.
+    /// `BuildFrontend.py`: generate bindings, install npm packages if needed, and build with Vite.
     var buildFrontendScript: String {
         let language = choices.emitsTypeScript ? "TypeScript" : "JavaScript"
         let destination = choices.usesCassette
-            ? "which Run.py and Distribute.py pack into the cassette"
-            : "which the Swift package copies into its resources"
-        let docstring = "Compiles the frontend, from FrontendSource into \(pagesDirectory), \(destination).\n\nIt "
-            + "generates the \(language) of the window with sd-cli generate, installs the frontend's dependencies if "
-            + "they're missing, empties the destination, keeping its .gitignore, and builds the pages with Vite."
+            ? "to be packed into the cassette by Run.py and Distribute.py"
+            : "to be copied into the SwiftPM resource bundle"
+        let docstring = "Build the Vite frontend from FrontendSource into \(pagesDirectory) (\(destination)).\n\n"
+            + "Regenerates \(language) window bindings with sd-cli generate, installs npm dependencies if missing, "
+            + "clears previous build output (preserving .gitignore), and runs `npm run build`."
         return header(docstring, imports: ["shutil"]) + prelude + """
         source = Path("FrontendSource")
         destination = Path(\(Text.quoted(pagesDirectory)))
         npm = shutil.which("npm")
         if npm is None:
-            sys.exit("npm isn't on the PATH: install Node.js, which has it.")
+            sys.exit("npm was not found on PATH. Install Node.js to build the frontend.")
         
         
         def run(command, cwd="."):
-            \"\"\"Runs a command, and stops the script if it fails.\"\"\"
+            \"\"\"Run a command and exit immediately if it returns a non-zero status.\"\"\"
             if subprocess.run(command, cwd=cwd).returncode != 0:
                 sys.exit(1)
         
@@ -221,19 +220,19 @@ extension ProjectGenerator {
         """
     }
 
-    /// `HotRunFrontend.py`: Vite's development server, and the page in the browser.
+    /// `HotRunFrontend.py`: start Vite's dev server and open it in the default browser.
     var hotRunFrontendScript: String {
-        var docstring = "Runs Vite's development server, with hot module replacement, and opens the page in the browser."
-            + "\n\nThe server is at http://localhost:5173. Stop it with Ctrl+C. In the browser, the page has no "
-            + "application to talk to."
+        var docstring = "Start the Vite dev server with hot module replacement and open it in your browser."
+            + "\n\nServes at http://localhost:5173 (press Ctrl+C to stop). Note that in a regular browser there is no "
+            + "Swift backend connected."
         if choices.isHotReloadable {
-            docstring += " HotRun.py runs the server with the application, which shows the page instead of the browser."
+            docstring += " Use HotRun.py to run the dev server connected to the native Swift app."
         }
         return header(docstring, imports: ["shutil", "threading", "webbrowser"]) + prelude + """
         source = Path("FrontendSource")
         npm = shutil.which("npm")
         if npm is None:
-            sys.exit("npm isn't on the PATH: install Node.js, which has it.")
+            sys.exit("npm was not found on PATH. Install Node.js to run the dev server.")
         
         if subprocess.run(\(Self.python(generateCommand))).returncode != 0:
             sys.exit(1)
@@ -249,16 +248,14 @@ extension ProjectGenerator {
         """
     }
 
-    /// `HotRun.py`: Vite's development server, and the application with its `HotReloadable` trait.
+    /// `HotRun.py`: start Vite's dev server and run the app with the `HotReloadable` trait.
     var hotRunScript: String {
-        let docstring = "Runs Vite's development server and the application, built with its HotReloadable trait, which "
-            + "shows the page from that server: the page updates as it's edited, with Vite's hot module replacement. "
-            + "The server stops when the application quits."
+        let docstring = "Start the Vite dev server and launch the app with the HotReloadable trait so frontend "
+            + "edits reload live inside the native window. Stops the dev server automatically when the app exits."
         let preparing = choices.distribution == .linked
             ? """
-            # The cassette is linked into the executable, so it must be there for the build to link, even though the
-            # window shows the server's page: BuildFrontend.py, which also runs sd-cli generate, and sd-cli cassette
-            # make it.
+            # Linked cassettes must exist on disk for Swift to link the C target, even when HotReloadable serves
+            # pages from Vite instead. Build the frontend and pack the cassette first.
             for command in (
                 [sys.executable, "Scripts/BuildFrontend.py"],
                 \(Self.python(packCommand ?? [])),
@@ -276,13 +273,13 @@ extension ProjectGenerator {
         source = Path("FrontendSource")
         npm = shutil.which("npm")
         if npm is None:
-            sys.exit("npm isn't on the PATH: install Node.js, which has it.")
+            sys.exit("npm was not found on PATH. Install Node.js to run the dev server.")
         
         \(preparing)
         
         server = subprocess.Popen([npm, "run", "dev", "--", "--clearScreen", "false"], cwd=source)
         try:
-            # The window loads the page as soon as it opens, so the server must answer first.
+            # Wait until Vite is accepting requests before launching the app window.
             for _ in range(100):
                 try:
                     urllib.request.urlopen("http://localhost:5173/")
@@ -290,8 +287,8 @@ extension ProjectGenerator {
                 except OSError:
                     time.sleep(0.1)
             else:
-                sys.exit("Vite's development server didn't start.")
-            # A build directory of its own, so that the trait doesn't make the everyday build start again.
+                sys.exit("Vite's development server failed to start.")
+            # Use a separate scratch path so toggling HotReloadable doesn't invalidate regular builds.
             sys.exit(
                 subprocess.run(
                     ["swift", "run", "--traits", "HotReloadable", "--scratch-path", ".build/HotRun", \(Text
@@ -304,9 +301,9 @@ extension ProjectGenerator {
         """
     }
 
-    /// `Format.py`: swiftformat on the Swift sources.
+    /// `Format.py`: format Swift sources with swiftformat.
     var formatScript: String {
-        header("Formats the Swift sources with swiftformat, as .swiftformat says.", imports: []) + prelude + """
+        header("Format Swift sources with swiftformat using .swiftformat.", imports: []) + prelude + """
         
         sys.exit(subprocess.run(["swiftformat", "Package.swift", "Sources", "Tests"]).returncode)
         
@@ -397,7 +394,7 @@ extension ProjectGenerator {
 
         \(requirements.joined(separator: "\n"))
 
-        SwiftDuet's tool, `sd-cli`, doesn't need installing: the scripts run it with `swift run sd-cli`, which is always the version of SwiftDuet that the project uses. The first time, and after updating SwiftDuet, SwiftPM builds it, which can take a few minutes.
+        No global `sd-cli` installation is needed: every script runs `swift run sd-cli`, which compiles the exact version pinned in `Package.swift`. The first run (and the first run after updating SwiftDuet) takes a minute or two while SwiftPM builds the CLI.
 
         ## Available Scripts
 

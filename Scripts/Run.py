@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Compiles the frontend with BuildFrontend.py, packs it into the cassette, and runs the debug build, which has no
-bundle."""
+"""Build the frontend, pack Main.cassette, and launch a debug build."""
 
 import os
 import subprocess
 import sys
 from pathlib import Path
 
-# The scripts work from the project's root, wherever they're started from.
+# Always run from the project root regardless of the caller's working directory.
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 

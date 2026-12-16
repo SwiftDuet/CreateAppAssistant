@@ -47,18 +47,16 @@ export function Hello(props: { system: SystemReport | null; message?: string }) 
       <div className="hello">
         <div className="intro copy">
           <p>
-            The Create App Assistant makes a new SwiftDuet application: a Swift package with a window, its page in the
-            system's webview, the scripts that run it, and sd-cli bundle's profiles for macOS, Windows and Linux.
+            Create App Assistant scaffolds a complete SwiftDuet project: a Swift package with a native window, web
+            frontend, helper scripts, and <code>sd-cli bundle</code> profiles for macOS, Windows, and Linux.
           </p>
           <p>
-            The map on the right shows every file a project can have; those that the answers add light up as they are
-            given.
+            The project map on the right highlights each directory and file your configuration adds as you go.
           </p>
-          <p>The project is then made step by step, with the output of every program that runs.</p>
+          <p>At the end, the wizard runs every setup command step by step and streams live output.</p>
           {system?.gitHubProblem && (
             <p className="warning">
-              GitHub couldn't be reached ({system.gitHubProblem}), so the project depends on SwiftDuet{" "}
-              {system.swiftDuetVersion}.
+              Could not reach GitHub ({system.gitHubProblem}). Using SwiftDuet {system.swiftDuetVersion} as a fallback.
             </p>
           )}
         </div>

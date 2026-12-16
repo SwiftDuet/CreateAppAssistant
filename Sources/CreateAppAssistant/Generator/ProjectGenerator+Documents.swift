@@ -1,67 +1,64 @@
 extension ProjectGenerator {
     // MARK: README.md
 
-    /// `README.md`: what the project is, its structure, and how to run it.
+    /// `README.md`: project overview, directory layout, and quickstart commands.
     var readme: String {
         let frontend: String
         if let template = choices.viteTemplate {
             let language = choices.typeScript ? "TypeScript" : "JavaScript"
-            frontend = "Its frontend is in \(choices.framework.displayName) and \(language), compiled with Vite from Vite's "
+            frontend = "The frontend uses \(choices.framework.displayName) and \(language), built with Vite from the "
                 + "`\(template)` template"
         }
         else {
-            frontend = "Its frontend is plain HTML and JavaScript, with no build step"
+            frontend = "The frontend is plain HTML, CSS, and JavaScript with no build step"
         }
         let carried = switch choices.distribution {
-        case .files: "carried as loose files in the application's resource bundle"
-        case .cassette: "carried in a cassette, a file in the application's resource bundle"
-        case .linked: "carried in a cassette linked statically into the executable"
+        case .files: "and bundled as loose files in the target's resource bundle"
+        case .cassette: "and packed into a `.cassette` archive in the target's resource bundle"
+        case .linked: "and packed into a cassette linked directly into the executable"
         }
-        // Markdown's paragraphs stay on one line each, as the samples' are.
         var paragraphs = [
             "# \(name)",
-            "\(name) is an application made with [SwiftDuet](https://github.com/SwiftDuet/SwiftDuet): a window with a "
-                + "counter whose count lives in Swift, which its page shows and changes with ▲ and ▼. \(frontend), "
-                + "\(carried).",
+            "\(name) is a native desktop application built with [SwiftDuet](https://github.com/SwiftDuet/SwiftDuet). "
+                + "It opens a window displaying a counter backed by Swift state—use ▲ and ▼ to increment or decrement "
+                + "the value. \(frontend), \(carried).",
         ]
         if choices.isHotReloadable {
             paragraphs.append(
-                "With its `HotReloadable` trait, it shows the frontend from Vite's development server instead, with hot "
-                    + "module replacement: `Scripts/HotRun.py` starts both."
+                "Enable the `HotReloadable` package trait to load the frontend directly from Vite's dev server with "
+                    + "hot module replacement: run `Scripts/HotRun.py` to launch both together."
             )
         }
         if choices.argumentParser {
             paragraphs.append(
-                "It reads its command line with [Swift Argument Parser](https://github.com/apple/swift-argument-parser), "
-                    + "as a package that `swift package init --type tool` makes does: `--count` gives the count that the "
-                    + "counter starts at, `--help` describes the options, and `--version` prints the version. Try "
-                    + "`swift run \(name) --count 10`."
+                "Command-line flags are parsed with [Swift Argument Parser](https://github.com/apple/swift-argument-parser): "
+                    + "pass `--count` to set the initial counter value, `--help` to inspect options, or `--version` "
+                    + "to print the app version (for example, `swift run \(name) --count 10`)."
             )
         }
         paragraphs.append("## Structure")
         paragraphs.append("```text\n" + structure.map { entry in
             entry.note.isEmpty ? entry.path : entry.path.padding(toLength: 33, withPad: " ", startingAt: 0) + entry.note
         }.joined(separator: "\n") + "\n```")
-        var running = "Run it with `Scripts/Run.py`, and make its distributables with `Scripts/Distribute.py`"
+        var running = "Launch a debug build with `Scripts/Run.py`, or package a distributable with `Scripts/Distribute.py`"
         if choices.usesVite || choices.usesCassette {
-            running += ": the repository doesn't have "
-                + (choices.usesVite && choices.usesCassette ? "the compiled pages or the cassette"
-                    : choices.usesVite ? "the compiled pages" : "the cassette")
-                + ", which they make"
+            running += " ("
+                + (choices.usesVite && choices.usesCassette ? "the compiled frontend and packed cassette are"
+                    : choices.usesVite ? "the compiled frontend is" : "the packed cassette is")
+                + " gitignored and generated automatically by those scripts)"
         }
         running += ". "
-        running += "SwiftDuet's tool, `sd-cli`, runs with `swift run sd-cli`, as the scripts run it: it's always the one "
-            + "of the version of SwiftDuet that the project uses, and doesn't need installing."
-        running += " See `Scripts/README.md`."
+        running += "All scripts invoke `swift run sd-cli`, so SwiftPM builds the exact version of `sd-cli` matching your "
+            + "pinned SwiftDuet release with no global installation required. See `Scripts/README.md` for details."
         paragraphs.append(running)
         paragraphs.append(
-            "The organisation follows SwiftDuet's [model project organisation]"
+            "This project follows SwiftDuet's [Model Project Organization]"
                 + "(https://github.com/SwiftDuet/CreateAppAssistant/blob/main/Documentation/ModelProjectOrganization.md)."
         )
         return paragraphs.joined(separator: "\n\n") + "\n"
     }
 
-    /// The entries of the structure in `README.md`: a path, and what it is.
+    /// Directory layout entries rendered in `README.md`.
     private var structure: [(path: String, note: String)] {
         let platforms = [("macOS", choices.macOS), ("Windows", choices.windows), ("Linux", choices.linux)]
             .filter(\.1).map(\.0)
@@ -69,39 +66,39 @@ extension ProjectGenerator {
             ("README.md", ""),
             ("LICENSE", ""),
             ("Package.swift", ""),
-            ("Distribute.yaml", "the profiles of sd-cli bundle, for " + Self.list(platforms)),
+            ("Distribute.yaml", "sd-cli bundle profiles for " + Self.list(platforms)),
         ]
         if choices.swiftFormat {
-            entries.append((".swift-version", "the version of Swift, which swiftformat reads"))
-            entries.append((".swiftformat", "swiftformat's options"))
+            entries.append((".swift-version", "Target Swift version read by swiftformat"))
+            entries.append((".swiftformat", "swiftformat rules"))
         }
         if choices.vsCode {
-            entries.append((".vscode/", "Visual Studio Code's tasks, debugging and settings"))
+            entries.append((".vscode/", "VS Code tasks, launch configs, and settings"))
         }
-        entries.append(("Artwork/Icon/", "the application's icon, Icon.png"))
-        entries.append(("Distributables/", "where sd-cli bundle puts what it makes (not committed)"))
+        entries.append(("Artwork/Icon/", "Application icon (Icon.png)"))
+        entries.append(("Distributables/", "Packaged builds written by sd-cli bundle (gitignored)"))
         entries.append(("Documentation/", ""))
         if choices.usesVite {
             let language = choices.typeScript ? "TypeScript" : "JavaScript"
             let framework = choices.framework == .vanilla ? "" : "\(choices.framework.displayName), "
-            entries.append(("FrontendSource/", "the frontend's project: \(framework)\(language) and Vite"))
+            entries.append(("FrontendSource/", "Vite frontend project (\(framework)\(language))"))
         }
-        entries.append(("\(swiftDirectory)/", "the application"))
+        entries.append(("\(swiftDirectory)/", "Swift application sources"))
         switch (choices.usesVite, choices.distribution) {
         case (true, .files):
             entries.append((
                 "\(swiftDirectory)/Frontend/",
-                "the pages that Vite compiles from FrontendSource (not committed)"
+                "Compiled Vite output served by LocalPage (gitignored)"
             ))
         case (false, .files):
             entries.append((
                 "\(swiftDirectory)/Frontend/",
-                "the pages, and the JavaScript that sd-cli generate generates for the window"
+                "Web pages and generated MainWindow.js bindings"
             ))
         case (_, .cassette):
             entries.append((
                 "\(swiftDirectory)/Frontend/",
-                "Main.cassette, which sd-cli cassette packs from Sources/Frontend (not committed)"
+                "Main.cassette packed from Sources/Frontend (gitignored)"
             ))
         case (_, .linked):
             break
@@ -110,22 +107,22 @@ extension ProjectGenerator {
             entries.append((
                 "Sources/Frontend/",
                 choices.usesVite
-                    ? "the pages that Vite compiles from FrontendSource, which sd-cli cassette packs (not committed)"
-                    : "the pages, which sd-cli cassette packs, and the JavaScript that sd-cli generate generates for the window"
+                    ? "Compiled Vite output packed into Main.cassette (gitignored)"
+                    : "Web pages and generated MainWindow.js bindings packed into Main.cassette"
             ))
         }
         if choices.distribution == .linked {
             entries.append((
                 "Sources/FrontendCassette/",
-                "the cassette target: the cassette and the C file that embeds it (not committed)"
+                "C target holding Main.cassette and its generated C wrapper (gitignored)"
             ))
         }
         entries.append((
             "Sources/SDBundlerMailbox/",
-            "receives the identity that sd-cli bundle writes in AppIdentity.swift"
+            "Receives AppIdentity.swift generated by sd-cli bundle"
         ))
         entries.append(("Tests/\(name)Tests/", ""))
-        entries.append(("Scripts/", "see Scripts/README.md"))
+        entries.append(("Scripts/", "Helper scripts (see Scripts/README.md)"))
         return entries
     }
 
@@ -181,7 +178,7 @@ extension ProjectGenerator {
     /// `Distribute.yaml`: a virtual `Base` with the identity, and a profile for each platform.
     var distributeConfiguration: String {
         var lines: [String?] = [
-            "# The profiles of sd-cli bundle, which makes \(name)'s distributables, with Scripts/Distribute.py or with:",
+            "# Packaging profiles for sd-cli bundle. Run Scripts/Distribute.py or invoke sd-cli directly:",
             "#",
         ]
         if choices.macOS {
@@ -196,20 +193,20 @@ extension ProjectGenerator {
         lines.append("#")
         if choices.usesVite || choices.usesCassette {
             let first = choices.usesVite && choices.usesCassette
-                ? "The pages must be compiled and packed into the cassette first"
-                : choices.usesVite ? "The pages must be compiled first" : "The pages must be packed into the cassette first"
-            lines.append("# \(first), which Scripts/Distribute.py does.")
+                ? "Build the frontend and pack the cassette first"
+                : choices.usesVite ? "Build the frontend first" : "Pack the cassette first"
+            lines.append("# \(first) (Scripts/Distribute.py handles this automatically).")
             lines.append("#")
         }
         lines += [
-            "# Base is virtual: it has no format, and only gives the others what they share.",
+            "# Base is an abstract profile providing metadata inherited by every platform profile.",
             "",
             "Base:",
             "  AppID: \(Self.yamlScalar(choices.appID))",
             "  Name: \(Self.yamlScalar(name))",
             "  Version: 1.0.0",
             choices.author.isEmpty ? nil : "  Copyright: \(Self.yamlScalar("© \(year) \(choices.author)"))",
-            "  # A PNG of 1024 by 1024 pixels, from which each format makes its icon.",
+            "  # 1024x1024 master PNG icon converted automatically for each platform.",
             "  Icon: Artwork/Icon/Icon.png",
         ]
         if choices.macOS {
@@ -231,18 +228,18 @@ extension ProjectGenerator {
         return Text.lines(lines)
     }
 
-    /// The comment that explains a profile's `Packaging`, without its line end.
+    /// Comment explaining a platform profile's `Packaging` mode.
     private static func packagingComment(_ packaging: Packaging, windows: Bool) -> String {
         let text = switch packaging {
         case .system:
-            "Swift's runtime isn't in the folder: the system that runs the application must have it."
+            "Relies on the Swift runtime libraries already installed on the target machine."
         case .copy:
-            windows ? "Swift's DLLs copied beside the executable." : "Swift's shared libraries copied beside the executable."
+            windows ? "Copies the required Swift DLLs alongside the executable." : "Copies the required Swift shared libraries alongside the executable."
         case .static:
-            "Swift's runtime linked into the executable, instead of copied beside it."
+            "Statically links the Swift runtime directly into the executable."
         case .wrappe:
-            "The folder of Packaging: copy packed into one executable with wrappe, which unpacks it into "
-                + (windows ? "the user's local application data." : "~/.local/share.")
+            "Packs the application folder into a single self-extracting executable with wrappe (unpacks into "
+                + (windows ? "the user's LocalAppData directory)." : "~/.local/share).")
         }
         return .init(Text.comment(text).dropLast())
     }
@@ -257,18 +254,18 @@ extension ProjectGenerator {
 
     // MARK: .gitignore
 
-    /// The root's `.gitignore`.
+    /// The root `.gitignore`.
     var gitIgnore: String {
         Text.lines([
-            "# SwiftPM's build, and the state that Xcode keeps for the package",
+            "# SwiftPM build artifacts and Xcode workspace state",
             "/.build",
             "/.swiftpm",
             "Package.resolved",
             "",
-            "# sd-cli bundle's build, beside SwiftPM's",
+            "# sd-cli bundle build cache",
             "/.bundlerBuild",
             "",
-            "# Written by swift-build on Windows beside the package, besides the one in the resource bundle",
+            "# Root Info.plist emitted by swift build on Windows",
             "/Info.plist",
             "",
             ".DS_Store",

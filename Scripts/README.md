@@ -1,18 +1,27 @@
 # Scripts
 
-The scripts need Node.js with `npm`, and Python 3. Run them from anywhere: they work from the project's root.
+Helper scripts for building, running, and packaging Create App Assistant. All scripts automatically switch to the repository root, so you can invoke them from any working directory (for example, `python3 Scripts/Run.py`).
 
-SwiftDuet's tool, `sd-cli`, doesn't need installing: the scripts run it with `swift run sd-cli`, which is always the version of SwiftDuet that the package uses. SwiftPM builds it the first time, and again when SwiftDuet is updated.
+## Prerequisites
 
-| Script | What it does and when to use it |
+- **Swift 6.4** or later
+- **Python 3**
+- **Node.js and `npm`** (for compiling the Vite frontend)
+- **`swiftformat`** (only for `Format.py`)
+
+No global `sd-cli` installation is needed: every script runs `swift run sd-cli`, which compiles the exact version of `sd-cli` pinned by `Package.swift`. The first invocation (and the first run after updating SwiftDuet) takes a minute or two while SwiftPM builds the CLI.
+
+## Available scripts
+
+| Script | Purpose |
 |---|---|
-| `BuildFrontend.py` | Compiles the frontend: generates the TypeScript of the window with `sd-cli generate`, installs the dependencies if they're missing, and builds the page with Vite from `FrontendSource` into `Sources/Frontend`. Use it after changing the frontend. |
-| `HotRunFrontend.py` | Runs Vite's development server, with hot module replacement, and opens the page in the browser, where a stand-in for the application, `FrontendSource/src/bridge/mock.ts`, answers for it. Use it to work on the page alone. |
-| `HotRun.py` | Runs Vite's development server and the application, built with its `HotReloadable` trait, which shows the page from that server. Use it to work on the page and the application together. |
-| `Gen.py` | Runs `sd-cli generate` once, which generates the TypeScript of the window from its Swift declarations. Use it after changing them, when `HotGen.py` isn't running. |
-| `HotGen.py` | Runs `sd-cli generate` with its watch option, which generates the TypeScript again whenever the window's Swift declarations change. Leave it running while you edit them. |
-| `Run.py` | Runs `BuildFrontend.py`, packs `Sources/Frontend` into the cassette with `sd-cli cassette pack`, and runs the debug build, which has no bundle. Use it to try the application as it'll be distributed, with the page in a cassette. |
-| `Distribute.py [profile]` | Does what `Run.py` does before running, and then runs `sd-cli bundle` on this project, into `Distributables`. Without a profile, it asks which one to use, among those of `Distribute.yaml` that this machine can build, because Swift doesn't cross-compile. |
-| `Format.py` | Formats the Swift sources with `swiftformat`, as `.swiftformat` says. |
+| `BuildFrontend.py` | Regenerates TypeScript window bindings via `sd-cli generate`, installs npm dependencies if missing, and builds `FrontendSource/` with Vite into `Sources/Frontend/`. |
+| `HotRunFrontend.py` | Starts Vite's dev server with HMR and opens the UI in your browser using the mock backend (`FrontendSource/src/bridge/mock.ts`) for standalone frontend work. |
+| `HotRun.py` | Starts Vite's dev server and runs the app with `--traits HotReloadable` so frontend changes reload live inside the native window. |
+| `Gen.py` | Runs `sd-cli generate` once to update TypeScript bindings from Swift `@Exposed` declarations. |
+| `HotGen.py` | Runs `sd-cli generate --watch` to keep TypeScript bindings updated automatically while editing Swift files. |
+| `Run.py` | Runs `BuildFrontend.py`, packs `Sources/Frontend/` into `Sources/CreateAppAssistant/Frontend/Main.cassette`, and launches a debug build via `swift run`. |
+| `Distribute.py [profile]` | Prepares the frontend and cassette, then runs `sd-cli bundle` into `Distributables/`. If `[profile]` is omitted, prompts you to select from the profiles in `Distribute.yaml` supported on the current OS. |
+| `Format.py` | Formats `Package.swift`, `Sources/`, and `Tests/` with `swiftformat` using `.swiftformat`. |
 
-The cassette, `Sources/CreateAppAssistant/Frontend/Main.cassette`, and the compiled page aren't committed, so the application doesn't start until `Run.py` or `Distribute.py` has made them.
+> **Note:** Both the compiled frontend (`Sources/Frontend/`) and `Sources/CreateAppAssistant/Frontend/Main.cassette` are gitignored. Run `Scripts/Run.py` or `Scripts/Distribute.py` before invoking `swift build` or `swift run` directly.

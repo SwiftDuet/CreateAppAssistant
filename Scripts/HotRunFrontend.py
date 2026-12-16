@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Runs Vite's development server, with hot module replacement, and opens the page in the browser.
+"""Start the Vite dev server with HMR and open the UI in the default browser.
 
-The server is at http://localhost:5173. Stop it with Ctrl+C. In the browser, the page talks to a stand-in for the
-application, src/bridge/mock.ts, which makes up a machine and pretends to create projects. HotRun.py runs the server
-with the application, which shows the page instead of the browser.
+Serves at http://localhost:5173 (press Ctrl+C to stop). In a regular browser, the page
+uses the mock backend in src/bridge/mock.ts. Use HotRun.py to run against the real Swift app.
 """
 
 import os
@@ -14,13 +13,13 @@ import threading
 import webbrowser
 from pathlib import Path
 
-# The scripts work from the project's root, wherever they're started from.
+# Always run from the project root regardless of the caller's working directory.
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 source = Path("FrontendSource")
 npm = shutil.which("npm")
 if npm is None:
-    sys.exit("npm isn't on the PATH: install Node.js, which has it.")
+    sys.exit("npm was not found on PATH. Install Node.js to run the dev server.")
 
 generate = ["swift", "run", "sd-cli", "generate", "Sources/CreateAppAssistant", "-e", "ts", "-r", "."]
 if subprocess.run(generate).returncode != 0:

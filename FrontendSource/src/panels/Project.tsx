@@ -47,7 +47,7 @@ export function Project(props: {
             <Field
               label="Author"
               value={choices.author}
-              placeholder="Who holds the copyright"
+              placeholder="Copyright holder name"
               onChange={(author) => props.update({ author }, "author")}
               onEnter={props.next}
             />
@@ -57,7 +57,7 @@ export function Project(props: {
             <Field
               label="Location"
               value={choices.location}
-              placeholder="The folder of the project"
+              placeholder="Parent directory for the project"
               onChange={(location) => props.update({ location }, "location")}
               onEnter={props.next}
             />
@@ -86,22 +86,22 @@ export function Project(props: {
           </div>
           <div className="problems">
             <div className="problem-lamps">
-              <vfd-lamp ink="red" on={!nameValid || state === "invalidName"} label="The name can't be the project's">
+              <vfd-lamp ink="red" on={!nameValid || state === "invalidName"} label="Invalid or reserved app name">
                 INVALID NAME
               </vfd-lamp>
-              <vfd-lamp ink="red" on={!isValidAppID(choices.appID)} label="The app ID isn't reverse DNS">
+              <vfd-lamp ink="red" on={!isValidAppID(choices.appID)} label="App ID must use reverse-DNS format">
                 INVALID APP ID
               </vfd-lamp>
-              <vfd-lamp ink="red" on={state === "noLocation"} label="The location isn't a folder">
+              <vfd-lamp ink="red" on={state === "noLocation"} label="Location is not an existing directory">
                 NOT A FOLDER
               </vfd-lamp>
-              <vfd-lamp ink="red" on={taken} label="The folder already has files">
+              <vfd-lamp ink="red" on={taken} label="Destination folder is not empty">
                 FOLDER NOT EMPTY
               </vfd-lamp>
-              <vfd-lamp ink="amber" on={choices.appID.startsWith("com.example.")} label="The app ID is an example">
+              <vfd-lamp ink="amber" on={choices.appID.startsWith("com.example.")} label="Using placeholder com.example.* app ID">
                 EXAMPLE APP ID
               </vfd-lamp>
-              <vfd-lamp ink="amber" on={!choices.author.trim()} label="There is no author for the copyright">
+              <vfd-lamp ink="amber" on={!choices.author.trim()} label="No author specified for copyright notice">
                 NO AUTHOR
               </vfd-lamp>
             </div>

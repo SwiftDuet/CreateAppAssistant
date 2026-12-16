@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Compiles the frontend, packs it into the cassette, and runs sd-cli bundle on this project, as a profile of
-Distribute.yaml says.
+"""Build the frontend, pack Main.cassette, and package a distributable with sd-cli bundle.
 
     Distribute.py [profile]
 
-Without a profile, it asks which one to use, among those that this machine can build: Swift doesn't cross-compile.
+If no profile is specified, prompts you to choose among the profiles in Distribute.yaml
+that can be built on the current OS (Swift does not cross-compile).
 """
 
 import os
@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-# The scripts work from the project's root, wherever they're started from.
+# Always run from the project root regardless of the caller's working directory.
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 pack = [
@@ -25,7 +25,7 @@ formats = {"MacOSAppBundle": "Darwin", "WindowsExeFolder": "Windows", "LinuxElfF
 
 
 def read_profiles():
-    """Returns the profiles of Distribute.yaml: name -> (parents, formats that its own keys give)."""
+    """Parse profiles from Distribute.yaml as name -> (parent_names, declared_formats)."""
     profiles = {}
     current = None
     for line in (root / "Distribute.yaml").read_text().splitlines():
@@ -42,7 +42,7 @@ def read_profiles():
 
 
 def platforms_of(name, profiles):
-    """Returns the platforms of the formats that a profile has, its own or inherited."""
+    """Return the set of OS names targeted by a profile, including inherited profiles."""
     parents, own = profiles[name]
     found = {formats[f] for f in own}
     for parent in parents:
@@ -56,7 +56,7 @@ buildable = [n for n in profiles if platform.system() in platforms_of(n, profile
 if len(sys.argv) > 1:
     profile = sys.argv[1]
 elif not buildable:
-    sys.exit(f"No profile of Distribute.yaml makes a distributable on {platform.system()}.")
+    sys.exit(f"No profile in Distribute.yaml targets {platform.system()}.")
 else:
     for number, name in enumerate(buildable, 1):
         print(f"{number}. {name}")
