@@ -76,7 +76,7 @@ export function Extras(props: { choices: Choices; system: SystemReport | null; m
       <Prompt text={questions.extras} message={props.message} />
       <div className="extras">
         <Block title="License" aside={<OnOff on={choices.licence !== "reserved"} />}>
-          <vfd-dots cols={11} rows={1} pitch={4} dot="round" text={licence.legend} />
+          <vfd-dots cols={23} rows={1} pitch={4.13} dot="round" text={licence.legend} />
           <p className="copy">{licence.note}</p>
         </Block>
         <Block title="swiftformat" aside={<Found system={system} id="swiftFormat" />}>
