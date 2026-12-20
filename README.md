@@ -23,7 +23,7 @@ Distribute.yaml                         sd-cli bundle profiles for macOS, Window
 .swift-version, .swiftformat            Swift version and swiftformat configuration
 Artwork/Icon/                           Application icon (Icon.png)
 Distributables/                         Packaged release outputs from sd-cli bundle (gitignored)
-.github/workflows/Release.yml           CI workflow that attaches macOS, Windows, and Linux zips to releases
+.github/workflows/Release.yml           CI workflow that attaches Windows and Linux zips to releases
 .claude/skills/release-notes/           Claude Code skill for drafting release notes
 Documentation/                          Model Project Organization specification
 FrontendSource/                         Frontend project (React, TypeScript, Vite, Fósforo VFD)
@@ -44,6 +44,8 @@ Compiled frontend assets and `Main.cassette` are not checked into Git. Use the h
 - `python3 Scripts/Distribute.py [profile]` — Builds the frontend, packs the cassette, and packages a distributable into `Distributables/`.
 - `python3 Scripts/HotRun.py` — Runs the Vite dev server alongside the app with `--traits HotReloadable`.
 - `python3 Scripts/HotRunFrontend.py` — Opens the UI in a regular browser backed by a mock bridge (`FrontendSource/src/bridge/mock.ts`).
+
+The `Mac` profile is signed with a Developer ID certificate, notarised and put in a disk image on the maintainer's Mac rather than by the CI. It reads two environment variables: `DEVELOPER_ID_APPLICATION`, the certificate's name in the keychain, such as `Developer ID Application: Name (TEAMID)`, and `NOTARYTOOL_PROFILE`, the profile made with `xcrun notarytool store-credentials`.
 
 ## Testing
 

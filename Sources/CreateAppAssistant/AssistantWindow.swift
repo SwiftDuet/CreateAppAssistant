@@ -53,7 +53,7 @@ final class AssistantWindow: Window {
             title: "Create App Assistant",
             size: Size(width: 1000, height: 600),
             position: .center,
-            configuration: .normal.resizable(false)
+            configuration: .normal.resizable(false).backgroundColor("#030504")
         )
         check()
     }

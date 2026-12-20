@@ -14,6 +14,9 @@ final class AppDelegate: DesktopDelegate {
 struct CreateAppAssistant {
     @MainActor
     static func main() {
+        #if os(Linux)
+        Desktop.Linux.disableTransparentHugePages()
+        #endif
         Desktop.shared.delegate = AppDelegate()
         Desktop.shared.run()
     }
