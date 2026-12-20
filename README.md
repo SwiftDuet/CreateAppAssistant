@@ -45,7 +45,7 @@ Compiled frontend assets and `Main.cassette` are not checked into Git. Use the h
 - `python3 Scripts/HotRun.py` — Runs the Vite dev server alongside the app with `--traits HotReloadable`.
 - `python3 Scripts/HotRunFrontend.py` — Opens the UI in a regular browser backed by a mock bridge (`FrontendSource/src/bridge/mock.ts`).
 
-The `Mac` profile is signed with a Developer ID certificate, notarised and put in a disk image on the maintainer's Mac rather than by the CI. It reads two environment variables: `DEVELOPER_ID_APPLICATION`, the certificate's name in the keychain, such as `Developer ID Application: Name (TEAMID)`, and `NOTARYTOOL_PROFILE`, the profile made with `xcrun notarytool store-credentials`.
+The `Mac` profile is signed with a Developer ID certificate, notarised and put in a disk image on the maintainer's Mac rather than by the CI. It reads two environment variables: `DEVELOPER_ID_APPLICATION`, the certificate's name in the keychain, such as `Developer ID Application: Name (TEAMID)`, and `NOTARYTOOL_PROFILE`, the profile made with `xcrun notarytool store-credentials`. The `MacInternal` profile, from which `Mac` inherits, makes only the application bundle, with the ad-hoc signature that the linker gives it, which runs on the Mac it was made on, and reads no environment variable.
 
 ## Testing
 

@@ -1,8 +1,9 @@
 # The profiles of sd-cli bundle, which makes the Create App Assistant's distributables, with Scripts/Distribute.py or with:
 #
-#     swift run sd-cli bundle -p Mac -o Distributables      # on macOS
-#     swift run sd-cli bundle -p Windows -o Distributables  # on Windows
-#     swift run sd-cli bundle -p Linux -o Distributables    # on Linux
+#     swift run sd-cli bundle -p Mac -o Distributables          # on macOS
+#     swift run sd-cli bundle -p MacInternal -o Distributables  # on macOS, for this Mac only
+#     swift run sd-cli bundle -p Windows -o Distributables      # on Windows
+#     swift run sd-cli bundle -p Linux -o Distributables        # on Linux
 #
 # The cassette must be packed first, which Scripts/Distribute.py does.
 #
@@ -11,21 +12,16 @@
 Base:
   AppID: org.swiftduet.createappassistant
   Name: Create App Assistant
-  # The latest git tag, without its v, as in 0.1.0: the release's, when it's made from the release's tag.
   Version: "#GitTag"
   Copyright: © 2026 Rui Nelson Carneiro
-  # A PNG of 1024 by 1024 pixels, from which each format makes its icon.
   Icon: Artwork/Icon/Icon.png
 
-# Made on the maintainer's Mac, not by the CI: signed with a Developer ID certificate, notarised and stapled, in a disk
-# image, itself signed, notarised and stapled, named as Release.yml names the others' zips, for adding it to the
-# release by hand. Two environment variables give what belongs to the maintainer's Mac:
-#
-#     DEVELOPER_ID_APPLICATION  the certificate in the keychain, as in "Developer ID Application: Name (TEAMID)"
-#     NOTARYTOOL_PROFILE        the profile that xcrun notarytool store-credentials made
-"Mac: Base":
+"MacInternal: Base":
   MacOSAppBundle:
     Category: public.app-category.developer-tools
+
+"Mac: MacInternal":
+  MacOSAppBundle:
     Distribution: DeveloperID
     Signature:
       Identity: ($DEVELOPER_ID_APPLICATION)
