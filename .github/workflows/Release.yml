@@ -1,8 +1,9 @@
 # When a release is published on GitHub, makes the application's distributables with sd-cli bundle, one for each profile
 # of Distribute.yaml that this workflow names, each on the platform it's for, since Swift doesn't cross-compile, and
 # adds each to the release as a zip, named after the repository, the profile and the release's tag, as in
-# CreateAppAssistant-Mac-0.2.0.zip. The release, its tag, title and notes, is made by hand; the workflow only adds
-# the zips, and replaces those of the same name when it runs again.
+# CreateAppAssistant-Windows-0.2.0.zip. The release, its tag, title and notes, is made by hand; the workflow only adds
+# the zips, and replaces those of the same name when it runs again. The Mac profile isn't here: it's signed and
+# notarised on the maintainer's Mac, whose sd-cli bundle puts it in a disk image with the same kind of name, and added by hand.
 
 name: Release
 
@@ -27,8 +28,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - profile: Mac
-            runner: macos-26
           - profile: Windows
             runner: windows-2025
           - profile: Linux
@@ -100,11 +99,6 @@ jobs:
       # the whole directory.
       - name: Leave out the .gitignore
         run: rm -f Distributables/.gitignore
-
-      # ditto keeps the bundle's symbolic links, permissions and extended attributes.
-      - name: Zip the distributable
-        if: runner.os == 'macOS'
-        run: ditto -c -k --sequesterRsrc Distributables "${{ steps.zip.outputs.name }}"
 
       - name: Zip the distributable
         if: runner.os == 'Windows'
