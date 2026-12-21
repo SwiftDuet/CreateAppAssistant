@@ -113,7 +113,7 @@ The notes have this form, without the sections that are left out:
 
 ## Installation
 
-The executables aren't signed or notarised, so macOS and Windows block them the first time they're opened.
+The Mac disk image is signed with a Developer ID and notarised. The Windows and Linux executables aren't signed, so Windows blocks them the first time they're opened.
 ```
 
 The Installation section only warns: its readers are developers, who know what to do, so it gives no instructions.
@@ -138,4 +138,4 @@ gh release upload <tag> Distributables/CreateAppAssistant-Mac-<tag>.dmg --clobbe
 git switch -
 ```
 
-Then `gh release view <tag> --json assets --jq '.assets[].name'` lists `CreateAppAssistant-Mac-<tag>.dmg`, `CreateAppAssistant-Windows-<tag>.zip` and `CreateAppAssistant-Linux-<tag>.zip`.
+Then `gh release view <tag> --json assets --jq '.assets[].name'` lists `CreateAppAssistant-Mac-<tag>.dmg`, and the zips that `RunBundler.yml` names after the profile, the architecture for Linux, the tag and the commit: `CreateAppAssistant-Windows-<tag>-<commit>.zip`, `CreateAppAssistant-Linux-x86_64-<tag>-<commit>.zip` and `CreateAppAssistant-Linux-aarch64-<tag>-<commit>.zip`.
