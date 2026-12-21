@@ -98,6 +98,15 @@ export function installMock() {
     if (choices.swiftFormat) files.push(".swift-version", ".swiftformat", "Scripts/Format.py")
     if (choices.vsCode) files.push(".vscode/tasks.json", ".vscode/launch.json")
     if (choices.initialisesGit) files.push(".git/HEAD")
+    const skills = {
+      none: [],
+      claudeCode: [".claude/skills"],
+      others: [".agents/skills"],
+      both: [".claude/skills", ".agents/skills"],
+    }[choices.agentSkills]
+    for (const directory of skills)
+      for (const skill of ["swiftduet-authoring", "swiftduet-project", "swiftduet-troubleshoot"])
+        files.push(`${directory}/${skill}/SKILL.md`)
     const commands = [
       ...(choices.initialisesGit ? ["git init"] : []),
       ...(vite
@@ -107,19 +116,21 @@ export function installMock() {
           ]
         : []),
       "swift package resolve",
+      ...(skills.length ? [`copy .build/checkouts/SwiftDuet/skills to ${skills.join(" and ")}`] : []),
       `swift run sd-cli generate Sources/${name} -e ${vite && choices.typeScript ? "ts" : "js"} -r .`,
     ]
     return { root: inspect(choices).path, files: files.sort(), commands, swiftDuetVersion: "0.6.0" }
   }
 
   function create(choices: Choices) {
-    const order: StepID[] = ["files", "git", "vite", "npm", "resolve", "bridge"]
+    const order: StepID[] = ["files", "git", "vite", "npm", "resolve", "skills", "bridge"]
     const applies: Record<StepID, boolean> = {
       files: true,
       git: choices.initialisesGit,
       vite: choices.framework !== "plain",
       npm: choices.framework !== "plain",
       resolve: true,
+      skills: choices.agentSkills !== "none",
       bridge: true,
     }
     let creation: Creation = {

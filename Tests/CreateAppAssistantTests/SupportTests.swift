@@ -153,3 +153,55 @@ struct JSONTextTests {
         #expect(parsed["b"] as? String == "first \"quoted\" \\ back")
     }
 }
+
+struct SkillsCopyTests {
+    /// Makes a directory and its files read-only, as SwiftPM leaves its checkouts, or writable again.
+    private func setReadOnly(_ readOnly: Bool, _ urls: [URL]) throws {
+        for url in urls {
+            var isDirectory: ObjCBool = false
+            FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
+            let permissions = isDirectory.boolValue ? (readOnly ? 0o555 : 0o755) : (readOnly ? 0o444 : 0o644)
+            try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: url.path)
+        }
+    }
+
+    @Test func copiesTheSkillsAsWritableFiles() throws {
+        let manager = FileManager.default
+        let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let source = root.appendingPathComponent(ProjectGenerator.skillsCheckout)
+        let skill = source.appendingPathComponent("swiftduet-project")
+        let references = skill.appendingPathComponent("references")
+        try manager.createDirectory(at: references, withIntermediateDirectories: true)
+        try Data("# Project\n".utf8).write(to: skill.appendingPathComponent("SKILL.md"))
+        try Data("# Compliance\n".utf8).write(to: references.appendingPathComponent("compliance.md"))
+        let readOnly = [
+            references.appendingPathComponent("compliance.md"),
+            skill.appendingPathComponent("SKILL.md"),
+            references,
+            skill,
+            source,
+        ]
+        try setReadOnly(true, readOnly)
+        defer {
+            try? setReadOnly(false, readOnly.reversed())
+            try? manager.removeItem(at: root)
+        }
+
+        let destination = root.appendingPathComponent(".claude/skills")
+        let skills = try ProjectCreator.copyTree(source, to: destination, in: root) { _ in }
+
+        #expect(skills == 1)
+        let copied = destination.appendingPathComponent("swiftduet-project/references/compliance.md")
+        #expect(try String(contentsOf: copied, encoding: .utf8) == "# Compliance\n")
+        for url in [
+            copied,
+            destination.appendingPathComponent("swiftduet-project/SKILL.md"),
+            destination.appendingPathComponent("swiftduet-project/references"),
+            destination.appendingPathComponent("swiftduet-project"),
+        ] {
+            #expect(manager.isWritableFile(atPath: url.path), "\(url.path)")
+        }
+        // The copy can be removed as any other file of the project.
+        try manager.removeItem(at: destination)
+    }
+}

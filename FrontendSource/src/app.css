@@ -500,6 +500,86 @@ vfd-arc.dial-ring {
   border-top: 1px solid rgba(140, 156, 151, 0.22);
 }
 
+/* Agent skills */
+
+.skills {
+  display: flex;
+  flex-direction: column;
+  height: 318px;
+}
+
+/* The circuit in the middle of the room above the choice. */
+.skills-circuit {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* A legend printed under the middle of its box. */
+.skills-flow .silk.centred {
+  text-anchor: middle;
+}
+
+/* While a branch is lit, its three chevrons light one at a time, in the direction of the copy: three frames over
+   shapes already on the glass, each lit at once and gone with the decay. */
+.skills-flow .chevrons polygon {
+  fill: var(--phosphor-ghost);
+  transition: fill var(--timing-decay) linear;
+}
+
+.skills-flow .chevrons.on polygon {
+  animation: skills-chase 960ms steps(1, end) infinite;
+}
+
+.skills-flow .chevrons.on polygon:nth-child(2) {
+  animation-delay: 320ms;
+}
+
+.skills-flow .chevrons.on polygon:nth-child(3) {
+  animation-delay: 640ms;
+}
+
+@keyframes skills-chase {
+  0% {
+    fill: var(--phosphor);
+    filter: drop-shadow(0 0 3px var(--phosphor-halo));
+  }
+  33.33% {
+    fill: var(--phosphor-ghost);
+    filter: none;
+  }
+}
+
+/* Without movement, the chevrons of a lit branch stay lit. */
+@media (prefers-reduced-motion: reduce) {
+  .skills-flow .chevrons.on polygon {
+    animation: none;
+    fill: var(--phosphor);
+  }
+}
+
+.skills-choice {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: start;
+  column-gap: 26px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(140, 156, 151, 0.25);
+}
+
+.skills-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* The longest note takes two lines: each keeps their room, so that nothing below moves. */
+.skills-note {
+  height: 32px;
+}
+
 /* Extras */
 
 .extras {

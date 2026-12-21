@@ -16,6 +16,8 @@ import { ProjectMap } from "./components/ProjectMap"
 import { Deck } from "./components/vfd"
 import { iconPNG } from "./icon"
 import {
+  agentSkillsDetails,
+  agentSkillsOptions,
   cycle,
   defaultChoices,
   distributionLegends,
@@ -39,6 +41,7 @@ import { Pages } from "./panels/Pages"
 import { Platforms } from "./panels/Platforms"
 import { Project } from "./panels/Project"
 import { Review } from "./panels/Review"
+import { Skills } from "./panels/Skills"
 import type { Ink } from "./vfd"
 
 /** The LED of a key that shows whether something is on. */
@@ -214,6 +217,7 @@ export function App() {
             <Frontend choices={choices} message={say("frontend")} />
             <Pages choices={choices} message={say("pages")} />
             <Platforms choices={choices} system={system} update={update} message={say("platforms")} />
+            <Skills choices={choices} message={say("skills")} />
             <Extras choices={choices} system={system} message={say("extras")} />
             <Review choices={choices} plan={plan} ink={ink} message={say("review")} />
             <Build creation={creation} output={output} name={choices.name} />
@@ -271,6 +275,16 @@ export function App() {
               onpress={() => update({ windows: !choices.windows })}
             />
             <vfd-key label="Linux" led={bankLED(choices.linux)} onpress={() => update({ linux: !choices.linux })} />
+          </div>
+          <div className="vfd-keys bank-row" data-pitch="">
+            {agentSkillsOptions.map((agentSkills) => (
+              <vfd-key
+                key={agentSkills}
+                label={agentSkillsDetails[agentSkills].key}
+                led={bankLED(choices.agentSkills === agentSkills)}
+                onpress={() => update({ agentSkills })}
+              />
+            ))}
           </div>
           <div className="vfd-keys bank-row" data-pitch="">
             <vfd-key label="License" onpress={() => update({ licence: cycle(licences, choices.licence) })} />

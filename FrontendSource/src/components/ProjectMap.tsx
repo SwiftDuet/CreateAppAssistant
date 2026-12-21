@@ -31,6 +31,15 @@ function lines(choices: Choices, plan: Plan | null): Line[] {
     { depth: 1, tokens: [file("README.md"), file("LICENSE"), file("Package.swift")] },
     { depth: 1, tokens: [file("Distribute.yaml"), file(".gitignore"), directory(".git/")] },
     { depth: 1, tokens: [file(".swift-version"), file(".swiftformat"), directory(".vscode/")] },
+    {
+      depth: 1,
+      tokens: [
+        directory(".claude/"),
+        file("skills", ".claude/skills"),
+        directory(".agents/"),
+        file("skills", ".agents/skills"),
+      ],
+    },
     { depth: 1, tokens: [directory("Artwork/"), file("Icon/Icon.png", "Artwork/Icon/Icon.png")] },
     { depth: 1, tokens: [directory("Distributables/"), directory("Documentation/")] },
     {
@@ -101,9 +110,9 @@ export function ProjectMap(props: { choices: Choices; plan: Plan | null }) {
         {lines(props.choices, props.plan).map((line, index) => (
           <div key={index} className="map-line" style={{ paddingLeft: line.depth * 14 }}>
             {line.depth > 0 && <span className="map-branch" aria-hidden="true" />}
-            {line.tokens.map((token) => (
+            {line.tokens.map((token, position) => (
               <span
-                key={token.text}
+                key={position}
                 className={"token" + (token.lit ? " on" : "") + (token.directory ? " directory" : "")}
               >
                 {token.text}

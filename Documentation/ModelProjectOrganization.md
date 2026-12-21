@@ -75,6 +75,15 @@ Sources/FrontendCassette/.gitignore  Always present (ignores *.cassette and *.ca
 .swiftformat    Formatting rules
 ```
 
+## Optional: agent skills
+
+SwiftDuet's agent skills, copied from the package's checkout (`.build/checkouts/SwiftDuet/skills`) after `swift package resolve`. SwiftPM leaves the checkout read-only, so the copies are new files with the usual permissions, which can be edited and committed.
+
+```text
+.claude/skills/  Skills read by Claude Code
+.agents/skills/  Skills read by Codex, GitHub Copilot, Agy, OpenCode and other agents
+```
+
 ## Optional: `sd-cli bundle`
 
 ```text

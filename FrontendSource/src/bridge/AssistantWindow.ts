@@ -56,7 +56,7 @@ export interface Step {
 }
 
 /** The steps of creating a project, in order. */
-export type StepID = "files" | "git" | "vite" | "npm" | "resolve" | "bridge"
+export type StepID = "files" | "git" | "vite" | "npm" | "resolve" | "skills" | "bridge"
 
 /** Where a step is. */
 export type StepStatus = "pending" | "running" | "done" | "skipped" | "failed"
@@ -106,6 +106,8 @@ export interface Choices {
   readonly linuxPackaging: Packaging
   /** What kind of application it is. */
   readonly category: Category
+  /** Which agents find SwiftDuet's agent skills in the project. */
+  readonly agentSkills: AgentSkills
   /** The licence of the project's code. */
   readonly licence: Licence
   /** Whether the project formats its Swift with swiftformat. */
@@ -130,6 +132,12 @@ export type Packaging = "system" | "copy" | "static" | "wrappe"
 
 /** What kind of application it is, for the App Store's category on macOS and the desktop's menu on Linux. */
 export type Category = "utilities" | "developerTools" | "productivity" | "graphics" | "education" | "games" | "music" | "video"
+
+/**
+ * Which agents find SwiftDuet's agent skills in the project: the assistant copies them from SwiftDuet's checkout into
+ * the directory that each reads.
+ */
+export type AgentSkills = "none" | "claudeCode" | "others" | "both"
 
 /** The licence of the project's code. */
 export type Licence = "mit" | "apache" | "reserved"

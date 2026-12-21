@@ -99,6 +99,28 @@ enum Licence: String, Codable, CaseIterable, Sendable {
     case reserved
 }
 
+/// Which agents find SwiftDuet's agent skills in the project: the assistant copies them from SwiftDuet's checkout into
+/// the directory that each reads.
+enum AgentSkills: String, Codable, CaseIterable, Sendable {
+    case none
+    /// Claude Code, which reads `.claude/skills`.
+    case claudeCode
+    /// The agents that read `.agents/skills`, such as Codex, GitHub Copilot, Agy and OpenCode.
+    case others
+    /// Both.
+    case both
+
+    /// The directories that the skills are copied into, relative to the project's directory.
+    var directories: [String] {
+        switch self {
+        case .none: []
+        case .claudeCode: [".claude/skills"]
+        case .others: [".agents/skills"]
+        case .both: [".claude/skills", ".agents/skills"]
+        }
+    }
+}
+
 /// Everything that the assistant asks, as the page sends it.
 struct Choices: Codable, Equatable, Sendable {
     /// The application's name, which names the package, its executable and its module, so it's a Swift identifier.
@@ -131,6 +153,8 @@ struct Choices: Codable, Equatable, Sendable {
     var linuxPackaging: Packaging
     /// What kind of application it is.
     var category: Category
+    /// Which agents find SwiftDuet's agent skills in the project.
+    var agentSkills: AgentSkills
     /// The licence of the project's code.
     var licence: Licence
     /// Whether the project formats its Swift with swiftformat.

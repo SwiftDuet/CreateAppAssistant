@@ -114,6 +114,8 @@ enum StepID: String, Codable, CaseIterable, Sendable {
     case npm
     /// Resolves the package's dependencies, SwiftDuet among them.
     case resolve
+    /// Copies SwiftDuet's agent skills from its checkout into the directories that the agents read.
+    case skills
     /// Generates the window's code for the page with `swift run sd-cli generate`, which builds SwiftDuet's tool first.
     case bridge
 }
