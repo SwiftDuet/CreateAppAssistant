@@ -138,12 +138,21 @@ extension ProjectGenerator {
             ("problemMatcher", .array([])),
         ]))
         if choices.isHotReloadable {
+            let manager = choices.packageManager
+            let dev = manager.script("dev")
             tasks.append(.object([
                 ("label", .string("Vite dev server")),
-                ("detail", .string("Start npm run dev on http://localhost:5173 for HotReloadable builds")),
-                ("type", .string("npm")),
-                ("script", .string("dev")),
-                ("path", .string("FrontendSource")),
+                ("detail", .string(
+                    "Start \(([manager.program] + dev).joined(separator: " ")) on http://localhost:5173 for HotReloadable builds"
+                )),
+            ] + (manager == .npm
+                ? [("type", .string("npm")), ("script", .string("dev")), ("path", .string("FrontendSource"))]
+                : [
+                    ("type", .string("process")),
+                    ("command", .string(manager.program)),
+                    ("args", .array(dev.map { .string($0) })),
+                    ("options", .object([("cwd", .string("${workspaceFolder}/FrontendSource"))])),
+                ]) + [
                 ("isBackground", .bool(true)),
                 ("problemMatcher", .object([
                     ("owner", .string("vite")),

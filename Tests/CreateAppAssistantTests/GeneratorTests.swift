@@ -19,6 +19,7 @@ func choices(
         initialisesGit: true,
         framework: framework,
         typeScript: typeScript,
+        packageManager: .npm,
         distribution: distribution,
         hotReload: hotReload,
         macOS: true,
@@ -275,6 +276,55 @@ struct ProjectGeneratorTests {
     func writesTheArchitecturesOfTheMacProfile(architecture: MacArchitecture, list: String) throws {
         let configuration = try text("Distribute.yaml", of: generator(choices { $0.macOSArchitecture = architecture }))
         #expect(configuration.contains("    Architectures: \(list)\n"))
+    }
+
+    /// The scripts, the plan and Visual Studio Code's task run the frontend with the package manager that was chosen.
+    @Test(arguments: PackageManager.allCases)
+    func runsTheFrontendWithItsPackageManager(manager: PackageManager) async throws {
+        let project = generator(choices(framework: .react, hotReload: true) { $0.packageManager = manager })
+        let program = manager.program
+        let build = try text("Scripts/BuildFrontend.py", of: project)
+        #expect(build.contains("manager = shutil.which(\"\(program)\")"))
+        #expect(build.contains("\(program) was not found on PATH. \(manager.installation) to build the frontend."))
+        #expect(build.contains("run([manager, \(manager.restore.map { "\"\($0)\"" }.joined(separator: ", "))], source)"))
+        #expect(build.contains("run([manager, \(manager.script("build").map { "\"\($0)\"" }.joined(separator: ", "))], source)"))
+        let dev = manager.script("dev", passing: ["--clearScreen", "false"]).map { "\"\($0)\"" }.joined(separator: ", ")
+        for script in ["HotRun.py", "HotRunFrontend.py"] {
+            #expect(try text("Scripts/\(script)", of: project).contains("[manager, \(dev)], cwd=source"), "\(script)")
+        }
+        // Nothing of another package manager is left in them.
+        for file in project.files() where file.path.hasPrefix("Scripts/") && file.path.hasSuffix(".py") {
+            let contents = String(decoding: file.contents, as: UTF8.self)
+            // `pnpm` has `npm` in it.
+            #expect(manager == .npm || !contents.replacingOccurrences(of: "pnpm", with: "").contains("npm"), "\(file.path)")
+        }
+        let plan = project.plan()
+        #expect(plan.files.contains("FrontendSource/\(manager.lockfile)"))
+        #expect(plan.commands.contains(manager.scaffold(template: "react-ts").joined(separator: " ")))
+        #expect(plan.commands.contains("\(program) \(manager.install.joined(separator: " "))   (in FrontendSource)"))
+        let tasks = try text(".vscode/tasks.json", of: project)
+        #expect(tasks.contains("\"type\": \"npm\"") == (manager == .npm))
+        #expect(try text("Scripts/README.md", of: project).contains(manager.requirement))
+        let environment = await ToolEnvironment.current()
+        if let python = environment.locate("python3") {
+            let directory = FileManager.default.temporaryDirectory
+                .appendingPathComponent("CreateAppAssistantTests-" + UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            var paths: [String] = []
+            for (index, script) in project.files().filter({ $0.path.hasSuffix(".py") }).enumerated() {
+                let url = directory.appendingPathComponent("\(index).py")
+                try script.contents.write(to: url)
+                paths.append(url.path)
+            }
+            let check = "import ast, sys\nfor path in sys.argv[1:]:\n    ast.parse(open(path, encoding='utf-8').read(), path)\n"
+            let (status, output) = try await Command(
+                program: python,
+                arguments: ["-c", check] + paths,
+                environment: environment
+            ).capture()
+            #expect(status == 0, "\(output)")
+        }
     }
 
     @Test func quotesWhatYAMLWouldMisread() {

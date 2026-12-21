@@ -32,7 +32,7 @@ export interface ToolReport {
 }
 
 /** The programs that the assistant looks for. */
-export type ToolID = "swift" | "git" | "node" | "npm" | "python" | "vsCode" | "swiftFormat"
+export type ToolID = "swift" | "git" | "node" | "npm" | "yarn" | "pnpm" | "bun" | "deno" | "python" | "vsCode" | "swiftFormat"
 
 /** What the assistant found of a program. */
 export type ToolStatus = "ok" | "outdated" | "missing"
@@ -56,7 +56,7 @@ export interface Step {
 }
 
 /** The steps of creating a project, in order. */
-export type StepID = "files" | "git" | "vite" | "npm" | "resolve" | "skills" | "bridge"
+export type StepID = "files" | "git" | "vite" | "install" | "resolve" | "skills" | "bridge"
 
 /** Where a step is. */
 export type StepStatus = "pending" | "running" | "done" | "skipped" | "failed"
@@ -93,6 +93,8 @@ export interface Choices {
   readonly framework: Framework
   /** Whether Vite's template is the TypeScript one, rather than the JavaScript one. */
   readonly typeScript: boolean
+  /** The package manager of the frontend, when it has one. */
+  readonly packageManager: PackageManager
   /** How the pages reach the application. */
   readonly distribution: Distribution
   /** Whether the application has the `HotReloadable` trait, which shows Vite's development server. */
@@ -125,6 +127,9 @@ export interface Choices {
 
 /** The frameworks of Vite's templates that the assistant offers, or none, for pages written by hand. */
 export type Framework = "plain" | "vanilla" | "react" | "vue" | "svelte" | "solid" | "preact" | "lit" | "qwik"
+
+/** The package manager that makes the frontend's project, installs its dependencies and runs its scripts. */
+export type PackageManager = "npm" | "yarn" | "pnpm" | "bun" | "deno"
 
 /** How the pages reach the application, as SwiftDuet's model project organisation describes them. */
 export type Distribution = "files" | "cassette" | "linked"

@@ -123,7 +123,7 @@ struct ProjectGenerator: Sendable {
     /// resolves to, which only the creation sees.
     static let skillNames = ["swiftduet-authoring", "swiftduet-project", "swiftduet-troubleshoot"]
 
-    /// The name of the frontend's npm package, such as `my-app-frontend`.
+    /// The name of the frontend's package, such as `my-app-frontend`.
     var npmPackageName: String {
         var words: [String] = []
         var current = ""
@@ -277,16 +277,17 @@ struct ProjectGenerator: Sendable {
                 "FrontendSource/.gitignore",
                 "FrontendSource/index.html",
                 "FrontendSource/package.json",
-                "FrontendSource/package-lock.json",
+                "FrontendSource/\(choices.packageManager.lockfile)",
                 "FrontendSource/vite.config.\(choices.typeScript ? "ts" : "js")",
             ])
             if choices.typeScript {
                 paths.insert("FrontendSource/tsconfig.json")
             }
+            commands.append(choices.packageManager.scaffold(template: template).joined(separator: " "))
             commands.append(
-                "npm exec --yes -- create-vite@latest FrontendSource --template \(template) --no-interactive"
+                ([choices.packageManager.program] + choices.packageManager.install).joined(separator: " ")
+                    + "   (in FrontendSource)"
             )
-            commands.append("npm install   (in FrontendSource)")
         }
         commands.append("swift package resolve")
         let skills = choices.agentSkills.directories

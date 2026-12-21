@@ -4,6 +4,10 @@ enum ToolID: String, Codable, CaseIterable, Sendable {
     case git
     case node
     case npm
+    case yarn
+    case pnpm
+    case bun
+    case deno
     case python
     case vsCode
     case swiftFormat
@@ -15,6 +19,10 @@ enum ToolID: String, Codable, CaseIterable, Sendable {
         case .git: ["git"]
         case .node: ["node"]
         case .npm: ["npm"]
+        case .yarn: ["yarn"]
+        case .pnpm: ["pnpm"]
+        case .bun: ["bun"]
+        case .deno: ["deno"]
         #if os(Windows)
             case .python: ["python", "py", "python3"]
         #else
@@ -110,8 +118,8 @@ enum StepID: String, Codable, CaseIterable, Sendable {
     case git
     /// Makes the frontend's project with Vite's template, and replaces its demo with the counter.
     case vite
-    /// Installs the frontend's dependencies.
-    case npm
+    /// Installs the frontend's dependencies, with the package manager that was chosen.
+    case install
     /// Resolves the package's dependencies, SwiftDuet among them.
     case resolve
     /// Copies SwiftDuet's agent skills from its checkout into the directories that the agents read.

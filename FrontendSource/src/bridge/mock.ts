@@ -3,6 +3,7 @@
 // it, and only when there is no SwiftDuet runtime.
 
 import type { AssistantWindowState, Choices, Creation, Plan, StepID, Target } from "./AssistantWindow"
+import { scaffolds } from "../model"
 
 type Listener = (value: unknown) => void
 
@@ -32,6 +33,10 @@ export function installMock() {
           { id: "git", status: "ok", path: "/opt/homebrew/bin/git", version: "2.50.1" },
           { id: "node", status: "ok", path: "/opt/homebrew/bin/node", version: "26.14.0" },
           { id: "npm", status: "ok", path: "/opt/homebrew/bin/npm", version: "11.21.3" },
+          { id: "yarn", status: "missing" },
+          { id: "pnpm", status: "ok", path: "/opt/homebrew/bin/pnpm", version: "11.1.0" },
+          { id: "bun", status: "ok", path: "/opt/homebrew/bin/bun", version: "1.4.5" },
+          { id: "deno", status: "ok", path: "/opt/homebrew/bin/deno", version: "2.9.9" },
           { id: "python", status: "ok", path: "/opt/homebrew/bin/python3", version: "3.13.5" },
           { id: "vsCode", status: "ok", path: "/usr/local/bin/code", version: "1.107.0" },
           { id: "swiftFormat", status: "ok", path: "/opt/homebrew/bin/swiftformat", version: "0.58.7" },
@@ -111,8 +116,8 @@ export function installMock() {
       ...(choices.initialisesGit ? ["git init"] : []),
       ...(vite
         ? [
-            `npm exec --yes -- create-vite@latest FrontendSource --template ${choices.framework}${choices.typeScript ? "-ts" : ""} --no-interactive`,
-            "npm install   (in FrontendSource)",
+            `${scaffolds[choices.packageManager].command} ${scaffolds[choices.packageManager].package} FrontendSource --template ${choices.framework}${choices.typeScript ? "-ts" : ""} --no-interactive --no-immediate`,
+            `${choices.packageManager} install   (in FrontendSource)`,
           ]
         : []),
       "swift package resolve",
@@ -123,12 +128,12 @@ export function installMock() {
   }
 
   function create(choices: Choices) {
-    const order: StepID[] = ["files", "git", "vite", "npm", "resolve", "skills", "bridge"]
+    const order: StepID[] = ["files", "git", "vite", "install", "resolve", "skills", "bridge"]
     const applies: Record<StepID, boolean> = {
       files: true,
       git: choices.initialisesGit,
       vite: choices.framework !== "plain",
-      npm: choices.framework !== "plain",
+      install: choices.framework !== "plain",
       resolve: true,
       skills: choices.agentSkills !== "none",
       bridge: true,

@@ -28,6 +28,16 @@ extension ProjectGenerator {
         "[" + items.map { Text.quoted($0) }.joined(separator: ", ") + "]"
     }
 
+    /// The items of a Python list, without its brackets, to put after others.
+    private static func pythonArguments(_ items: [String]) -> String {
+        items.map { Text.quoted($0) }.joined(separator: ", ")
+    }
+
+    /// The arguments that start Vite's dev server with the package manager, leaving the terminal's screen alone.
+    private var devServer: [String] {
+        choices.packageManager.script("dev", passing: ["--clearScreen", "false"])
+    }
+
     /// The start of every script: the shebang, the docstring and the imports.
     private func header(_ docstring: String, imports: [String]) -> String {
         // An indented paragraph, such as a command line, stays as it is; the others are wrapped, leaving room for the
@@ -183,21 +193,34 @@ extension ProjectGenerator {
         """#
     }
 
-    /// `BuildFrontend.py`: generate bindings, install npm packages if needed, and build with Vite.
+    /// The lines of a script that find the package manager, or stop and say what to install.
+    private func findPackageManager(for task: String) -> String {
+        let manager = choices.packageManager
+        return """
+        manager = shutil.which(\(Text.quoted(manager.program)))
+        if manager is None:
+            sys.exit(\(Text.quoted("\(manager.program) was not found on PATH. \(manager.installation) to \(task).")))
+        """
+    }
+
+    /// The test, in a script, of whether the frontend's dependencies are installed: `node_modules`, or Yarn's
+    /// Plug'n'Play, which has none.
+    private static let dependenciesInstalled = "(source / \"node_modules\").is_dir() or (source / \".pnp.cjs\").is_file()"
+
+    /// `BuildFrontend.py`: generate bindings, install the frontend's packages if needed, and build with Vite.
     var buildFrontendScript: String {
         let language = choices.emitsTypeScript ? "TypeScript" : "JavaScript"
         let destination = choices.usesCassette
             ? "to be packed into the cassette by Run.py and Distribute.py"
             : "to be copied into the SwiftPM resource bundle"
         let docstring = "Build the Vite frontend from FrontendSource into \(pagesDirectory) (\(destination)).\n\n"
-            + "Regenerates \(language) window bindings with sd-cli generate, installs npm dependencies if missing, "
-            + "clears previous build output (preserving .gitignore), and runs `npm run build`."
+            + "Regenerates \(language) window bindings with sd-cli generate, installs the frontend's dependencies with "
+            + "\(choices.packageManager.program) if missing, clears previous build output (preserving .gitignore), "
+            + "and runs `\(([choices.packageManager.program] + choices.packageManager.script("build")).joined(separator: " "))`."
         return header(docstring, imports: ["shutil"]) + prelude + """
         source = Path("FrontendSource")
         destination = Path(\(Text.quoted(pagesDirectory)))
-        npm = shutil.which("npm")
-        if npm is None:
-            sys.exit("npm was not found on PATH. Install Node.js to build the frontend.")
+        \(findPackageManager(for: "build the frontend"))
         
         
         def run(command, cwd="."):
@@ -207,15 +230,15 @@ extension ProjectGenerator {
         
         
         run(\(Self.python(generateCommand)))
-        if not (source / "node_modules").is_dir():
-            run([npm, "ci"], source)
+        if not (\(Self.dependenciesInstalled)):
+            run([manager, \(Self.pythonArguments(choices.packageManager.restore))], source)
         
         destination.mkdir(parents=True, exist_ok=True)
         for item in destination.iterdir():
             if item.name != ".gitignore":
                 shutil.rmtree(item) if item.is_dir() else item.unlink()
         
-        run([npm, "run", "build"], source)
+        run([manager, \(Self.pythonArguments(choices.packageManager.script("build")))], source)
         
         """
     }
@@ -230,18 +253,18 @@ extension ProjectGenerator {
         }
         return header(docstring, imports: ["shutil", "threading", "webbrowser"]) + prelude + """
         source = Path("FrontendSource")
-        npm = shutil.which("npm")
-        if npm is None:
-            sys.exit("npm was not found on PATH. Install Node.js to run the dev server.")
+        \(findPackageManager(for: "run the dev server"))
         
         if subprocess.run(\(Self.python(generateCommand))).returncode != 0:
             sys.exit(1)
-        if not (source / "node_modules").is_dir() and subprocess.run([npm, "ci"], cwd=source).returncode != 0:
+        if not (\(Self.dependenciesInstalled)) and subprocess.run(
+            [manager, \(Self.pythonArguments(choices.packageManager.restore))], cwd=source
+        ).returncode != 0:
             sys.exit(1)
         
         threading.Timer(1.5, webbrowser.open, ["http://localhost:5173/"]).start()
         try:
-            sys.exit(subprocess.run([npm, "run", "dev", "--", "--clearScreen", "false"], cwd=source).returncode)
+            sys.exit(subprocess.run([manager, \(Self.pythonArguments(devServer))], cwd=source).returncode)
         except KeyboardInterrupt:
             pass
         
@@ -266,18 +289,18 @@ extension ProjectGenerator {
             : """
             if subprocess.run(\(Self.python(generateCommand))).returncode != 0:
                 sys.exit(1)
-            if not (source / "node_modules").is_dir() and subprocess.run([npm, "ci"], cwd=source).returncode != 0:
+            if not (\(Self.dependenciesInstalled)) and subprocess.run(
+                [manager, \(Self.pythonArguments(choices.packageManager.restore))], cwd=source
+            ).returncode != 0:
                 sys.exit(1)
             """
         return header(docstring, imports: ["shutil", "time", "urllib.request"]) + prelude + """
         source = Path("FrontendSource")
-        npm = shutil.which("npm")
-        if npm is None:
-            sys.exit("npm was not found on PATH. Install Node.js to run the dev server.")
+        \(findPackageManager(for: "run the dev server"))
         
         \(preparing)
         
-        server = subprocess.Popen([npm, "run", "dev", "--", "--clearScreen", "false"], cwd=source)
+        server = subprocess.Popen([manager, \(Self.pythonArguments(devServer))], cwd=source)
         try:
             # Wait until Vite is accepting requests before launching the app window.
             for _ in range(100):
@@ -321,7 +344,7 @@ extension ProjectGenerator {
             "- **Python 3**.",
         ]
         if choices.usesVite {
-            requirements.append("- **Node.js and `npm`** — for building and serving the frontend.")
+            requirements.append("- **\(choices.packageManager.requirement)** — for building and serving the frontend.")
         }
         if choices.swiftFormat {
             requirements.append("- **`swiftformat`** — for `Format.py`.")
@@ -347,7 +370,7 @@ extension ProjectGenerator {
         if choices.usesVite {
             rows.append((
                 "BuildFrontend.py",
-                "Generates the \(language) window bindings, installs `npm` dependencies if missing, and builds `FrontendSource/` with Vite into `\(pagesDirectory)/`."
+                "Generates the \(language) window bindings, installs the frontend's dependencies with `\(choices.packageManager.program)` if missing, and builds `FrontendSource/` with Vite into `\(pagesDirectory)/`."
             ))
             rows.append((
                 "HotRunFrontend.py",

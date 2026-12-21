@@ -10,7 +10,7 @@ const legends: Record<StepID, string> = {
   files: "FILES",
   git: "GIT",
   vite: "VITE",
-  npm: "NPM",
+  install: "INSTALL",
   resolve: "RESOLVE",
   skills: "SKILLS",
   bridge: "SD-CLI",

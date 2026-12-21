@@ -324,13 +324,41 @@ vfd-arc.dial-ring {
 
 .template-side {
   display: flex;
+  flex: 1;
   flex-direction: column;
+  align-self: stretch;
   gap: 12px;
+  min-width: 0;
   padding-top: 2px;
 }
 
 .frontend-notes {
   margin-top: 4px;
+}
+
+/* The package manager, at the bottom of the template's block: what it is on the left, and on the right its name on a
+   display and the key that changes it. */
+.manager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.manager-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.manager.off {
+  opacity: 0.35;
+}
+
+.manager vfd-key {
+  flex: none;
+  --key-band: 0px;
 }
 
 /* Pages */

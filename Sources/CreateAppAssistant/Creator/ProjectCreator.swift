@@ -56,7 +56,7 @@ final class ProjectCreator {
                     unless: alreadyInRepository ? "Already in git repo" : "Skipped"
                 ),
                 step(.vite, choices.usesVite, unless: "Plain HTML/JS"),
-                step(.npm, choices.usesVite, unless: "Plain HTML/JS"),
+                step(.install, choices.usesVite, unless: "Plain HTML/JS"),
                 step(.resolve, true, unless: ""),
                 step(.skills, choices.agentSkills != .none, unless: "None"),
                 step(.bridge, true, unless: ""),
@@ -107,7 +107,7 @@ final class ProjectCreator {
         case .vite:
             try await makeFrontend()
             return generator.choices.viteTemplate
-        case .npm:
+        case .install:
             return try await installFrontend()
         case .resolve:
             try await run("swift", ["package", "resolve"])
@@ -164,17 +164,8 @@ final class ProjectCreator {
         guard let template = generator.choices.viteTemplate else {
             return
         }
-        try await run("npm", [
-            "exec",
-            "--yes",
-            "--",
-            "create-vite@latest",
-            "FrontendSource",
-            "--template",
-            template,
-            "--no-interactive",
-            "--no-immediate",
-        ])
+        let scaffold = generator.choices.packageManager.scaffold(template: template)
+        try await run(scaffold[0], Array(scaffold.dropFirst()))
         let generator = generator
         let frontend = frontendDirectory
         let log = log
@@ -216,13 +207,13 @@ final class ProjectCreator {
     /// which npm refuses, as Qwik's template does with Vite 8, `.npmrc` makes npm install them as it did before version
     /// 7, for `npm ci` in the scripts too, and the installation is tried again.
     private func installFrontend() async throws -> String? {
-        let arguments = ["install", "--no-fund", "--no-audit"]
-        guard let npm = environment.locate("npm") else {
-            throw CommandError(description: "npm was not found on PATH")
+        let manager = generator.choices.packageManager
+        guard let program = environment.locate(manager.program) else {
+            throw CommandError(description: "\(manager.program) was not found on PATH")
         }
         let command = Command(
-            program: npm,
-            arguments: arguments,
+            program: program,
+            arguments: manager.install,
             directory: frontendDirectory,
             environment: environment
         )
@@ -237,7 +228,7 @@ final class ProjectCreator {
         if status == 0 {
             return nil
         }
-        guard lines.contains("ERESOLVE") else {
+        guard manager == .npm, lines.contains("ERESOLVE") else {
             throw CommandError(description: "\(command.commandLine) failed with exit code \(status)")
         }
         log(

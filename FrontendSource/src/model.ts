@@ -8,6 +8,7 @@ import type {
   Framework,
   Licence,
   MacArchitecture,
+  PackageManager,
   Packaging,
   SystemReport,
   Target,
@@ -113,6 +114,37 @@ export const distributionNotes: Record<Distribution, string> = {
     "A single LZ4-compressed .cassette archive in the resource bundle, packed by sd-cli cassette before building.",
   linked:
     "A cassette embedded directly into the executable via #embed—no loose asset files on disk. Must be packed before building.",
+}
+
+// MARK: Package managers
+
+export const packageManagers: readonly PackageManager[] = ["npm", "yarn", "pnpm", "bun", "deno"]
+
+/** What the display says of each package manager. */
+export const packageManagerLegends: Record<PackageManager, string> = {
+  npm: "NPM",
+  yarn: "YARN",
+  pnpm: "PNPM",
+  bun: "BUN",
+  deno: "DENO",
+}
+
+/** What to install when a package manager is missing. */
+export const packageManagerInstallations: Record<PackageManager, string> = {
+  npm: "Install Node.js",
+  yarn: "Install Yarn",
+  pnpm: "Install pnpm",
+  bun: "Install Bun",
+  deno: "Install Deno",
+}
+
+/** The command that makes the frontend with `create-vite`, which each package manager runs its own way. */
+export const scaffolds: Record<PackageManager, { command: string; package: string }> = {
+  npm: { command: "npm exec", package: "create-vite@latest" },
+  yarn: { command: "yarn create", package: "vite" },
+  pnpm: { command: "pnpm create", package: "vite" },
+  bun: { command: "bun create", package: "vite" },
+  deno: { command: "deno run", package: "-A npm:create-vite@latest" },
 }
 
 // MARK: Platforms
@@ -226,6 +258,7 @@ export function defaultChoices(system: SystemReport | null): Choices {
     initialisesGit: true,
     framework: "vanilla",
     typeScript: true,
+    packageManager: "npm",
     distribution: "files",
     hotReload: true,
     macOS: true,
@@ -290,8 +323,9 @@ export function problems(
   } else if (target?.state === "file") {
     found.project = "A file already exists at that path. Choose a different name or location."
   }
-  if (choices.framework !== "plain" && system && tool(system, "npm")?.status === "missing") {
-    found.frontend = "Vite requires Node.js and npm. Install Node.js, or choose Plain HTML/JS."
+  if (choices.framework !== "plain" && system && tool(system, choices.packageManager)?.status === "missing") {
+    const manager = packageManagerLegends[choices.packageManager].toLowerCase()
+    found.frontend = `${manager} was not found. ${packageManagerInstallations[choices.packageManager]}, choose another package manager, or choose Plain HTML/JS.`
   }
   if (!choices.macOS && !choices.windows && !choices.linux) {
     found.platforms = "Select at least one target platform."

@@ -24,7 +24,7 @@ function summary(choices: Choices, plan: Plan | null): string[] {
     choices.linux && `Linux (${choices.linuxPackaging})`,
   ].filter(Boolean)
   const frontend =
-    choices.framework === "plain" ? "plain HTML/JS" : `Vite (${choices.framework}${choices.typeScript ? "-ts" : ""})`
+    choices.framework === "plain" ? "plain HTML/JS" : `Vite (${choices.framework}${choices.typeScript ? "-ts" : ""}, ${choices.packageManager})`
   const carried = {
     files: "loose files in resource bundle",
     cassette: "cassette in resource bundle",

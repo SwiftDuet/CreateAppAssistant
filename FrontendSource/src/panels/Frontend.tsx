@@ -1,13 +1,23 @@
 // The frontend: the chosen framework's icon on a square dot matrix, beside the column of every framework's
-// annunciator, the language, what the framework is, and what the frontend's project holds and where its pages go.
+// annunciator, the language, what the framework is, the package manager that a key chooses, and what the frontend's
+// project holds and where its pages go.
 
 import type { Choices } from "../bridge/AssistantWindow"
 import { Path, Pixels, Prompt } from "../components/vfd"
 import { frameworkIcon, iconSize } from "../frameworkIcons"
-import { frameworkLegends, frameworkNotes, frameworks, questions } from "../model"
+import {
+  cycle,
+  frameworkLegends,
+  frameworkNotes,
+  frameworks,
+  packageManagerLegends,
+  packageManagers,
+  questions,
+  scaffolds,
+} from "../model"
 
-export function Frontend(props: { choices: Choices; message?: string }) {
-  const { framework, typeScript, distribution, name } = props.choices
+export function Frontend(props: { choices: Choices; update: (change: Partial<Choices>) => void; message?: string }) {
+  const { framework, typeScript, distribution, name, packageManager } = props.choices
   const vite = framework !== "plain"
   const template = `${framework}${typeScript ? "-ts" : ""}`
   const pages = distribution === "files" ? `Sources/${name}/Frontend` : "Sources/Frontend"
@@ -44,14 +54,25 @@ export function Frontend(props: { choices: Choices; message?: string }) {
               </vfd-ann>
             </div>
             <p className="copy">{frameworkNotes[framework]}</p>
+            <div className={"manager" + (vite ? "" : " off")}>
+              <span className="vfd-silk">Packages</span>
+              <div className="manager-control">
+                <vfd-seg14 value={vite ? packageManagerLegends[packageManager] : ""} digits={7} size="sm" />
+                <vfd-key
+                  shape="glass"
+                  aria-label="Cycle package manager"
+                  onpress={() => props.update({ packageManager: cycle(packageManagers, packageManager) })}
+                />
+              </div>
+            </div>
           </div>
         </div>
         <div className="command">
-          <span className="vfd-silk">{vite ? "npm exec" : "Pages"}</span>
+          <span className="vfd-silk">{vite ? scaffolds[packageManager].command : "Pages"}</span>
           <Path
             text={
               vite
-                ? `create-vite@latest FrontendSource --template ${template}`
+                ? `${scaffolds[packageManager].package} FrontendSource --template ${template}`
                 : `${pages}/index.html, main.js, style.css`
             }
           />

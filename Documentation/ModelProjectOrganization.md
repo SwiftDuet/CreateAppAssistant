@@ -105,6 +105,6 @@ All automation scripts live in `Scripts/` and invoke SwiftDuet's CLI via `swift 
 | `HotGen.py` | Always | Runs `sd-cli generate --watch` to regenerate bindings automatically whenever Swift window declarations change. |
 | `Format.py` | `swiftformat` enabled | Formats `Package.swift`, `Sources/`, and `Tests/` using `.swiftformat`. |
 | `Distribute.py` | `sd-cli bundle` enabled | Runs preparation steps and invokes `sd-cli bundle` into `Distributables/`. If no profile is passed on the command line, prompts you to choose from the profiles supported on the current OS (Swift does not cross-compile). |
-| `BuildFrontend.py` | Vite frontend | Regenerates window bindings, installs npm dependencies if missing, and compiles `FrontendSource/` into the web assets directory. |
+| `BuildFrontend.py` | Vite frontend | Regenerates window bindings, installs the frontend's dependencies, with the package manager the project uses, if missing, and compiles `FrontendSource/` into the web assets directory. |
 | `HotRunFrontend.py` | Vite frontend | Starts Vite's dev server with hot module replacement and opens the UI in your default browser for standalone frontend work. |
 | `HotRun.py` | `HotReloadable` trait enabled | Starts Vite's dev server and launches the Swift app with `--traits HotReloadable` so edits appear live inside the native window. |

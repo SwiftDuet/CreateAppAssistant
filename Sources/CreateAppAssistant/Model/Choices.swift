@@ -29,6 +29,108 @@ enum Framework: String, Codable, CaseIterable, Sendable {
     }
 }
 
+/// The package manager that makes the frontend's project, installs its dependencies and runs its scripts.
+enum PackageManager: String, Codable, CaseIterable, Sendable {
+    case npm
+    case yarn
+    case pnpm
+    case bun
+    case deno
+
+    /// The command that runs it.
+    var program: String {
+        rawValue
+    }
+
+    /// The program that the assistant looks for to know whether it's installed.
+    var tool: ToolID {
+        switch self {
+        case .npm: .npm
+        case .yarn: .yarn
+        case .pnpm: .pnpm
+        case .bun: .bun
+        case .deno: .deno
+        }
+    }
+
+    /// What to install when it's missing, as a sentence ends: `Install Node.js` for npm, which comes with it.
+    var installation: String {
+        switch self {
+        case .npm: "Install Node.js"
+        case .yarn: "Install Yarn"
+        case .pnpm: "Install pnpm"
+        case .bun: "Install Bun"
+        case .deno: "Install Deno"
+        }
+    }
+
+    /// The command that makes the frontend's project with Vite's template: `create-vite`, which each runs its own way.
+    func scaffold(template: String) -> [String] {
+        let options = ["FrontendSource", "--template", template, "--no-interactive", "--no-immediate"]
+        return switch self {
+        case .npm: ["npm", "exec", "--yes", "--", "create-vite@latest"] + options
+        case .yarn: ["yarn", "create", "vite"] + options
+        case .pnpm: ["pnpm", "create", "vite"] + options
+        case .bun: ["bun", "create", "vite"] + options
+        case .deno: ["deno", "run", "-A", "npm:create-vite@latest"] + options
+        }
+    }
+
+    /// The arguments that install the frontend's dependencies, and write its lockfile.
+    var install: [String] {
+        switch self {
+        case .npm: ["install", "--no-fund", "--no-audit"]
+        case .yarn, .pnpm, .bun, .deno: ["install"]
+        }
+    }
+
+    /// The arguments that install the dependencies that the lockfile says, as they are.
+    var restore: [String] {
+        switch self {
+        case .npm: ["ci"]
+        // Yarn's two generations spell it differently, and a plain install does what the lockfile says.
+        case .yarn: ["install"]
+        case .pnpm, .bun: ["install", "--frozen-lockfile"]
+        case .deno: ["install", "--frozen"]
+        }
+    }
+
+    /// The arguments that run one of the `package.json`'s scripts, with other arguments for the script itself.
+    func script(_ name: String, passing arguments: [String] = []) -> [String] {
+        switch self {
+        case .npm:
+            // npm takes the options for itself unless `--` tells it to leave them to the script.
+            ["run", name] + (arguments.isEmpty ? [] : ["--"] + arguments)
+        case .yarn, .pnpm, .bun:
+            ["run", name] + arguments
+        case .deno:
+            ["task", name] + arguments
+        }
+    }
+
+    /// The file in which it keeps the versions that it installed.
+    var lockfile: String {
+        switch self {
+        case .npm: "package-lock.json"
+        case .yarn: "yarn.lock"
+        case .pnpm: "pnpm-lock.yaml"
+        case .bun: "bun.lock"
+        case .deno: "deno.lock"
+        }
+    }
+
+    /// What the README of the scripts says that it needs.
+    var requirement: String {
+        switch self {
+        case .npm: "Node.js and `npm`"
+        case .yarn: "Node.js and `yarn`"
+        case .pnpm: "Node.js and `pnpm`"
+        case .bun: "`bun`"
+        case .deno: "`deno`"
+        }
+    }
+}
+
 /// How the pages reach the application, as SwiftDuet's model project organisation describes them.
 enum Distribution: String, Codable, CaseIterable, Sendable {
     /// Loose files in the application's resource bundle.
@@ -148,6 +250,8 @@ struct Choices: Codable, Equatable, Sendable {
     var framework: Framework
     /// Whether Vite's template is the TypeScript one, rather than the JavaScript one.
     var typeScript: Bool
+    /// The package manager of the frontend, when it has one.
+    var packageManager: PackageManager
     /// How the pages reach the application.
     var distribution: Distribution
     /// Whether the application has the `HotReloadable` trait, which shows Vite's development server.
