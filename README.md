@@ -23,7 +23,7 @@ Distribute.yaml                         sd-cli bundle profiles for macOS, Window
 .swift-version, .swiftformat            Swift version and swiftformat configuration
 Artwork/Icon/                           Application icon (Icon.png)
 Distributables/                         Packaged release outputs from sd-cli bundle (gitignored)
-.github/workflows/Release.yml           CI workflow that attaches Windows and Linux zips to releases
+.github/workflows/RunBundler.yml        CI workflow that makes the Windows and Linux zips and adds them to a tag's release
 .claude/skills/release-notes/           Claude Code skill for drafting release notes
 Documentation/                          Model Project Organization specification
 FrontendSource/                         Frontend project (React, TypeScript, Vite, Fósforo VFD)

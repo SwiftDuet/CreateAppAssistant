@@ -1,0 +1,205 @@
+# Makes the application's distributables with sd-cli bundle, one for each profile of Distribute.yaml that this workflow
+# names, each on the platform it's for, since Swift doesn't cross-compile, and keeps each as a zip among the run's
+# artifacts, named after the repository, the profile and the version, as in
+# CreateAppAssistant-Windows-1.1.1-5ee5dffbcaec.zip. Linux has one per processor architecture, made on a runner of that
+# architecture, with it in the name after the profile, as in CreateAppAssistant-Linux-aarch64-1.1.1-5ee5dffbcaec.zip.
+# On a tag's push, once all platforms succeed, a separate job publishes the zips in the tag's GitHub release (creating
+# it if it doesn't exist yet).
+#
+# The Mac profile isn't here: it's signed and notarised on the maintainer's Mac, whose sd-cli bundle puts it in a disk
+# image with the same kind of name, added to the release by hand.
+#
+# It's DuetPaint's workflow: what differs between the applications, a frontend to compile or a cassette to pack,
+# Scripts/Distribute.py does.
+
+name: RunBundler
+
+on:
+  push:
+    tags: ["*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  SWIFT_VERSION: "6.4.2"
+
+jobs:
+  distribute:
+    name: ${{ matrix.profile }}${{ matrix.arch && format(' {0}', matrix.arch) || '' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: Windows
+            runner: windows-2025
+          - profile: Linux
+            arch: x86_64
+            runner: ubuntu-24.04
+          - profile: Linux
+            arch: aarch64
+            runner: ubuntu-24.04-arm
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+        with:
+          # The whole history and the tags, for the version's #GitTag.
+          fetch-depth: 0
+
+      - name: Install Swift
+        uses: tryswift/setup-swift@v1
+        with:
+          swift-version: ${{ env.SWIFT_VERSION }}
+
+      - name: Install Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
+      - name: Install Node.js
+        if: hashFiles('FrontendSource/package.json') != ''
+        uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: FrontendSource/package-lock.json
+
+      - name: Install GTK and WebKitGTK
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev
+
+      # sd-cli bundle needs ImageMagick 7, which makes the icons on Windows and Linux; Ubuntu 24.04's package is 6.
+      # The AppImage runs without FUSE, which GitHub-hosted runners don't have.
+      - name: Install ImageMagick (Linux x86_64)
+        if: runner.os == 'Linux' && runner.arch == 'X64'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TOOL_CACHE/magick"
+          gh release download -R ImageMagick/ImageMagick -p "ImageMagick-*-x86_64.AppImage" -O "$RUNNER_TOOL_CACHE/magick/magick" --clobber
+          chmod +x "$RUNNER_TOOL_CACHE/magick/magick"
+          echo "$RUNNER_TOOL_CACHE/magick" >> "$GITHUB_PATH"
+          echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+
+      # ImageMagick publishes its AppImage only for x86_64, so on ARM it's Ubuntu's ImageMagick 6, with a magick that
+      # runs its convert: sd-cli bundle looks for magick on the PATH, and only resizes PNGs with options that 6 knows.
+      - name: Install ImageMagick (Linux aarch64)
+        if: runner.os == 'Linux' && runner.arch == 'ARM64'
+        run: |
+          sudo apt-get install -y --no-install-recommends imagemagick zip
+          mkdir -p "$RUNNER_TOOL_CACHE/magick"
+          printf '#!/bin/sh\nexec convert "$@"\n' > "$RUNNER_TOOL_CACHE/magick/magick"
+          chmod +x "$RUNNER_TOOL_CACHE/magick/magick"
+          echo "$RUNNER_TOOL_CACHE/magick" >> "$GITHUB_PATH"
+
+      - name: Install ImageMagick (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command magick -ErrorAction SilentlyContinue)) {
+            $folder = Get-ChildItem "$env:ProgramFiles" -Directory -Filter "ImageMagick-7*" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $folder) {
+              choco install imagemagick -y --no-progress
+              $folder = Get-ChildItem "$env:ProgramFiles" -Directory -Filter "ImageMagick-7*" | Select-Object -First 1
+            }
+            if (-not $folder) { throw "ImageMagick 7 not found in $env:ProgramFiles" }
+            $folder.FullName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+
+      # Resolve dependencies outside .build so Package.resolved reflects the exact pins before restoring the cache.
+      - name: Resolve Swift packages
+        run: swift package --scratch-path "$RUNNER_TEMP/Resolve" resolve
+
+      # Scripts/Distribute.py runs sd-cli with swift run, which builds it in .build.
+      # Kept between runs until Package.resolved changes, falling back to the previous cache for incremental rebuilds.
+      - name: Restore sd-cli's build
+        uses: actions/cache@v5
+        with:
+          path: .build
+          key: sd-cli-build-${{ runner.os }}-${{ runner.arch }}-${{ env.SWIFT_VERSION }}-${{ hashFiles('Package.resolved') }}
+          restore-keys: |
+            sd-cli-build-${{ runner.os }}-${{ runner.arch }}-${{ env.SWIFT_VERSION }}-
+
+      - name: Make the distributable
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: python Scripts/Distribute.py "$PROFILE"
+
+      - name: Name the zip
+        id: zip
+        env:
+          REPO: ${{ github.event.repository.name }}
+          PROFILE: ${{ matrix.profile }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || echo 0.0.0)"
+          commit="$(git rev-parse --short=12 HEAD)"
+          echo "name=${REPO}-${PROFILE}${ARCH:+-$ARCH}-${tag#[vV]}-${commit}.zip" >> "$GITHUB_OUTPUT"
+
+      # The .gitignore that keeps Distributables empty in git isn't part of the distributable.
+      - name: Zip the distributable (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          ZIP_NAME: ${{ steps.zip.outputs.name }}
+        run: |
+          Remove-Item -Force -ErrorAction SilentlyContinue Distributables/.gitignore
+          Compress-Archive -Path Distributables/* -DestinationPath "$env:ZIP_NAME" -Force
+
+      # zip keeps the executable's permission, and -y the symbolic links.
+      - name: Zip the distributable (Linux)
+        if: runner.os == 'Linux'
+        env:
+          ZIP_NAME: ${{ steps.zip.outputs.name }}
+        run: |
+          rm -f Distributables/.gitignore
+          cd Distributables && zip -q -r -y "../$ZIP_NAME" .
+
+      # Uploaded as it is, not zipped again, so the artifact is the zip itself, with its name.
+      - name: Upload the zip
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.zip.outputs.name }}
+          archive: false
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: distribute
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download zips
+        uses: actions/download-artifact@v8
+        with:
+          pattern: "*.zip"
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish zips to the tag's release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi
+          gh release upload "$TAG" release-assets/*.zip --clobber
