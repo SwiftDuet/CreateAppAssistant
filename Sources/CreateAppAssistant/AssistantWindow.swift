@@ -29,14 +29,21 @@ final class AssistantWindow: Window {
     private var batches = 0
     private var flushing = false
 
-    /// The cassette with the page, in the resource bundle, which `Scripts/Run.py` packs.
-    private static let cassette: Cassette = {
-        guard let url = Bundle.module.url(forResource: "Main", withExtension: "cassette", subdirectory: "Frontend"),
-              let cassette = try? Cassette(contentsOf: url) else {
-            fatalError("Main.cassette is missing from the resource bundle. Run Scripts/Run.py to pack it.")
-        }
-        return cassette
+    /// The cassette with the page, in the resource bundle, which `Scripts/Run.py` packs, or `nil` if it isn't there.
+    private static let cassette: Cassette? = {
+        Bundle.module.url(forResource: "Main", withExtension: "cassette", subdirectory: "Frontend")
+            .flatMap { try? Cassette(contentsOf: $0) }
     }()
+
+    /// The window's configuration, with the application's icon, `Icon.png` of the cassette, which Vite copies from
+    /// `FrontendSource/public`; macOS ignores it, as it shows the application's icon from its bundle.
+    private static var configuration: WindowConfiguration {
+        let configuration = WindowConfiguration.normal.resizable(false).backgroundColor("#030504")
+        guard let icon = cassette?.contents(at: "Icon.png") else {
+            return configuration
+        }
+        return configuration.icon(png: icon)
+    }
 
     /// The window's page: `index.html` of the cassette, or, with the package's `HotReloadable` trait, Vite's
     /// development server, which `Scripts/HotRun.py` starts.
@@ -44,7 +51,10 @@ final class AssistantWindow: Window {
         #if HotReloadable
             ExternalPage(url: URL(string: "http://localhost:5173/")!)
         #else
-            CassettePage(Self.cassette)
+            guard let cassette = Self.cassette else {
+                fatalError("Main.cassette is missing from the resource bundle. Run Scripts/Run.py to pack it.")
+            }
+            return CassettePage(cassette)
         #endif
     }
 
@@ -53,7 +63,7 @@ final class AssistantWindow: Window {
             title: "Create App Assistant",
             size: Size(width: 1000, height: 600),
             position: .center,
-            configuration: .normal.resizable(false).backgroundColor("#030504")
+            configuration: Self.configuration
         )
         check()
     }
