@@ -700,6 +700,12 @@ vfd-ann.green {
   flex-direction: column;
 }
 
+/* The prompt always has the room of two lines, whatever the state says, so that what is under it never moves. */
+.build-panel > .prompt {
+  flex: none;
+  min-height: 40px;
+}
+
 .build {
   flex: 1;
   min-height: 0;
