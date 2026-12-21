@@ -211,7 +211,7 @@ export function App() {
           <Deck index={step} width={600} height={392} className="panels">
             <Hello system={system} message={say("hello")} />
             <Project choices={choices} target={target} update={update} next={next} message={say("project")} />
-            <Frontend choices={choices} update={update} message={say("frontend")} />
+            <Frontend choices={choices} system={system} update={update} message={say("frontend")} />
             <Pages choices={choices} message={say("pages")} />
             <Platforms choices={choices} system={system} update={update} message={say("platforms")} />
             <Skills choices={choices} message={say("skills")} />

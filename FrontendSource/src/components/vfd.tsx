@@ -213,9 +213,9 @@ export function Prompt(props: { text: string; message?: string }) {
 
 /** A path or a command, on one line, cut at its start when it doesn't fit, so that its end, the part that names it,
     stays. */
-export function Path(props: { text: string }) {
+export function Path(props: { text: string; className?: string }) {
   return (
-    <code className="path" title={props.text}>
+    <code className={"path" + (props.className ? " " + props.className : "")} title={props.text}>
       <bdi>{props.text}</bdi>
     </code>
   )

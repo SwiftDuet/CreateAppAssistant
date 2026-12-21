@@ -133,6 +133,12 @@ vfd-seg14.tiny {
   gap: 10px;
 }
 
+/* A command printed whole, in one typeface and one colour: monospaced, in blue. */
+.path--blue {
+  color: var(--blue);
+  text-shadow: 0 0 6px var(--blue-halo);
+}
+
 .command .vfd-silk {
   min-width: 64px;
   flex: none;
@@ -338,12 +344,16 @@ vfd-arc.dial-ring {
 
 /* The package manager, at the bottom of the template's block: what it is on the left, and on the right its name on a
    display and the key that changes it. */
+.template-side > vfd-ann[ink="red"] {
+  align-self: flex-end;
+  margin-top: auto;
+}
+
 .manager {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: auto;
 }
 
 .manager-control {

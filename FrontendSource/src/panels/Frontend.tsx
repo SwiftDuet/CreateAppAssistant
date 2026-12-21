@@ -2,7 +2,7 @@
 // annunciator, the language, what the framework is, the package manager that a key chooses, and what the frontend's
 // project holds and where its pages go.
 
-import type { Choices } from "../bridge/AssistantWindow"
+import type { Choices, SystemReport } from "../bridge/AssistantWindow"
 import { Path, Pixels, Prompt } from "../components/vfd"
 import { frameworkIcon, iconSize } from "../frameworkIcons"
 import {
@@ -14,12 +14,19 @@ import {
   packageManagers,
   questions,
   scaffolds,
+  tool,
 } from "../model"
 
-export function Frontend(props: { choices: Choices; update: (change: Partial<Choices>) => void; message?: string }) {
+export function Frontend(props: {
+  choices: Choices
+  system: SystemReport | null
+  update: (change: Partial<Choices>) => void
+  message?: string
+}) {
   const { framework, typeScript, distribution, name, packageManager } = props.choices
   const vite = framework !== "plain"
   const template = `${framework}${typeScript ? "-ts" : ""}`
+  const missing = vite && tool(props.system, packageManager)?.status === "missing"
   const pages = distribution === "files" ? `Sources/${name}/Frontend` : "Sources/Frontend"
   return (
     <section className="panel">
@@ -54,6 +61,9 @@ export function Frontend(props: { choices: Choices; update: (change: Partial<Cho
               </vfd-ann>
             </div>
             <p className="copy">{frameworkNotes[framework]}</p>
+            <vfd-ann on={missing} blink ink="red">
+              NOT FOUND IN PATH
+            </vfd-ann>
             <div className={"manager" + (vite ? "" : " off")}>
               <span className="vfd-silk">Packages</span>
               <div className="manager-control">
@@ -68,11 +78,11 @@ export function Frontend(props: { choices: Choices; update: (change: Partial<Cho
           </div>
         </div>
         <div className="command">
-          <span className="vfd-silk">{vite ? scaffolds[packageManager].command : "Pages"}</span>
           <Path
+            className="path--blue"
             text={
               vite
-                ? `${scaffolds[packageManager].package} FrontendSource --template ${template}`
+                ? `${scaffolds[packageManager].command} ${scaffolds[packageManager].package} FrontendSource --template ${template}`
                 : `${pages}/index.html, main.js, style.css`
             }
           />
