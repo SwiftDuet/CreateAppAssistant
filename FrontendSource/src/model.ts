@@ -147,6 +147,15 @@ export const scaffolds: Record<PackageManager, { command: string; package: strin
   deno: { command: "deno run", package: "-A npm:create-vite@latest" },
 }
 
+/** What starts Vite's dev server with each package manager, as the diagram of the pages says it. */
+export const devServerCommands: Record<PackageManager, string> = {
+  npm: "npm run dev",
+  yarn: "yarn run dev",
+  pnpm: "pnpm run dev",
+  bun: "bun run dev",
+  deno: "deno task dev",
+}
+
 // MARK: Platforms
 
 export const packagings: readonly Packaging[] = ["system", "copy", "static", "wrappe"]

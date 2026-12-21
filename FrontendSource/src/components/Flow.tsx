@@ -2,6 +2,7 @@
 // answers choose lights up, from the frontend's project to the bundle or the executable.
 
 import type { Choices } from "../bridge/AssistantWindow"
+import { devServerCommands } from "../model"
 
 /** A box of the circuit, with its label. */
 function Node(props: { x: number; y: number; width: number; label: string; lit: boolean }) {
@@ -101,7 +102,7 @@ export function Flow(props: { choices: Choices }) {
         [68, 120],
       ],
       lit: hot,
-      label: "NPM RUN DEV",
+      label: devServerCommands[props.choices.packageManager].toUpperCase(),
       labelAt: [74, 97],
     },
     {
