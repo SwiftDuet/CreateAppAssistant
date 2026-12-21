@@ -209,7 +209,7 @@ export function defaultChoices(system: SystemReport | null): Choices {
     location: system?.suggestedLocation ?? "",
     createsFolder: true,
     initialisesGit: true,
-    framework: "react",
+    framework: "vanilla",
     typeScript: true,
     distribution: "files",
     hotReload: true,
