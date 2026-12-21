@@ -6,6 +6,14 @@ import type { Choices, Plan } from "../bridge/AssistantWindow"
 import { Path, Prompt } from "../components/vfd"
 import { drawIcon, initials } from "../icon"
 import { categoryDetails, inks, licenceDetails, questions } from "../model"
+
+/** Where each option puts the agent skills, in the summary. */
+const agentSkillsSummary = {
+  none: "none",
+  claudeCode: "Claude Code (.claude/skills)",
+  others: "other agents (.agents/skills)",
+  both: "Claude Code (.claude/skills) and other agents (.agents/skills)",
+}
 import type { Ink } from "../vfd"
 
 /** Concise summary of the selected project options. */
@@ -31,6 +39,7 @@ function summary(choices: Choices, plan: Plan | null): string[] {
     `${choices.name} (${choices.appID}) · SwiftDuet ${plan?.swiftDuetVersion ?? "?"}${choices.argumentParser ? " + Swift Argument Parser" : ""}`,
     `Frontend: ${frontend}, packaged as ${carried[choices.distribution]}${choices.framework !== "plain" && choices.hotReload ? " with hot reload" : ""}.`,
     `Platforms: ${platforms.join(", ")} · Category: ${categoryDetails[choices.category].legend.toLowerCase()}.`,
+    `Agent skills: ${agentSkillsSummary[choices.agentSkills]}.`,
     `Extras: ${extras.join(", ")}.`,
   ]
 }

@@ -115,6 +115,14 @@ struct ProjectGenerator: Sendable {
         return Self.sdCLI + arguments
     }
 
+    /// Where SwiftDuet's agent skills are, relative to the root, once SwiftPM has resolved the package: in its
+    /// checkout, whose files SwiftPM leaves read-only.
+    static let skillsCheckout = ".build/checkouts/SwiftDuet/skills"
+
+    /// The agent skills that SwiftDuet ships, for the plan: the files are those of the version that the package
+    /// resolves to, which only the creation sees.
+    static let skillNames = ["swiftduet-authoring", "swiftduet-project", "swiftduet-troubleshoot"]
+
     /// The name of the frontend's npm package, such as `my-app-frontend`.
     var npmPackageName: String {
         var words: [String] = []
@@ -281,6 +289,11 @@ struct ProjectGenerator: Sendable {
             commands.append("npm install   (in FrontendSource)")
         }
         commands.append("swift package resolve")
+        let skills = choices.agentSkills.directories
+        if !skills.isEmpty {
+            paths.formUnion(skills.flatMap { directory in Self.skillNames.map { "\(directory)/\($0)/SKILL.md" } })
+            commands.append("copy \(Self.skillsCheckout) to \(skills.joined(separator: " and "))")
+        }
         paths.insert(bridgePath)
         commands.append(generateCommand.joined(separator: " "))
         return Plan(

@@ -2,14 +2,15 @@
 
 Create App Assistant is an interactive desktop wizard for scaffolding new [SwiftDuet](https://github.com/SwiftDuet/SwiftDuet) applications. Built with SwiftDuet itself, it runs natively on macOS, Windows, and Linux.
 
-The wizard inspects your local toolchain, fetches the latest SwiftDuet release tag from GitHub, and walks you through six steps:
+The wizard inspects your local toolchain, fetches the latest SwiftDuet release tag from GitHub, and walks you through seven steps:
 
 1. **Project** — App name, reverse-DNS identifier, copyright author, output folder, optional Git initialization, and optional [Swift Argument Parser](https://github.com/apple/swift-argument-parser) CLI support.
 2. **Frontend** — Choose a Vite template (React, Vue, Svelte, Solid, Preact, Lit, Qwik, or Vanilla) in TypeScript or JavaScript, or a plain HTML/CSS/JS frontend with no build step. Every starter replaces the default template demo with a working counter backed by Swift state.
 3. **Pages** — Choose how frontend assets are packaged: loose files in the resource bundle, a compressed `.cassette` file in the resource bundle, or a cassette linked directly into the executable, plus optional `HotReloadable` Vite integration.
 4. **Platforms** — Select target platforms (macOS, Windows, Linux), Swift runtime packaging modes for Windows and Linux, and an application category.
-5. **Extras** — Choose a license (MIT, Apache 2.0, or All Rights Reserved) and optionally generate `swiftformat` and Visual Studio Code configurations.
-6. **Review** — Preview the generated app icon, exact file list, and setup commands before creating the project.
+5. **Agent Skills** — Choose which coding agents find SwiftDuet's agent skills in the project: none, Claude Code (`.claude/skills`), other agents such as Codex, GitHub Copilot, Agy and OpenCode (`.agents/skills`), or both. The skills are copied, as ordinary writable files, from the version of SwiftDuet that the package resolves to.
+6. **Extras** — Choose a license (MIT, Apache 2.0, or All Rights Reserved) and optionally generate `swiftformat` and Visual Studio Code configurations.
+7. **Review** — Preview the generated app icon, exact file list, and setup commands before creating the project.
 
 As you answer each step, a live project map highlights every file and directory your configuration will produce. Once you click **Create**, the wizard writes the project following SwiftDuet's [Model Project Organization](Documentation/ModelProjectOrganization.md), runs setup commands step by step, and streams live tool output.
 

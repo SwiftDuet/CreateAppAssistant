@@ -1,6 +1,7 @@
 // Wizard step definitions, descriptions, defaults, and validation rules.
 
 import type {
+  AgentSkills,
   Category,
   Choices,
   Distribution,
@@ -15,7 +16,17 @@ import type {
 import type { Ink } from "./vfd"
 
 /** The steps, each a panel of the deck, in order. */
-export const steps = ["hello", "project", "frontend", "pages", "platforms", "extras", "review", "build"] as const
+export const steps = [
+  "hello",
+  "project",
+  "frontend",
+  "pages",
+  "platforms",
+  "skills",
+  "extras",
+  "review",
+  "build",
+] as const
 export type StepName = (typeof steps)[number]
 
 /** The legend of each step, on the status strip. */
@@ -25,6 +36,7 @@ export const stepLegends: Record<StepName, string> = {
   frontend: "Frontend",
   pages: "Pages",
   platforms: "Platforms",
+  skills: "Agent Skills",
   extras: "Extras",
   review: "Review",
   build: "Build",
@@ -32,11 +44,12 @@ export const stepLegends: Record<StepName, string> = {
 
 /** Prompt displayed on each step's dot-matrix banner. */
 export const questions: Record<StepName, string> = {
-  hello: "Create a new SwiftDuet application in six steps.",
+  hello: "Create a new SwiftDuet application in seven steps.",
   project: "Choose your application's name, identifier, and project folder.",
   frontend: "Choose a Vite framework template, or plain HTML/JS with no build step.",
   pages: "Choose how web assets are packaged with your application.",
   platforms: "Choose target platforms and packaging modes for sd-cli bundle.",
+  skills: "Choose the coding agents that find SwiftDuet's agent skills in the project.",
   extras: "Choose a license and optional developer tooling.",
   review: "Review your files and setup commands, then press Create.",
   build: "Creating your project.",
@@ -95,8 +108,10 @@ export const distributionLegends: Record<Distribution, string> = {
 /** Explanation for each asset distribution mode. */
 export const distributionNotes: Record<Distribution, string> = {
   files: "Loose files copied into the SwiftPM resource bundle and served with LocalPage.",
-  cassette: "A single LZ4-compressed .cassette archive in the resource bundle, packed by sd-cli cassette before building.",
-  linked: "A cassette embedded directly into the executable via #embed—no loose asset files on disk. Must be packed before building.",
+  cassette:
+    "A single LZ4-compressed .cassette archive in the resource bundle, packed by sd-cli cassette before building.",
+  linked:
+    "A cassette embedded directly into the executable via #embed—no loose asset files on disk. Must be packed before building.",
 }
 
 // MARK: Platforms
@@ -137,6 +152,38 @@ export const categoryDetails: Record<Category, { legend: string; macOS: string; 
   video: { legend: "VIDEO", macOS: "video", linux: "AudioVideo;Video" },
 }
 
+// MARK: Agent skills
+
+export const agentSkillsOptions: readonly AgentSkills[] = ["none", "claudeCode", "others", "both"]
+
+/** The legend of each option, on its key and on fourteen segments, and what it copies where. */
+export const agentSkillsDetails: Record<AgentSkills, { legend: string; key: string; note: string }> = {
+  none: { legend: "NONE", key: "None", note: "The project gets no agent skills." },
+  claudeCode: {
+    legend: "CLAUDE",
+    key: "Claude",
+    note: "Copies the skills into .claude/skills, where Claude Code finds them.",
+  },
+  others: {
+    legend: "OTHERS",
+    key: "Others",
+    note: "Copies the skills into .agents/skills, which Codex, GitHub Copilot, Agy, OpenCode and most other agents read.",
+  },
+  both: {
+    legend: "BOTH",
+    key: "Both",
+    note: "Copies the skills into .claude/skills for Claude Code, and into .agents/skills for the other agents.",
+  },
+}
+
+/** Whether an option gives the skills to Claude Code, and to the agents that read `.agents/skills`. */
+export function skillsReach(option: AgentSkills): { claude: boolean; others: boolean } {
+  return { claude: option === "claudeCode" || option === "both", others: option === "others" || option === "both" }
+}
+
+/** The skills that SwiftDuet ships, as ProjectGenerator.skillNames lists them. */
+export const skillNames = ["swiftduet-project", "swiftduet-authoring", "swiftduet-troubleshoot"] as const
+
 // MARK: Extras
 
 export const licences: readonly Licence[] = ["mit", "apache", "reserved"]
@@ -172,6 +219,7 @@ export function defaultChoices(system: SystemReport | null): Choices {
     windowsPackaging: "copy",
     linuxPackaging: "copy",
     category: "utilities",
+    agentSkills: "claudeCode",
     licence: "mit",
     swiftFormat: tool(system, "swiftFormat")?.status === "ok",
     vsCode: tool(system, "vsCode")?.status === "ok",
@@ -237,7 +285,7 @@ export function problems(
 
 /** The first step with a problem, before the review, or undefined. */
 export function firstProblem(found: Partial<Record<StepName, string>>): StepName | undefined {
-  return steps.slice(0, 6).find((step) => found[step])
+  return steps.slice(0, steps.indexOf("review")).find((step) => found[step])
 }
 
 /** The next value of a list, after the last the first. */

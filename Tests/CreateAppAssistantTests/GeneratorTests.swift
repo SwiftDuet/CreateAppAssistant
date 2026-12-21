@@ -27,6 +27,7 @@ func choices(
         windowsPackaging: .copy,
         linuxPackaging: .static,
         category: .utilities,
+        agentSkills: .none,
         licence: .mit,
         swiftFormat: true,
         vsCode: true,
@@ -423,6 +424,20 @@ struct ProjectGeneratorTests {
         #expect(plan.commands.first == "git init")
         #expect(plan.commands.last == "swift run sd-cli generate Sources/MyApp -e ts -r .")
         #expect(plan.files == plan.files.sorted())
+    }
+
+    @Test(arguments: AgentSkills.allCases)
+    func plansTheAgentSkillsWhereTheAgentsReadThem(_ option: AgentSkills) {
+        let generator = generator(choices { $0.agentSkills = option })
+        let plan = generator.plan()
+        for directory in [".claude/skills", ".agents/skills"] {
+            let planned = plan.files.contains("\(directory)/swiftduet-project/SKILL.md")
+            #expect(planned == option.directories.contains(directory), "\(directory)")
+        }
+        let copies = plan.commands.contains { $0.hasPrefix("copy \(ProjectGenerator.skillsCheckout)") }
+        #expect(copies == (option != .none))
+        // The skills come from the checkout, not from the assistant.
+        #expect(!generator.files().contains { $0.path.contains("/skills/") })
     }
 
     @Test func writesConfigurationsOfVisualStudioCodeThatParse() throws {

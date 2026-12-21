@@ -12,6 +12,7 @@ const legends: Record<StepID, string> = {
   vite: "VITE",
   npm: "NPM",
   resolve: "RESOLVE",
+  skills: "SKILLS",
   bridge: "SD-CLI",
 }
 

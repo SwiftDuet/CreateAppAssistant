@@ -58,6 +58,7 @@ final class ProjectCreator {
                 step(.vite, choices.usesVite, unless: "Plain HTML/JS"),
                 step(.npm, choices.usesVite, unless: "Plain HTML/JS"),
                 step(.resolve, true, unless: ""),
+                step(.skills, choices.agentSkills != .none, unless: "None"),
                 step(.bridge, true, unless: ""),
             ],
             state: .running
@@ -111,6 +112,8 @@ final class ProjectCreator {
         case .resolve:
             try await run("swift", ["package", "resolve"])
             return nil
+        case .skills:
+            return try await copySkills()
         case .bridge:
             return try await generateBridge()
         }
@@ -248,6 +251,75 @@ final class ProjectCreator {
         try Data(npmrc.utf8).write(to: frontendDirectory.appendingPathComponent(".npmrc"), options: .atomic)
         try await run(command)
         return "legacy-peer-deps"
+    }
+
+    /// Copies SwiftDuet's agent skills from its checkout into the directories that the chosen agents read. Each file
+    /// is written anew rather than copied, so that it doesn't keep the checkout's permissions, which are read-only. A
+    /// version of SwiftDuet without skills leaves the step done, with a note that says so.
+    private func copySkills() async throws -> String {
+        let root = root
+        let source = root.appendingPathComponent(ProjectGenerator.skillsCheckout, isDirectory: true)
+        let destinations = generator.choices.agentSkills.directories.map {
+            root.appendingPathComponent($0, isDirectory: true)
+        }
+        let version = generator.swiftDuetVersion
+        let log = log
+        return try await Task.detached {
+            var isDirectory: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: source.path, isDirectory: &isDirectory),
+                  isDirectory.boolValue
+            else {
+                log("SwiftDuet \(version) has no agent skills: nothing to copy.")
+                return "None in \(version)"
+            }
+            var skills = 0
+            for destination in destinations {
+                skills = try Self.copyTree(source, to: destination, in: root, log: log)
+            }
+            return "\(skills) skills"
+        }.value
+    }
+
+    /// Copies a directory's files and directories into another, which it creates, as new files with the default
+    /// permissions, and returns the number of skills, the directories that have a `SKILL.md`.
+    nonisolated static func copyTree(
+        _ source: URL,
+        to destination: URL,
+        in root: URL,
+        log: @Sendable (String) -> Void
+    ) throws -> Int {
+        let manager = FileManager.default
+        try manager.createDirectory(at: destination, withIntermediateDirectories: true)
+        let start = source.standardizedFileURL.pathComponents.count
+        let rootStart = root.standardizedFileURL.pathComponents.count
+        guard let items = manager.enumerator(
+            at: source,
+            includingPropertiesForKeys: [.isDirectoryKey, .isRegularFileKey],
+            options: [.skipsHiddenFiles]
+        ) else {
+            throw CommandError(description: "Can't read \(source.path)")
+        }
+        var skills = 0
+        for case let item as URL in items {
+            let components = item.standardizedFileURL.pathComponents.dropFirst(start)
+            let target = components.reduce(destination) { $0.appendingPathComponent($1) }
+            let values = try item.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey])
+            if values.isDirectory == true {
+                try manager.createDirectory(at: target, withIntermediateDirectories: true)
+            }
+            else if values.isRegularFile == true {
+                try manager.createDirectory(
+                    at: target.deletingLastPathComponent(),
+                    withIntermediateDirectories: true
+                )
+                try Data(contentsOf: item).write(to: target)
+                log("Wrote " + target.standardizedFileURL.pathComponents.dropFirst(rootStart).joined(separator: "/"))
+                if item.lastPathComponent == "SKILL.md" {
+                    skills += 1
+                }
+            }
+        }
+        return skills
     }
 
     /// Generates the window's code for the page with `swift run sd-cli generate`. It builds `sd-cli` first, from the
