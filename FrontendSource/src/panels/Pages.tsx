@@ -20,21 +20,23 @@ export function Pages(props: { choices: Choices; message?: string }) {
       <div className="pages">
         <Flow choices={props.choices} />
         <div className="pages-choice">
-          <vfd-dots cols={8} rows={1} pitch={4} dot="round" text={distribution.toUpperCase()} />
-          <p className="copy">{distributionNotes[distribution]}</p>
+          <vfd-dots cols={10} rows={1} pitch={4} dot="round" text={distribution.toUpperCase()} />
+          <p className="copy" id="dist_notes">{distributionNotes[distribution]}</p>
         </div>
         <div className="command">
           <span className="vfd-silk">In</span>
           <Path text={where} />
         </div>
         <div className="hot">
-          <vfd-ann on={vite && hotReload} boxed>
-            HOT RELOAD
-          </vfd-ann>
-          <vfd-ann on={!vite} ink="amber">
-            NEEDS VITE
-          </vfd-ann>
-          <p className="copy">
+          <div className="hot-tags">
+            <vfd-ann on={vite && hotReload} boxed>
+              HOT RELOAD
+            </vfd-ann>
+            <vfd-ann on={!vite} ink="amber">
+              NEEDS VITE
+            </vfd-ann>
+          </div>
+          <p className="copy" id="hotreloadable_info">
             {vite
               ? "Enables the HotReloadable trait so the app loads directly from Vite's dev server during development."
               : "Hot reload uses Vite's dev server, so it requires a Vite-based frontend."}

@@ -335,10 +335,18 @@ vfd-arc.dial-ring {
 
 /* Pages */
 
+/* The two descriptions, of the distribution and of hot reload, share a column, so that they start at the same place:
+   the rows that hold them are only there to be grouped in the markup. */
 .pages {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.pages > .flow,
+.pages > .command {
+  grid-column: 1 / -1;
 }
 
 .flow {
@@ -406,10 +414,9 @@ vfd-arc.dial-ring {
   transition: none;
 }
 
-.pages-choice {
-  display: flex;
-  align-items: center;
-  gap: 18px;
+.pages-choice,
+.hot {
+  display: contents;
 }
 
 /* The longest description takes three lines: each keeps their room, so that nothing below moves. */
@@ -417,9 +424,12 @@ vfd-arc.dial-ring {
   height: 48px;
 }
 
-.hot {
+/* The two indicators take the column's width, the first at its start and the second at its end, as far apart as the dot
+   matrix above them. */
+.hot-tags {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
 }
 

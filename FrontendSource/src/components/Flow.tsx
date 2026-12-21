@@ -47,86 +47,86 @@ export function Flow(props: { choices: Choices }) {
   const wires: Parameters<typeof Wire>[0][] = [
     {
       points: [
-        [118, 55],
-        [160, 55],
+        [136, 55],
+        [178, 55],
       ],
       lit: vite,
       label: "VITE",
-      labelAt: [125, 47],
+      labelAt: [143, 47],
     },
     {
       points: [
-        [232, 55],
-        [284, 55],
+        [250, 55],
+        [298, 55],
       ],
       lit: cassette,
-      label: "SDCASSETTE",
-      labelAt: [232, 38],
+      label: "SD-CLI CASSETTE",
+      labelAt: [240, 35],
     },
     {
       points: [
-        [396, 55],
-        [425, 55],
-        [425, 19],
-        [452, 19],
+        [408, 55],
+        [437, 55],
+        [437, 19],
+        [466, 19],
       ],
       lit: distribution === "cassette",
       label: "COPY",
-      labelAt: [390, 35],
+      labelAt: [402, 35],
     },
     {
       points: [
-        [396, 55],
-        [425, 55],
-        [425, 91],
-        [452, 91],
+        [408, 55],
+        [437, 55],
+        [437, 91],
+        [466, 91],
       ],
       lit: distribution === "linked",
       label: "#EMBED",
-      labelAt: [375, 80],
+      labelAt: [387, 80],
     },
     {
       points: [
-        [197, 44],
-        [197, 19],
-        [452, 19],
+        [215, 44],
+        [215, 19],
+        [466, 19],
       ],
       lit: distribution === "files",
       label: "COPY",
-      labelAt: [204, 14],
+      labelAt: [222, 14],
     },
     {
       points: [
-        [59, 66],
-        [59, 120],
+        [68, 66],
+        [68, 120],
       ],
       lit: hot,
       label: "NPM RUN DEV",
-      labelAt: [65, 97],
+      labelAt: [74, 97],
     },
     {
       points: [
-        [118, 133],
-        [517, 133],
-        [517, 104],
+        [136, 133],
+        [531, 133],
+        [531, 104],
       ],
       lit: hot,
       label: "HOTRELOADABLE · EXTERNALPAGE",
-      labelAt: [196, 127],
+      labelAt: [230, 127],
     },
   ]
   return (
-    <svg className="flow" viewBox="0 0 580 150" width={580} height={150} aria-hidden="true">
+    <svg className="flow" viewBox="0 0 594 150" width={594} height={150} aria-hidden="true">
       {/* The lit wires are drawn last, over the ghosts they share a stretch with. */}
       {[...wires.filter((wire) => !wire.lit), ...wires.filter((wire) => wire.lit)].map((wire) => (
         <Wire key={wire.points.join(" ")} {...wire} />
       ))}
-      <Node x={0} y={44} width={118} label="FRONTENDSOURCE" lit={vite} />
-      <Node x={162} y={44} width={70} label="PAGES" lit />
-      <Node x={286} y={44} width={110} label="MAIN.CASSETTE" lit={cassette} />
-      <Node x={454} y={8} width={126} label="RESOURCE BUNDLE" lit={distribution !== "linked"} />
-      <Node x={454} y={80} width={126} label="EXECUTABLE" lit />
-      <Node x={0} y={122} width={118} label="VITE DEV SERVER" lit={hot} />
+      <Node x={0} y={44} width={136} label="FRONTENDSOURCE" lit={vite} />
+      <Node x={180} y={44} width={70} label="PAGES" lit />
+      <Node x={298} y={44} width={110} label="MAIN.CASSETTE" lit={cassette} />
+      <Node x={468} y={8} width={126} label="RESOURCE BUNDLE" lit={distribution !== "linked"} />
+      <Node x={468} y={80} width={126} label="EXECUTABLE" lit />
+      <Node x={0} y={122} width={136} label="VITE DEV SERVER" lit={hot} />
     </svg>
   )
 }
