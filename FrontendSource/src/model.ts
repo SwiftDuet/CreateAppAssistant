@@ -207,7 +207,7 @@ export const licences: readonly Licence[] = ["mit", "apache", "reserved"]
 export const licenceDetails: Record<Licence, { legend: string; note: string }> = {
   mit: { legend: "MIT", note: "Short and permissive: allows reuse and modification with attribution." },
   apache: { legend: "APACHE 2.0", note: "Permissive license with an explicit patent grant." },
-  reserved: { legend: "RESERVED", note: "Proprietary copyright notice—all rights reserved." },
+  reserved: { legend: "RESERVED", note: "Proprietary copyright notice, all rights reserved." },
 }
 
 /** The inks of the icon, which the ICON key cycles. */
@@ -236,7 +236,7 @@ export function defaultChoices(system: SystemReport | null): Choices {
     linuxPackaging: "copy",
     category: "utilities",
     agentSkills: "both",
-    licence: "mit",
+    licence: "reserved",
     swiftFormat: tool(system, "swiftFormat")?.status === "ok",
     vsCode: tool(system, "vsCode")?.status === "ok",
     argumentParser: true,
