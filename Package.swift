@@ -19,7 +19,7 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.3.2"),
+        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.4.0"),
     ],
     targets: [
         // The application's identity, which sd-cli bundle writes into AppIdentity.swift as Distribute.yaml's profile
