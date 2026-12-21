@@ -4,7 +4,7 @@ import Foundation
 enum SystemCheck {
     /// The newest version of SwiftDuet that the assistant knows of, which a project depends on when GitHub can't be
     /// reached.
-    static let knownSwiftDuetVersion = "1.0.0"
+    static let knownSwiftDuetVersion = "1.3.2"
 
     /// SwiftDuet's repository, whose tags are its versions.
     static let repository = "https://github.com/SwiftDuet/SwiftDuet.git"
