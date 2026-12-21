@@ -485,27 +485,22 @@ vfd-arc.dial-ring {
   --key-band: 0px;
 }
 
-.packagings {
+/* The category is printed at the bottom of the panel, and the platforms take the room above it, so that the lines
+   between them run down to the category's. */
+.panel--platforms {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  align-self: stretch;
-  gap: 6px;
-  min-height: 44px;
 }
 
-.packagings--grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  gap: 6px 8px;
+.panel--platforms > .platforms {
+  flex: 1;
 }
 
 .category {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 20px;
+  margin-top: auto;
   padding-top: 14px;
   border-top: 1px solid rgba(140, 156, 151, 0.22);
 }
@@ -883,7 +878,7 @@ vfd-panel[power="off"] .icon-canvas {
 
 /* Platforms */
 
-/* What a platform's format or packaging does: four lines' room, whichever it is, so that the columns never change
+/* What a platform's mode does: four lines' room, whichever it is, so that the columns never change
    height. */
 .platform-note {
   align-self: stretch;

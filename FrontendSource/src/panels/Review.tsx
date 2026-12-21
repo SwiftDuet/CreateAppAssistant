@@ -19,7 +19,7 @@ import type { Ink } from "../vfd"
 /** Concise summary of the selected project options. */
 function summary(choices: Choices, plan: Plan | null): string[] {
   const platforms = [
-    choices.macOS && "macOS",
+    choices.macOS && `macOS (${choices.macOSArchitecture === "universal" ? "universal" : "Apple silicon"})`,
     choices.windows && `Windows (${choices.windowsPackaging})`,
     choices.linux && `Linux (${choices.linuxPackaging})`,
   ].filter(Boolean)

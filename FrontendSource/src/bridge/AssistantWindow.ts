@@ -101,6 +101,8 @@ export interface Choices {
   readonly macOS: boolean
   readonly windows: boolean
   readonly linux: boolean
+  /** Which processors the macOS application runs on. */
+  readonly macOSArchitecture: MacArchitecture
   /** How the distributables for Windows and Linux carry Swift's runtime. */
   readonly windowsPackaging: Packaging
   readonly linuxPackaging: Packaging
@@ -126,6 +128,9 @@ export type Framework = "plain" | "vanilla" | "react" | "vue" | "svelte" | "soli
 
 /** How the pages reach the application, as SwiftDuet's model project organisation describes them. */
 export type Distribution = "files" | "cassette" | "linked"
+
+/** Which processors a macOS application runs on, as the `Architectures` key of sd-cli bundle's profiles says. */
+export type MacArchitecture = "universal" | "appleSilicon"
 
 /** How a folder for Windows or Linux carries Swift's runtime, as the `Packaging` key of sd-cli bundle's profiles says. */
 export type Packaging = "system" | "copy" | "static" | "wrappe"

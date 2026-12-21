@@ -24,6 +24,7 @@ func choices(
         macOS: true,
         windows: true,
         linux: true,
+        macOSArchitecture: .universal,
         windowsPackaging: .copy,
         linuxPackaging: .static,
         category: .utilities,
@@ -268,6 +269,12 @@ struct ProjectGeneratorTests {
         #expect(configuration.contains("    Packaging: static\n    Categories: [Utility]"))
         #expect(configuration.contains("  Copyright: © 2026 Ana Silva"))
         #expect(configuration.contains("  AppID: com.example.myapp"))
+    }
+
+    @Test(arguments: [(MacArchitecture.universal, "[arm64, x86_64]"), (.appleSilicon, "[arm64]")])
+    func writesTheArchitecturesOfTheMacProfile(architecture: MacArchitecture, list: String) throws {
+        let configuration = try text("Distribute.yaml", of: generator(choices { $0.macOSArchitecture = architecture }))
+        #expect(configuration.contains("    Architectures: \(list)\n"))
     }
 
     @Test func quotesWhatYAMLWouldMisread() {

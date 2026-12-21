@@ -51,6 +51,14 @@ enum Packaging: String, Codable, CaseIterable, Sendable {
     case wrappe
 }
 
+/// Which processors a macOS application runs on, as the `Architectures` key of sd-cli bundle's profiles says.
+enum MacArchitecture: String, Codable, CaseIterable, Sendable {
+    /// One executable for Apple silicon and for Intel, `[arm64, x86_64]`.
+    case universal
+    /// Apple silicon only, `[arm64]`.
+    case appleSilicon
+}
+
 /// What kind of application it is, for the App Store's category on macOS and the desktop's menu on Linux.
 enum Category: String, Codable, CaseIterable, Sendable {
     case utilities
@@ -148,6 +156,8 @@ struct Choices: Codable, Equatable, Sendable {
     var macOS: Bool
     var windows: Bool
     var linux: Bool
+    /// Which processors the macOS application runs on.
+    var macOSArchitecture: MacArchitecture
     /// How the distributables for Windows and Linux carry Swift's runtime.
     var windowsPackaging: Packaging
     var linuxPackaging: Packaging

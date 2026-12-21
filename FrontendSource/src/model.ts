@@ -7,6 +7,7 @@ import type {
   Distribution,
   Framework,
   Licence,
+  MacArchitecture,
   Packaging,
   SystemReport,
   Target,
@@ -126,8 +127,19 @@ export const packagingNotes: Record<Packaging, string> = {
   wrappe: "Packs everything into a single self-extracting executable using wrappe.",
 }
 
-/** Description of the macOS application bundle format. */
-export const macOSNote = "Native macOS .app bundle—macOS ships with the Swift runtime built in."
+export const macOSArchitectures: readonly MacArchitecture[] = ["universal", "appleSilicon"]
+
+/** What the display shows for each choice of processors on macOS. */
+export const macOSArchitectureLegends: Record<MacArchitecture, string> = {
+  universal: "UNIV2",
+  appleSilicon: "ARM64",
+}
+
+/** Explanation for each choice of processors of the macOS .app bundle, whose Swift runtime is built into the system. */
+export const macOSArchitectureNotes: Record<MacArchitecture, string> = {
+  universal: "Native macOS .app bundle, universal: one executable for Apple silicon and for Intel Macs.",
+  appleSilicon: "Native macOS .app bundle for Apple silicon only, which makes a smaller executable.",
+}
 
 export const categories: readonly Category[] = [
   "utilities",
@@ -220,6 +232,7 @@ export function defaultChoices(system: SystemReport | null): Choices {
     macOS: platform ? platform === "macOS" : true,
     windows: platform === "Windows",
     linux: platform === "Linux",
+    macOSArchitecture: "universal",
     windowsPackaging: "copy",
     linuxPackaging: "copy",
     category: "utilities",

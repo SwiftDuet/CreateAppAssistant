@@ -1,9 +1,20 @@
-// The platforms: a column for each, lit when chosen, with what its distributable is and, for Windows and Linux, how it
-// carries Swift's runtime; and the category, for the App Store and the desktop's menu.
+// The platforms: a column for each, lit when chosen, with what its distributable is and what a key beside the display
+// chooses: the processors of macOS, or how Windows and Linux carry Swift's runtime; and the category, for the App Store
+// and the desktop's menu.
 
-import type { Choices, Packaging, SystemReport } from "../bridge/AssistantWindow"
+import type { Choices, SystemReport } from "../bridge/AssistantWindow"
 import { Prompt } from "../components/vfd"
-import { categories, categoryDetails, cycle, macOSNote, packagingNotes, packagings, questions } from "../model"
+import {
+  categories,
+  categoryDetails,
+  cycle,
+  macOSArchitectureLegends,
+  macOSArchitectureNotes,
+  macOSArchitectures,
+  packagingNotes,
+  packagings,
+  questions,
+} from "../model"
 
 /** A platform's column. */
 function Platform(props: {
@@ -11,11 +22,12 @@ function Platform(props: {
   format: string
   chosen: boolean
   here: boolean
-  packaging?: Packaging
-  /** What the format or its packaging does. */
+  /** What the key chooses, on the display. */
+  mode: string
+  /** What the mode does. */
   note: string
-  /** Moves the packaging to the next, from the glass key beside it. */
-  cycle?: () => void
+  /** Moves the mode to the next, from the glass key beside the display. */
+  cycle: () => void
 }) {
   return (
     <div className={"platform" + (props.chosen ? "" : " off")}>
@@ -28,31 +40,10 @@ function Platform(props: {
         </vfd-ann>
       </div>
       <span className="vfd-silk platform-format">{props.format}</span>
-      {props.packaging ? (
-        <>
-          <div className="packaging">
-            <vfd-seg14 value={props.chosen ? props.packaging.toUpperCase() : ""} digits={6} size="sm" />
-            <vfd-key shape="glass" aria-label={`Cycle ${props.legend} packaging mode`} onpress={props.cycle} />
-          </div>
-          <div className="packagings packagings--grid">
-            {packagings.map((packaging) => (
-              <vfd-ann key={packaging} on={props.chosen && packaging === props.packaging}>
-                {packaging}
-              </vfd-ann>
-            ))}
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="packaging">
-            <vfd-seg14 value={props.chosen ? "BUNDLE" : ""} digits={6} size="sm" />
-          </div>
-          <div className="packagings">
-            <vfd-ann on={props.chosen}>UNIVERSAL</vfd-ann>
-            <vfd-ann on={props.chosen}>SWIFT BUILT IN</vfd-ann>
-          </div>
-        </>
-      )}
+      <div className="packaging">
+        <vfd-seg14 value={props.chosen ? props.mode : ""} digits={8} size="sm" />
+        <vfd-key shape="glass" aria-label={`Cycle ${props.legend} mode`} onpress={props.cycle} />
+      </div>
       <p className={"platform-note copy" + (props.chosen ? "" : " off")}>{props.note}</p>
     </div>
   )
@@ -68,7 +59,7 @@ export function Platforms(props: {
   const here = props.system?.platform
   const category = categoryDetails[choices.category]
   return (
-    <section className="panel">
+    <section className="panel panel--platforms">
       <Prompt text={questions.platforms} message={props.message} />
       <div className="platforms">
         <Platform
@@ -76,14 +67,18 @@ export function Platforms(props: {
           format=".app bundle"
           chosen={choices.macOS}
           here={here === "macOS"}
-          note={macOSNote}
+          mode={macOSArchitectureLegends[choices.macOSArchitecture]}
+          note={macOSArchitectureNotes[choices.macOSArchitecture]}
+          cycle={() =>
+            props.update({ macOS: true, macOSArchitecture: cycle(macOSArchitectures, choices.macOSArchitecture) })
+          }
         />
         <Platform
           legend="WINDOWS"
           format=".exe folder"
           chosen={choices.windows}
           here={here === "Windows"}
-          packaging={choices.windowsPackaging}
+          mode={choices.windowsPackaging.toUpperCase()}
           note={packagingNotes[choices.windowsPackaging]}
           cycle={() => props.update({ windows: true, windowsPackaging: cycle(packagings, choices.windowsPackaging) })}
         />
@@ -92,17 +87,17 @@ export function Platforms(props: {
           format="ELF folder"
           chosen={choices.linux}
           here={here === "Linux"}
-          packaging={choices.linuxPackaging}
+          mode={choices.linuxPackaging.toUpperCase()}
           note={packagingNotes[choices.linuxPackaging]}
           cycle={() => props.update({ linux: true, linuxPackaging: cycle(packagings, choices.linuxPackaging) })}
         />
       </div>
       <div className="category">
         <span className="vfd-silk">Category</span>
-        <vfd-seg14 value={category.legend} digits={12} size="sm" />
+        <vfd-seg14 value={category.legend} digits={14} size="sm" />
         <vfd-key
           shape="glass"
-          label="Mode"
+          label=""
           label-pos="right"
           onpress={() => props.update({ category: cycle(categories, choices.category) })}
         />

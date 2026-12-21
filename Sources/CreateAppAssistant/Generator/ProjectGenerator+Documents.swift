@@ -210,7 +210,20 @@ extension ProjectGenerator {
             "  Icon: Artwork/Icon/Icon.png",
         ]
         if choices.macOS {
-            lines += ["", "\"Mac: Base\":", "  MacOSAppBundle:", "    Category: \(choices.category.macOS)"]
+            let architectures = switch choices.macOSArchitecture {
+            case .universal: "[arm64, x86_64]"
+            case .appleSilicon: "[arm64]"
+            }
+            lines += [
+                "",
+                Text.comment(choices.macOSArchitecture == .universal
+                    ? "One executable for Apple silicon and for Intel Macs."
+                    : "Apple silicon only; add x86_64 to the list for a universal executable.").trimmingCharacters(in: .newlines),
+                "\"Mac: Base\":",
+                "  MacOSAppBundle:",
+                "    Category: \(choices.category.macOS)",
+                "    Architectures: \(architectures)",
+            ]
         }
         if choices.windows {
             lines += ["", Self.packagingComment(choices.windowsPackaging, windows: true)]
