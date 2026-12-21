@@ -1,9 +1,4 @@
 import Foundation
-#if canImport(Glibc)
-    import Glibc
-#elseif canImport(Musl)
-    import Musl
-#endif
 
 /// Why a program couldn't be run to its end.
 struct CommandError: Error, CustomStringConvertible {
@@ -38,45 +33,25 @@ struct Command: Sendable {
     /// - Returns: The exit status.
     /// - Throws: ``CommandError`` if the program can't start.
     func run(output: @escaping @Sendable (String) -> Void) async throws(CommandError) -> Int32 {
-        let process = Process()
-        process.executableURL = program
-        process.arguments = arguments
-        if let directory {
-            process.currentDirectoryURL = directory
-        }
-        process.environment = environment.variables
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = pipe
-        process.standardInput = FileHandle.nullDevice
-        let running = RunningProcess(process)
-        do {
-            try process.run()
-        }
-        catch {
-            throw CommandError(
-                description: "\(program.lastPathComponent) couldn't start: \(error.localizedDescription)"
-            )
-        }
+        let process = try LaunchedProcess(self)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 // Reading blocks, so it happens on a thread of its own, until the program closes its output.
                 Thread.detachNewThread {
                     let reader = LineReader(output)
-                    let handle = pipe.fileHandleForReading
                     while true {
-                        let data = handle.availableData
+                        let data = process.readChunk()
                         if data.isEmpty {
                             break
                         }
                         reader.append(data)
                     }
                     reader.finish()
-                    continuation.resume(returning: running.waitForStatus())
+                    continuation.resume(returning: process.waitForStatus())
                 }
             }
         } onCancel: {
-            running.terminate()
+            process.terminate()
         }
     }
 
@@ -104,41 +79,6 @@ struct Command: Sendable {
             return first ?? .failure(CommandError(description: "\(commandLine) was cancelled"))
         }
         return try (result.get(), collected.text)
-    }
-}
-
-/// A process that another thread waits for, and that cancellation can end.
-private final class RunningProcess: @unchecked Sendable {
-    private let process: Process
-    private let lock = NSLock()
-
-    init(_ process: Process) {
-        self.process = process
-    }
-
-    /// Ends the process, if it's still running: on macOS and Linux, it's asked to end, and killed if it's still there
-    /// two seconds later, as an interactive shell ignores the request.
-    func terminate() {
-        lock.withLock {
-            guard process.isRunning else {
-                return
-            }
-            process.terminate()
-            #if !os(Windows)
-                let identifier = process.processIdentifier
-                DispatchQueue.global().asyncAfter(deadline: .now() + 2) { [self] in
-                    if process.isRunning {
-                        kill(identifier, SIGKILL)
-                    }
-                }
-            #endif
-        }
-    }
-
-    /// Waits for the process to end, and returns its exit status.
-    func waitForStatus() -> Int32 {
-        process.waitUntilExit()
-        return process.terminationStatus
     }
 }
 

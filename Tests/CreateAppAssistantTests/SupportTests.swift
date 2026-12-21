@@ -140,6 +140,101 @@ struct LineReaderTests {
     }
 }
 
+struct CommandTests {
+    private let environment = ToolEnvironment(variables: ProcessInfo.processInfo.environment)
+
+    /// A shell script's command: the shell and its arguments, which run `script`.
+    private func shell(_ script: String, directory: URL? = nil) -> Command {
+        #if os(Windows)
+            let root = ProcessInfo.processInfo.environment["SystemRoot"] ?? "C:\\Windows"
+            return Command(
+                program: URL(fileURLWithPath: root + "\\System32\\cmd.exe"),
+                arguments: ["/c", script],
+                directory: directory,
+                environment: environment
+            )
+        #else
+            return Command(
+                program: URL(fileURLWithPath: "/bin/sh"),
+                arguments: ["-c", script],
+                directory: directory,
+                environment: environment
+            )
+        #endif
+    }
+
+    private func lines(of command: Command) async throws -> (status: Int32, lines: [String]) {
+        let result = try await command.capture()
+        return (result.status, result.output.split(separator: "\n").map(String.init))
+    }
+
+    @Test func returnsWhatTheProgramWritesAndItsStatus() async throws {
+        let result = try await lines(of: shell("echo one && echo two 1>&2 && exit 3"))
+        #expect(result.status == 3)
+        #expect(result.lines.map { $0.trimmingCharacters(in: .whitespaces) } == ["one", "two"])
+    }
+
+    @Test func runsInTheDirectory() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("A Directory \(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        #if os(Windows)
+            let result = try await lines(of: shell("cd", directory: directory))
+        #else
+            let result = try await lines(of: shell("pwd", directory: directory))
+        #endif
+        #expect(result.lines.last.map { URL(fileURLWithPath: $0).lastPathComponent } == directory.lastPathComponent)
+    }
+
+    @Test func tellsWhenTheProgramDoesNotExist() async {
+        let command = Command(
+            program: FileManager.default.temporaryDirectory.appendingPathComponent("no-such-program-\(UUID().uuidString)"),
+            arguments: [],
+            environment: environment
+        )
+        await #expect(throws: CommandError.self) { try await command.run { _ in } }
+    }
+
+    #if os(Windows)
+        @Test func quotesArgumentsAsWindowsReadsThem() {
+            #expect(LaunchedProcess.quoted("plain") == "plain")
+            #expect(LaunchedProcess.quoted("") == "\"\"")
+            #expect(LaunchedProcess.quoted("a b") == "\"a b\"")
+            #expect(LaunchedProcess.quoted(#"say "hi""#) == #""say \"hi\"""#)
+            #expect(LaunchedProcess.quoted(#"C:\a b\"#) == #""C:\a b\\""#)
+        }
+
+        @Test func runsAScriptOfTheCommandInterpreterWithArguments() async throws {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent("A Directory \(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            let script = directory.appendingPathComponent("tool.cmd")
+            try "@echo off\r\necho got %1 %2\r\nexit /b 4\r\n".write(to: script, atomically: false, encoding: .utf8)
+            let command = Command(program: script, arguments: ["first", "second"], environment: environment)
+            let result = try await lines(of: command)
+            #expect(result.status == 4)
+            #expect(result.lines == ["got first second"])
+        }
+
+        /// The assistant has no console, so Windows gives a console program one with a window, unless it's started
+        /// as the assistant does: its console, if it has one, has no window.
+        @Test func startsConsoleProgramsWithoutAWindow() async throws {
+            let script = """
+            Add-Type -Namespace Native -Name Console -MemberDefinition '[DllImport("kernel32.dll")] public static extern System.IntPtr GetConsoleWindow();'; \
+            "window=" + [Native.Console]::GetConsoleWindow().ToInt64()
+            """
+            let root = ProcessInfo.processInfo.environment["SystemRoot"] ?? "C:\\Windows"
+            let command = Command(
+                program: URL(fileURLWithPath: root + "\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"),
+                arguments: ["-NoProfile", "-NonInteractive", "-Command", script],
+                environment: environment
+            )
+            let result = try await command.capture(timeout: .seconds(60))
+            #expect(result.output.split(separator: "\n").last.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) } == "window=0")
+        }
+    #endif
+}
+
 struct JSONTextTests {
     @Test func writesJSONThatParses() throws {
         let value = JSONText.object([
