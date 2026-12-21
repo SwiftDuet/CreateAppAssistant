@@ -75,7 +75,7 @@ export function Build(props: { creation: Creation | null; output: Output | null;
         ? "A setup step failed—check the output below. Partial files were left in the folder."
         : creation?.state === "cancelled"
           ? "Creation cancelled. Partial files were left in the folder."
-          : "Creating your project—each indicator lights up as its step completes."
+          : "Creating your project..."
   return (
     <section className="panel build-panel">
       <Prompt text={message} message={creation?.state === "failed" ? message : undefined} />
