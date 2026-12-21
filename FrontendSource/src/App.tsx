@@ -81,7 +81,7 @@ export function App() {
     return () => stops.forEach((stop) => stop())
   }, [])
 
-  // What the machine suggests fills what the user hasn't changed; the platform and the extras only the first time.
+  // What the machine suggests fills what the user hasn't changed; the tools' extras only the first time.
   useEffect(() => {
     if (!system) return
     const suggested = defaultChoices(system)
@@ -94,9 +94,6 @@ export function App() {
       ...(!first
         ? {}
         : {
-            macOS: suggested.macOS,
-            windows: suggested.windows,
-            linux: suggested.linux,
             swiftFormat: suggested.swiftFormat,
             vsCode: suggested.vsCode,
           }),

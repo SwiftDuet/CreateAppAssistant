@@ -217,7 +217,6 @@ export const inks: readonly Ink[] = ["phosphor", "amber", "red", "blue"]
 
 /** The answers before the user gives any: the folder and the name that the machine suggests. */
 export function defaultChoices(system: SystemReport | null): Choices {
-  const platform = system?.platform
   return {
     name: "MyApp",
     appID: "com.example.myapp",
@@ -229,9 +228,9 @@ export function defaultChoices(system: SystemReport | null): Choices {
     typeScript: true,
     distribution: "files",
     hotReload: true,
-    macOS: platform ? platform === "macOS" : true,
-    windows: platform === "Windows",
-    linux: platform === "Linux",
+    macOS: true,
+    windows: true,
+    linux: true,
     macOSArchitecture: "universal",
     windowsPackaging: "copy",
     linuxPackaging: "copy",
