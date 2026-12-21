@@ -49,7 +49,7 @@ export const questions: Record<StepName, string> = {
   frontend: "Choose a Vite framework template, or plain HTML/JS with no build step.",
   pages: "Choose how web assets are packaged with your application.",
   platforms: "Choose target platforms and packaging modes for sd-cli bundle.",
-  skills: "Choose the coding agents that find SwiftDuet's agent skills in the project.",
+  skills: "Choose which coding agents receive SwiftDuet's guidance in this project.",
   extras: "Choose a license and optional developer tooling.",
   review: "Review your files and setup commands, then press Create.",
   build: "Creating your project.",
@@ -156,23 +156,27 @@ export const categoryDetails: Record<Category, { legend: string; macOS: string; 
 
 export const agentSkillsOptions: readonly AgentSkills[] = ["none", "claudeCode", "others", "both"]
 
-/** The legend of each option, on its key and on fourteen segments, and what it copies where. */
+/** The legend of each option, on its key and on fourteen segments, and who receives the skills, and where. */
 export const agentSkillsDetails: Record<AgentSkills, { legend: string; key: string; note: string }> = {
-  none: { legend: "NONE", key: "None", note: "The project gets no agent skills." },
+  none: {
+    legend: "NONE",
+    key: "None",
+    note: "No agent gets the skills: nothing is copied into the project.",
+  },
   claudeCode: {
     legend: "CLAUDE",
     key: "Claude",
-    note: "Copies the skills into .claude/skills, where Claude Code finds them.",
+    note: "Only Claude Code gets them: they are copied into .claude/skills.",
   },
   others: {
     legend: "OTHERS",
     key: "Others",
-    note: "Copies the skills into .agents/skills, which Codex, GitHub Copilot, Agy, OpenCode and most other agents read.",
+    note: "Only the other agents get them: copied into .agents/skills, read by Codex, GitHub Copilot, Antigravity, OpenCode, and most others.",
   },
   both: {
     legend: "BOTH",
     key: "Both",
-    note: "Copies the skills into .claude/skills for Claude Code, and into .agents/skills for the other agents.",
+    note: "Both get them: Claude Code gets .claude/skills, and the other agents get .agents/skills.",
   },
 }
 
@@ -219,7 +223,7 @@ export function defaultChoices(system: SystemReport | null): Choices {
     windowsPackaging: "copy",
     linuxPackaging: "copy",
     category: "utilities",
-    agentSkills: "claudeCode",
+    agentSkills: "both",
     licence: "mit",
     swiftFormat: tool(system, "swiftFormat")?.status === "ok",
     vsCode: tool(system, "vsCode")?.status === "ok",

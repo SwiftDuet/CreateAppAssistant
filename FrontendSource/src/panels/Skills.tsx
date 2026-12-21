@@ -114,11 +114,11 @@ function Circuit(props: { claude: boolean; others: boolean }) {
         />
       ))}
       <text className="silk" x={0} y={7}>
-        SWIFTDUET · .BUILD/CHECKOUTS · READ-ONLY
+        SWIFTDUET SKILLS
       </text>
       <Node x={214} y={rows[1] - 11} width={72} label="COPY" lit={any} />
       <text className="silk centred" x={250} y={rows[1] + 24}>
-        WRITABLE
+        EDITABLE
       </text>
       <Chevrons x={328} y={30} lit={claude} />
       <Chevrons x={328} y={130} lit={others} />
@@ -150,8 +150,8 @@ export function Skills(props: { choices: Choices; message?: string }) {
           <div className="skills-copy">
             <p className="copy skills-note">{details.note}</p>
             <p className="copy">
-              The files come from the version of SwiftDuet that the package resolves to, copied as files of the project
-              that can be edited and committed.
+              They teach the agent how to set up, build, and fix SwiftDuet apps. Added copies are editable project
+              files, matched to your app's SwiftDuet version and ready to commit.
             </p>
           </div>
         </div>

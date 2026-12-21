@@ -81,7 +81,7 @@ SwiftDuet's agent skills, copied from the package's checkout (`.build/checkouts/
 
 ```text
 .claude/skills/  Skills read by Claude Code
-.agents/skills/  Skills read by Codex, GitHub Copilot, Agy, OpenCode and other agents
+.agents/skills/  Skills read by Codex, GitHub Copilot, Antigravity, OpenCode and other agents
 ```
 
 ## Optional: `sd-cli bundle`

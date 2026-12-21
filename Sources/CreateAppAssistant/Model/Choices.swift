@@ -105,7 +105,7 @@ enum AgentSkills: String, Codable, CaseIterable, Sendable {
     case none
     /// Claude Code, which reads `.claude/skills`.
     case claudeCode
-    /// The agents that read `.agents/skills`, such as Codex, GitHub Copilot, Agy and OpenCode.
+    /// The agents that read `.agents/skills`, such as Codex, GitHub Copilot, Antigravity and OpenCode.
     case others
     /// Both.
     case both
