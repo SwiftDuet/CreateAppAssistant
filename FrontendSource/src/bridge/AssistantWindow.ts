@@ -62,11 +62,11 @@ export type StepID = "files" | "git" | "vite" | "install" | "resolve" | "skills"
 export type StepStatus = "pending" | "running" | "done" | "skipped" | "failed"
 
 /** Where the creation of a project is. */
-export type CreationState = "running" | "finished" | "failed" | "cancelled"
+export type CreationState = "running" | "finished" | "failed" | "canceled"
 
 /** Lines that programs wrote while a project was created, sent a few at a time. */
 export interface Output {
-  /** The lines, without their ends, colours or progress bars. */
+  /** The lines, without their ends, colors or progress bars. */
   readonly lines: readonly string[]
   /** The number of this batch, so that two equal batches are still told apart. */
   readonly sequence: number
@@ -88,7 +88,7 @@ export interface Choices {
    */
   readonly createsFolder: boolean
   /** Whether to make the project a git repository, if it isn't inside one already. */
-  readonly initialisesGit: boolean
+  readonly initializesGit: boolean
   /** The framework of the frontend, with Vite, or `plain` for pages written by hand. */
   readonly framework: Framework
   /** Whether Vite's template is the TypeScript one, rather than the JavaScript one. */
@@ -112,8 +112,8 @@ export interface Choices {
   readonly category: Category
   /** Which agents find SwiftDuet's agent skills in the project. */
   readonly agentSkills: AgentSkills
-  /** The licence of the project's code. */
-  readonly licence: Licence
+  /** The license of the project's code. */
+  readonly license: License
   /** Whether the project formats its Swift with swiftformat. */
   readonly swiftFormat: boolean
   /** Whether the project has a configuration for Visual Studio Code. */
@@ -131,7 +131,7 @@ export type Framework = "plain" | "vanilla" | "react" | "vue" | "svelte" | "soli
 /** The package manager that makes the frontend's project, installs its dependencies and runs its scripts. */
 export type PackageManager = "npm" | "yarn" | "pnpm" | "bun" | "deno"
 
-/** How the pages reach the application, as SwiftDuet's model project organisation describes them. */
+/** How the pages reach the application, as SwiftDuet's model project organization describes them. */
 export type Distribution = "files" | "cassette" | "linked"
 
 /** Which processors a macOS application runs on, as the `Architectures` key of sd-cli bundle's profiles says. */
@@ -149,8 +149,8 @@ export type Category = "utilities" | "developerTools" | "productivity" | "graphi
  */
 export type AgentSkills = "none" | "claudeCode" | "others" | "both"
 
-/** The licence of the project's code. */
-export type Licence = "mit" | "apache" | "reserved"
+/** The license of the project's code. */
+export type License = "mit" | "apache" | "reserved"
 
 /** Where a project would go, and what is there. */
 export interface Target {

@@ -1,4 +1,4 @@
-/* The counter: the count, large, and the buttons that change it, in the system's colours, light or dark. */
+/* The counter: the count, large, and the buttons that change it, in the system's colors, light or dark. */
 :root {
   color-scheme: light dark;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;

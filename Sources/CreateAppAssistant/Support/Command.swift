@@ -26,9 +26,9 @@ struct Command: Sendable {
     }
 
     /// Runs the program, sending each line it writes, to its standard output or error, to `output` as it comes, and
-    /// returns its exit status. Cancelling the task ends the program.
+    /// returns its exit status. Canceling the task ends the program.
     ///
-    /// - Parameter output: Called on another thread with each line that isn't empty, without its end, its colours or
+    /// - Parameter output: Called on another thread with each line that isn't empty, without its end, its colors or
     /// the steps of its progress bars.
     /// - Returns: The exit status.
     /// - Throws: ``CommandError`` if the program can't start.
@@ -76,7 +76,7 @@ struct Command: Sendable {
             }
             let first = await group.next() ?? nil
             group.cancelAll()
-            return first ?? .failure(CommandError(description: "\(commandLine) was cancelled"))
+            return first ?? .failure(CommandError(description: "\(commandLine) was canceled"))
         }
         return try (result.get(), collected.text)
     }
@@ -98,7 +98,7 @@ private final class Collected: @unchecked Sendable {
     }
 }
 
-/// Cuts what a program writes into lines, without their colours and the steps of their progress bars.
+/// Cuts what a program writes into lines, without their colors and the steps of their progress bars.
 final class LineReader: @unchecked Sendable {
     private var buffer = Data()
     private let output: @Sendable (String) -> Void
@@ -130,7 +130,7 @@ final class LineReader: @unchecked Sendable {
         }
     }
 
-    /// A line without the escape sequences of terminals, such as colours, and without other control characters.
+    /// A line without the escape sequences of terminals, such as colors, and without other control characters.
     static func clean(_ line: String) -> String {
         var result = String.UnicodeScalarView()
         var scalars = line.unicodeScalars.makeIterator()

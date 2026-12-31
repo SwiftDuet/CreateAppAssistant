@@ -19,7 +19,7 @@ export default defineConfig({
     // The window's page is fixed in size, and loads at once: one script and one stylesheet are enough.
     cssCodeSplit: false,
     assetsInlineLimit: 0,
-    // The licences of the packages that the page bundles, such as React's, which go with it into the cassette.
+    // The licenses of the packages that the page bundles, such as React's, which go with it into the cassette.
     license: { fileName: "Licenses.md" },
   },
 })

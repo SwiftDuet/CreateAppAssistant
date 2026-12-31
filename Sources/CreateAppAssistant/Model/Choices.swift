@@ -131,7 +131,7 @@ enum PackageManager: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// How the pages reach the application, as SwiftDuet's model project organisation describes them.
+/// How the pages reach the application, as SwiftDuet's model project organization describes them.
 enum Distribution: String, Codable, CaseIterable, Sendable {
     /// Loose files in the application's resource bundle.
     case files
@@ -201,11 +201,11 @@ enum Category: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// The licence of the project's code.
-enum Licence: String, Codable, CaseIterable, Sendable {
+/// The license of the project's code.
+enum License: String, Codable, CaseIterable, Sendable {
     case mit
     case apache
-    /// No licence: all rights reserved.
+    /// No license: all rights reserved.
     case reserved
 }
 
@@ -245,7 +245,7 @@ struct Choices: Codable, Equatable, Sendable {
     /// `location` itself.
     var createsFolder: Bool
     /// Whether to make the project a git repository, if it isn't inside one already.
-    var initialisesGit: Bool
+    var initializesGit: Bool
     /// The framework of the frontend, with Vite, or `plain` for pages written by hand.
     var framework: Framework
     /// Whether Vite's template is the TypeScript one, rather than the JavaScript one.
@@ -269,8 +269,8 @@ struct Choices: Codable, Equatable, Sendable {
     var category: Category
     /// Which agents find SwiftDuet's agent skills in the project.
     var agentSkills: AgentSkills
-    /// The licence of the project's code.
-    var licence: Licence
+    /// The license of the project's code.
+    var license: License
     /// Whether the project formats its Swift with swiftformat.
     var swiftFormat: Bool
     /// Whether the project has a configuration for Visual Studio Code.

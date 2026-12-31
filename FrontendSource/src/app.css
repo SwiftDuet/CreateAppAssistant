@@ -133,7 +133,7 @@ vfd-seg14.tiny {
   gap: 10px;
 }
 
-/* A command printed whole, in one typeface and one colour: monospaced, in blue. */
+/* A command printed whole, in one typeface and one color: monospaced, in blue. */
 .path--blue {
   color: var(--blue);
   text-shadow: 0 0 6px var(--blue-halo);
@@ -560,7 +560,7 @@ vfd-arc.dial-ring {
 }
 
 /* A legend printed under the middle of its box. */
-.skills-flow .silk.centred {
+.skills-flow .silk.centered {
   text-anchor: middle;
 }
 
@@ -633,7 +633,7 @@ vfd-arc.dial-ring {
   height: 320px;
 }
 
-/* The licence has a row of its own, over the two programs. */
+/* The license has a row of its own, over the two programs. */
 .extras > .block:first-child {
   grid-column: 1 / -1;
 }
@@ -903,7 +903,7 @@ vfd-panel[power="off"] .icon-canvas {
   padding: 0 4px;
 }
 
-/* A row has the whole height of the front, 100px, and the keys are centred in it: the lit LED of a key, in the band above
+/* A row has the whole height of the front, 100px, and the keys are centered in it: the lit LED of a key, in the band above
    its cap, throws a halo some 12px around, which in a shorter row would reach up into the row above, the one on show. */
 .bank-row {
   box-sizing: border-box;

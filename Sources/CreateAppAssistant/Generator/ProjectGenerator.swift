@@ -160,7 +160,7 @@ struct ProjectGenerator: Sendable {
     func files() -> [GeneratedFile] {
         var files: [GeneratedFile] = [
             GeneratedFile("README.md", readme),
-            GeneratedFile("LICENSE", licence),
+            GeneratedFile("LICENSE", license),
             GeneratedFile("Package.swift", packageManifest),
             GeneratedFile("Distribute.yaml", distributeConfiguration),
             GeneratedFile(".gitignore", gitIgnore),
@@ -267,7 +267,7 @@ struct ProjectGenerator: Sendable {
         // The icon is drawn by the page only when the project is created, but it's always there.
         var paths = Set(files().map(\.path) + ["Artwork/Icon/Icon.png"])
         var commands: [String] = []
-        if choices.initialisesGit {
+        if choices.initializesGit {
             paths.insert(".git/HEAD")
             commands.append("git init")
         }

@@ -25,7 +25,7 @@ function headline(creation: Creation | null): string {
       return "READY"
     case "failed":
       return "FAILED"
-    case "cancelled":
+    case "canceled":
       return "CANCEL"
     default:
       return ""
@@ -73,8 +73,8 @@ export function Build(props: { creation: Creation | null; output: Output | null;
       ? `${props.name} is ready. Run Scripts/Run.py to launch it, or press Reveal to open the folder.`
       : creation?.state === "failed"
         ? "A setup step failed—check the output below. Partial files were left in the folder."
-        : creation?.state === "cancelled"
-          ? "Creation cancelled. Partial files were left in the folder."
+        : creation?.state === "canceled"
+          ? "Creation canceled. Partial files were left in the folder."
           : "Creating your project..."
   return (
     <section className="panel build-panel">

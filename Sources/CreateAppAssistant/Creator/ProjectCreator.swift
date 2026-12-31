@@ -31,7 +31,7 @@ final class ProjectCreator {
         self.generator = generator
         self.onChange = onChange
         self.log = log
-        // The programs write without colours, and without the questions and notices meant for people at a terminal.
+        // The programs write without colors, and without the questions and notices meant for people at a terminal.
         self.environment = environment.adding([
             "NO_COLOR": "1",
             "FORCE_COLOR": "0",
@@ -52,7 +52,7 @@ final class ProjectCreator {
                 step(.files, true, unless: ""),
                 step(
                     .git,
-                    choices.initialisesGit && !alreadyInRepository,
+                    choices.initializesGit && !alreadyInRepository,
                     unless: alreadyInRepository ? "Already in git repo" : "Skipped"
                 ),
                 step(.vite, choices.usesVite, unless: "Plain HTML/JS"),
@@ -65,7 +65,7 @@ final class ProjectCreator {
         )
     }
 
-    /// Runs the steps that apply, in order, until one fails or the task is cancelled.
+    /// Runs the steps that apply, in order, until one fails or the task is canceled.
     func run() async {
         log("Creating \(generator.root.path)")
         for index in creation.steps.indices where creation.steps[index].status == .pending {
@@ -79,14 +79,14 @@ final class ProjectCreator {
             }
             catch is CancellationError {
                 creation.steps[index].status = .failed
-                creation.state = .cancelled
-                creation.problem = "Creation cancelled. Partial files remain in \(generator.root.path)."
-                log("Cancelled.")
+                creation.state = .canceled
+                creation.problem = "Creation canceled. Partial files remain in \(generator.root.path)."
+                log("Canceled.")
                 return
             }
             catch {
                 creation.steps[index].status = .failed
-                creation.state = Task.isCancelled ? .cancelled : .failed
+                creation.state = Task.isCancelled ? .canceled : .failed
                 creation.problem = "\(error)"
                 log("Failed: \(error)")
                 return

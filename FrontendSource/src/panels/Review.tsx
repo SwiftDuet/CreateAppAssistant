@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react"
 import type { Choices, Plan } from "../bridge/AssistantWindow"
 import { Path, Prompt } from "../components/vfd"
 import { drawIcon, initials } from "../icon"
-import { categoryDetails, inks, licenceDetails, questions } from "../model"
+import { categoryDetails, inks, licenseDetails, questions } from "../model"
 
 /** Where each option puts the agent skills, in the summary. */
 const agentSkillsSummary = {
@@ -31,7 +31,7 @@ function summary(choices: Choices, plan: Plan | null): string[] {
     linked: "cassette embedded in executable",
   }
   const extras = [
-    `${licenceDetails[choices.licence].legend} license`,
+    `${licenseDetails[choices.license].legend} license`,
     choices.swiftFormat && "swiftformat",
     choices.vsCode && "VS Code",
   ].filter(Boolean)

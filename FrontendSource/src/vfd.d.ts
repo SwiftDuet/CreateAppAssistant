@@ -5,7 +5,7 @@ import type { DetailedHTMLProps, HTMLAttributes } from "react"
 
 type Element<Props> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & Props
 
-/** The four colour filters of the display. */
+/** The four color filters of the display. */
 export type Ink = "phosphor" | "amber" | "red" | "blue"
 
 declare global {

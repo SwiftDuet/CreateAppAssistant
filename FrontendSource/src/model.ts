@@ -6,7 +6,7 @@ import type {
   Choices,
   Distribution,
   Framework,
-  Licence,
+  License,
   MacArchitecture,
   PackageManager,
   Packaging,
@@ -243,9 +243,9 @@ export const skillNames = ["swiftduet-project", "swiftduet-authoring", "swiftdue
 
 // MARK: Extras
 
-export const licences: readonly Licence[] = ["mit", "apache", "reserved"]
+export const licenses: readonly License[] = ["mit", "apache", "reserved"]
 
-export const licenceDetails: Record<Licence, { legend: string; note: string }> = {
+export const licenseDetails: Record<License, { legend: string; note: string }> = {
   mit: { legend: "MIT", note: "Short and permissive: allows reuse and modification with attribution." },
   apache: { legend: "APACHE 2.0", note: "Permissive license with an explicit patent grant." },
   reserved: { legend: "RESERVED", note: "Proprietary copyright notice, all rights reserved." },
@@ -264,7 +264,7 @@ export function defaultChoices(system: SystemReport | null): Choices {
     author: system?.author ?? "",
     location: system?.suggestedLocation ?? "",
     createsFolder: true,
-    initialisesGit: true,
+    initializesGit: true,
     framework: "vanilla",
     typeScript: true,
     packageManager: "npm",
@@ -278,7 +278,7 @@ export function defaultChoices(system: SystemReport | null): Choices {
     linuxPackaging: "copy",
     category: "utilities",
     agentSkills: "both",
-    licence: "reserved",
+    license: "reserved",
     swiftFormat: tool(system, "swiftFormat")?.status === "ok",
     vsCode: tool(system, "vsCode")?.status === "ok",
     argumentParser: true,

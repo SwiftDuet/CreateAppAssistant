@@ -117,17 +117,17 @@ function Circuit(props: { claude: boolean; others: boolean }) {
         SWIFTDUET SKILLS
       </text>
       <Node x={214} y={rows[1] - 11} width={72} label="COPY" lit={any} />
-      <text className="silk centred" x={250} y={rows[1] + 24}>
+      <text className="silk centered" x={250} y={rows[1] + 24}>
         EDITABLE
       </text>
       <Chevrons x={328} y={30} lit={claude} />
       <Chevrons x={328} y={130} lit={others} />
       <Node x={378} y={19} width={136} label=".CLAUDE/SKILLS" lit={claude} />
-      <text className="silk centred" x={446} y={56}>
+      <text className="silk centered" x={446} y={56}>
         CLAUDE CODE
       </text>
       <Node x={378} y={119} width={136} label=".AGENTS/SKILLS" lit={others} />
-      <text className="silk centred" x={446} y={156}>
+      <text className="silk centered" x={446} y={156}>
         CODEX · COPILOT · AGY · OPENCODE
       </text>
     </svg>

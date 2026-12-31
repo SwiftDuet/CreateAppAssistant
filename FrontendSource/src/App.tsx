@@ -25,7 +25,7 @@ import {
   firstProblem,
   frameworks,
   inks,
-  licences,
+  licenses,
   problems,
   type StepName,
   stepLegends,
@@ -237,8 +237,8 @@ export function App() {
             />
             <vfd-key
               label="Git"
-              led={bankLED(choices.initialisesGit)}
-              onpress={() => update({ initialisesGit: !choices.initialisesGit })}
+              led={bankLED(choices.initializesGit)}
+              onpress={() => update({ initializesGit: !choices.initializesGit })}
             />
           </div>
           <div className="vfd-keys bank-row wide" data-pitch="">
@@ -284,7 +284,7 @@ export function App() {
             ))}
           </div>
           <div className="vfd-keys bank-row" data-pitch="">
-            <vfd-key label="License" onpress={() => update({ licence: cycle(licences, choices.licence) })} />
+            <vfd-key label="License" onpress={() => update({ license: cycle(licenses, choices.license) })} />
             <vfd-key
               label="Format"
               led={bankLED(choices.swiftFormat)}

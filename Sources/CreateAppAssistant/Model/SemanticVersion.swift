@@ -81,7 +81,7 @@ struct SemanticVersion: Comparable, Hashable, Sendable, CustomStringConvertible 
     }
 
     /// The first version in a text, such as `6.4.2` in `Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9)`: the first run
-    /// of digits and full stops with at least one full stop, with `.0` added when it has only two numbers.
+    /// of digits and periods with at least one period, with `.0` added when it has only two numbers.
     ///
     /// - Parameter text: What a tool printed with `--version`.
     /// - Returns: The version, as printed, or `nil` if there is none.

@@ -150,7 +150,7 @@ enum CreationState: String, Codable, Sendable {
     case running
     case finished
     case failed
-    case cancelled
+    case canceled
 }
 
 /// The creation of a project, which the page follows.
@@ -165,7 +165,7 @@ struct Creation: Codable, Equatable, Sendable {
 
 /// Lines that programs wrote while a project was created, sent a few at a time.
 struct Output: Codable, Equatable, Sendable {
-    /// The lines, without their ends, colours or progress bars.
+    /// The lines, without their ends, colors or progress bars.
     var lines: [String]
     /// The number of this batch, so that two equal batches are still told apart.
     var sequence: Int

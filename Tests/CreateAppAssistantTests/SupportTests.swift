@@ -121,7 +121,7 @@ struct TargetInspectorTests {
 }
 
 struct LineReaderTests {
-    @Test func removesColoursAndControls() {
+    @Test func removesColorsAndControls() {
         #expect(LineReader.clean("\u{1B}[1;32mBuild complete!\u{1B}[0m") == "Build complete!")
         #expect(LineReader.clean("\u{1B}]8;;https://example.com\u{07}link\u{1B}]8;;\u{07}") == "link")
         #expect(LineReader.clean("a\tb") == "a    b")

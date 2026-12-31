@@ -3,8 +3,8 @@
 
 import type { Ink } from "./vfd"
 
-/** The colours of each ink: lit, ghost and halo, as tokens.css has them. */
-const colours: Record<Ink, { lit: string; ghost: string; halo: string }> = {
+/** The colors of each ink: lit, ghost and halo, as tokens.css has them. */
+const colors: Record<Ink, { lit: string; ghost: string; halo: string }> = {
   phosphor: { lit: "#62f5d9", ghost: "#10302a", halo: "rgba(98, 245, 217, 0.6)" },
   amber: { lit: "#ffb54a", ghost: "#30230e", halo: "rgba(255, 181, 74, 0.6)" },
   red: { lit: "#ff5a6c", ghost: "#35121a", halo: "rgba(255, 90, 108, 0.65)" },
@@ -44,12 +44,12 @@ export function drawIcon(canvas: HTMLCanvasElement, name: string, ink: Ink, size
   canvas.height = size
   const context = canvas.getContext("2d")!
   const scale = size / 1024
-  const colour = colours[ink]
+  const color = colors[ink]
   context.save()
   context.scale(scale, scale)
   context.clearRect(0, 0, 1024, 1024)
 
-  // The body, in the colour of the display's frame, inside the margins of a desktop icon.
+  // The body, in the color of the display's frame, inside the margins of a desktop icon.
   rounded(context, 100, 100, 824, 824, 186)
   const body = context.createLinearGradient(0, 100, 0, 924)
   body.addColorStop(0, "#1a2522")
@@ -95,18 +95,18 @@ export function drawIcon(canvas: HTMLCanvasElement, name: string, ink: Ink, size
       }
     }
   })
-  context.fillStyle = colour.ghost
+  context.fillStyle = color.ghost
   for (const dot of dots.filter((dot) => !dot.lit)) {
     context.beginPath()
     context.arc(dot.x, dot.y, radius, 0, Math.PI * 2)
     context.fill()
   }
-  // Lit dots: a wide halo first, then the dot, then its hot centre.
+  // Lit dots: a wide halo first, then the dot, then its hot center.
   for (const [blur, fill] of [
-    [radius * 2.4, colour.halo],
-    [radius * 0.8, colour.lit],
+    [radius * 2.4, color.halo],
+    [radius * 0.8, color.lit],
   ] as const) {
-    context.shadowColor = colour.halo
+    context.shadowColor = color.halo
     context.shadowBlur = blur
     context.fillStyle = fill
     for (const dot of dots.filter((dot) => dot.lit)) {

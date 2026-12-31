@@ -1,6 +1,6 @@
 import Foundation
 
-/// The files that new projects start with, in the resource bundle's `Starters` directory: the licences, swiftformat's
+/// The files that new projects start with, in the resource bundle's `Starters` directory: the licenses, swiftformat's
 /// options, the pages written by hand, and the counter of each of Vite's templates.
 ///
 /// Their text may have placeholders, which ``text(_:for:)`` replaces: `{{AppName}}`, the application's name, and

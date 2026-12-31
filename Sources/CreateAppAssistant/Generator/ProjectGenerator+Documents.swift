@@ -137,10 +137,10 @@ extension ProjectGenerator {
 
     // MARK: LICENSE
 
-    /// `LICENSE`: MIT's or Apache's licence, or a notice that all rights are reserved.
-    var licence: String {
+    /// `LICENSE`: MIT's or Apache's license, or a notice that all rights are reserved.
+    var license: String {
         let holder = choices.author.isEmpty ? name : choices.author
-        switch choices.licence {
+        switch choices.license {
         case .mit:
             return """
             MIT License
@@ -167,7 +167,7 @@ extension ProjectGenerator {
             
             """
         case .apache:
-            return Starters.text("Licences/Apache-2.0.txt")
+            return Starters.text("Licenses/Apache-2.0.txt")
         case .reserved:
             return "Copyright © \(year) \(holder). All rights reserved.\n"
         }

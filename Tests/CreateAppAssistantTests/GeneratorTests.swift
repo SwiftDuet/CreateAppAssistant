@@ -16,7 +16,7 @@ func choices(
         author: "Ana Silva",
         location: "/tmp/Projects",
         createsFolder: true,
-        initialisesGit: true,
+        initializesGit: true,
         framework: framework,
         typeScript: typeScript,
         packageManager: .npm,
@@ -30,7 +30,7 @@ func choices(
         linuxPackaging: .static,
         category: .utilities,
         agentSkills: .none,
-        licence: .mit,
+        license: .mit,
         swiftFormat: true,
         vsCode: true,
         argumentParser: false
@@ -420,8 +420,8 @@ struct ProjectGeneratorTests {
 
     @Test func licensesTheCode() throws {
         #expect(try text("LICENSE", of: generator(choices())).contains("Copyright (c) 2026 Ana Silva"))
-        #expect(try text("LICENSE", of: generator(choices { $0.licence = .apache })).contains("Apache License"))
-        #expect(try text("LICENSE", of: generator(choices { $0.licence = .reserved })) ==
+        #expect(try text("LICENSE", of: generator(choices { $0.license = .apache })).contains("Apache License"))
+        #expect(try text("LICENSE", of: generator(choices { $0.license = .reserved })) ==
             "Copyright © 2026 Ana Silva. All rights reserved.\n")
     }
 

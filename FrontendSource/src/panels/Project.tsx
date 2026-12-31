@@ -81,7 +81,7 @@ export function Project(props: {
               <vfd-ann on={!!target?.repository} ink="blue">
                 IN A REPOSITORY
               </vfd-ann>
-              <vfd-ann on={choices.initialisesGit && !target?.repository}>GIT INIT</vfd-ann>
+              <vfd-ann on={choices.initializesGit && !target?.repository}>GIT INIT</vfd-ann>
             </div>
           </div>
           <div className="problems">

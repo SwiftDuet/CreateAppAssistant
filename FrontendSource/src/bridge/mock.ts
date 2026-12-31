@@ -102,7 +102,7 @@ export function installMock() {
     if (choices.distribution === "linked") files.push("Sources/FrontendCassette/.gitignore")
     if (choices.swiftFormat) files.push(".swift-version", ".swiftformat", "Scripts/Format.py")
     if (choices.vsCode) files.push(".vscode/tasks.json", ".vscode/launch.json")
-    if (choices.initialisesGit) files.push(".git/HEAD")
+    if (choices.initializesGit) files.push(".git/HEAD")
     const skills = {
       none: [],
       claudeCode: [".claude/skills"],
@@ -113,7 +113,7 @@ export function installMock() {
       for (const skill of ["swiftduet-authoring", "swiftduet-project", "swiftduet-troubleshoot"])
         files.push(`${directory}/${skill}/SKILL.md`)
     const commands = [
-      ...(choices.initialisesGit ? ["git init"] : []),
+      ...(choices.initializesGit ? ["git init"] : []),
       ...(vite
         ? [
             `${scaffolds[choices.packageManager].command} ${scaffolds[choices.packageManager].package} FrontendSource --template ${choices.framework}${choices.typeScript ? "-ts" : ""} --no-interactive --no-immediate`,
@@ -131,7 +131,7 @@ export function installMock() {
     const order: StepID[] = ["files", "git", "vite", "install", "resolve", "skills", "bridge"]
     const applies: Record<StepID, boolean> = {
       files: true,
-      git: choices.initialisesGit,
+      git: choices.initializesGit,
       vite: choices.framework !== "plain",
       install: choices.framework !== "plain",
       resolve: true,
@@ -184,7 +184,7 @@ export function installMock() {
     cancel: () => {
       window.clearInterval(timer)
       const creation = state.creation as Creation
-      tell("creation", { ...creation, state: "cancelled", problem: "Cancelled." })
+      tell("creation", { ...creation, state: "canceled", problem: "Canceled." })
     },
     reset: () => {
       tell("creation", null)

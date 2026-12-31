@@ -1,10 +1,10 @@
-// The finishing touches: the licence, swiftformat and Visual Studio Code, each a block of the glass with its legends, of
+// The finishing touches: the license, swiftformat and Visual Studio Code, each a block of the glass with its legends, of
 // which the one that holds is lit, and what it adds to the project. The programs show on the right of their names
 // whether they were found.
 
 import type { Choices, SystemReport, ToolID } from "../bridge/AssistantWindow"
 import { Prompt } from "../components/vfd"
-import { licenceDetails, questions, tool } from "../model"
+import { licenseDetails, questions, tool } from "../model"
 
 /** A block of the panel: its title on the left, what sits on the right of it, and what it says below. */
 function Block(props: { title: string; aside: React.ReactNode; children: React.ReactNode }) {
@@ -70,14 +70,14 @@ function Legends(props: { legends: { text: string; lit: boolean; warns?: boolean
 
 export function Extras(props: { choices: Choices; system: SystemReport | null; message?: string }) {
   const { choices, system } = props
-  const licence = licenceDetails[choices.licence]
+  const license = licenseDetails[choices.license]
   return (
     <section className="panel">
       <Prompt text={questions.extras} message={props.message} />
       <div className="extras">
-        <Block title="License" aside={<OnOff on={choices.licence !== "reserved"} />}>
-          <vfd-dots cols={23} rows={1} pitch={4.13} dot="round" text={licence.legend} />
-          <p className="copy">{licence.note}</p>
+        <Block title="License" aside={<OnOff on={choices.license !== "reserved"} />}>
+          <vfd-dots cols={23} rows={1} pitch={4.13} dot="round" text={license.legend} />
+          <p className="copy">{license.note}</p>
         </Block>
         <Block title="swiftformat" aside={<Found system={system} id="swiftFormat" />}>
           <Legends
